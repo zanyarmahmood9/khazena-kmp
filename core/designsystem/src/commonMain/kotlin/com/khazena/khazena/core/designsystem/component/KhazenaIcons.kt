@@ -36,6 +36,7 @@ import khazena.core.designsystem.generated.resources.ic_export
 import khazena.core.designsystem.generated.resources.ic_facebook
 import khazena.core.designsystem.generated.resources.ic_fire
 import khazena.core.designsystem.generated.resources.ic_heart_fill
+import khazena.core.designsystem.generated.resources.ic_heart_line
 import khazena.core.designsystem.generated.resources.ic_house
 import khazena.core.designsystem.generated.resources.ic_house_fill
 import khazena.core.designsystem.generated.resources.ic_instagram
@@ -119,6 +120,7 @@ object KhazenaIcons {
     val Check = Res.drawable.ic_check
     val X = Res.drawable.ic_x
     val HeartFill = Res.drawable.ic_heart_fill
+    val HeartLine = Res.drawable.ic_heart_line
     val Storefront = Res.drawable.ic_storefront
     val ShoppingBag = Res.drawable.ic_shopping_bag
     val Scan = Res.drawable.ic_scan

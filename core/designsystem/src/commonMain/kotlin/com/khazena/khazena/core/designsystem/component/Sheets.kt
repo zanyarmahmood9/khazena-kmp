@@ -19,6 +19,7 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,6 +35,7 @@ private val SheetShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
 fun KhazenaBottomSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    containerColor: Color = KhazenaTheme.colors.surfaceBackground,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = KhazenaTheme.colors
@@ -42,7 +44,7 @@ fun KhazenaBottomSheet(
         modifier = modifier,
         sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)),
         shape = SheetShape,
-        containerColor = colors.surfaceBackground,
+        containerColor = containerColor,
         scrimColor = colors.blockInk.copy(alpha = 0.45f),
         dragHandle = { SheetHandle() },
     ) {

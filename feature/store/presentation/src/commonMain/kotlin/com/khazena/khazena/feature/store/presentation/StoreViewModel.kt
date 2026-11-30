@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
@@ -25,6 +26,7 @@ private const val TAB_KEY = "tab"
 private const val QUERY_KEY = "menuQuery"
 private const val FILTER_KEY = "menuFilter"
 private const val REVIEW_SORT_KEY = "reviewSort"
+private const val OPEN_ITEM_KEY = "openItem"
 
 class StoreViewModel(
     repository: StoreRepository,
@@ -43,6 +45,8 @@ class StoreViewModel(
     private val reviewSort = savedStateHandle.getStateFlow(REVIEW_SORT_KEY, ReviewSort.Recent.name)
     // shortcut: saved places live in memory until the saved-places feature has a repository.
     private val saved = MutableStateFlow(false)
+    private val savedItems = MutableStateFlow(emptySet<String>())
+    private val openItem = savedStateHandle.getStateFlow<String?>(OPEN_ITEM_KEY, null)
 
     private val store = ContentLoader(
         scope = viewModelScope,
@@ -55,9 +59,9 @@ class StoreViewModel(
         combine(store.state, tab, query, ::Triple),
         filter,
         reviewSort,
-        saved,
-    ) { (store, tab, query), filter, sort, saved ->
-        StoreState(store, StoreTab.valueOf(tab), query, filter.toMenuFilter(), ReviewSort.valueOf(sort), saved)
+        combine(saved, savedItems, openItem, ::Triple),
+    ) { (store, tab, query), filter, sort, (saved, savedItems, openItem) ->
+        StoreState(store, StoreTab.valueOf(tab), query, filter.toMenuFilter(), ReviewSort.valueOf(sort), saved, openItem, savedItems)
     }
         .onStart { store.loadOnce() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), StoreState())
@@ -74,6 +78,10 @@ class StoreViewModel(
                 val message = if (saved.value) Res.string.store_saved_toast else Res.string.store_unsaved_toast
                 viewModelScope.launch { eventChannel.send(StoreEvent.ShowMessage(UiText.Resource(message))) }
             }
+            is StoreAction.OnMenuItemClick -> savedStateHandle[OPEN_ITEM_KEY] = action.id
+            StoreAction.OnItemDismiss -> savedStateHandle[OPEN_ITEM_KEY] = null
+            // No toast: the host sits under the sheet's window, so the heart filling in is the feedback.
+            is StoreAction.OnItemSaveClick -> savedItems.update { if (action.id in it) it - action.id else it + action.id }
             StoreAction.OnRetry -> store.load()
             StoreAction.OnRefresh -> store.refresh()
             else -> Unit

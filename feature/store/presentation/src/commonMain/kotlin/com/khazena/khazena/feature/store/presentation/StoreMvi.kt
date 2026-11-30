@@ -25,7 +25,11 @@ data class StoreState(
     val menuFilter: MenuFilter = MenuFilter.All,
     val reviewSort: ReviewSort = ReviewSort.Recent,
     val isSaved: Boolean = false,
+    val openItemId: String? = null,
+    val savedItemIds: Set<String> = emptySet(),
 )
+
+internal fun Store.item(id: String): MenuItem? = menu.firstOrNull { it.id == id }
 
 internal fun Store.itemsFor(filter: MenuFilter): List<MenuItem> = when (filter) {
     MenuFilter.All -> menu
@@ -47,6 +51,8 @@ sealed interface StoreAction {
     data class OnMenuItemClick(val id: String) : StoreAction
     data class OnReviewSortClick(val sort: ReviewSort) : StoreAction
     data class OnContactClick(val contact: StoreContact) : StoreAction
+    data class OnItemSaveClick(val id: String) : StoreAction
+    data object OnItemDismiss : StoreAction
     data object OnBackClick : StoreAction
     data object OnShareClick : StoreAction
     data object OnSaveClick : StoreAction

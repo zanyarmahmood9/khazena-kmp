@@ -128,7 +128,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import khazena.core.presentation.generated.resources.Res as CoreRes
 
 @Composable
-fun StoreRoot(onBack: () -> Unit, onScanMe: () -> Unit, onOpenItem: (String) -> Unit, viewModel: StoreViewModel = koinViewModel()) {
+fun StoreRoot(onBack: () -> Unit, onScanMe: () -> Unit, viewModel: StoreViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val toast = rememberMessageToastState()
     val uriHandler = LocalUriHandler.current
@@ -145,7 +145,6 @@ fun StoreRoot(onBack: () -> Unit, onScanMe: () -> Unit, onOpenItem: (String) -> 
         when (action) {
             StoreAction.OnBackClick -> onBack()
             StoreAction.OnScanMeClick -> onScanMe()
-            is StoreAction.OnMenuItemClick -> onOpenItem(action.id)
             is StoreAction.OnContactClick -> runCatching { uriHandler.openUri(action.contact.link) }
             StoreAction.OnDirectionsClick -> loaded?.let { runCatching { uriHandler.openUri(directionsLink(it)) } }
             StoreAction.OnCopyAddressClick -> address?.let {
@@ -240,6 +239,17 @@ fun StoreScreen(state: StoreState, toastState: MessageToastState, onAction: (Sto
             )
         }
         MessageToastHost(toastState, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = CheckoutBarClearance))
+    }
+    val openItem = state.openItemId?.let { store?.item(it) }
+    if (store != null && openItem != null) {
+        ProductSheet(
+            item = openItem,
+            discountPercent = store.discountPercent,
+            isSaved = openItem.id in state.savedItemIds,
+            onSave = { onAction(StoreAction.OnItemSaveClick(openItem.id)) },
+            onScanMe = { onAction(StoreAction.OnScanMeClick) },
+            onDismiss = { onAction(StoreAction.OnItemDismiss) },
+        )
     }
 }
 
