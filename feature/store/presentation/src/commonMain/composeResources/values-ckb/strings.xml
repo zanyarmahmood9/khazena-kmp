@@ -64,4 +64,5 @@
     <string name="product_cta_button">QR پیشان بدە بۆ ئەم نرخە</string>
     <string name="product_cta_caption">لە کاونتەر داوا بکە · کاشێرەکە QRـەکەت سکان دەکات</string>
     <string name="product_save">پاشەکەوتکردنی خواردن</string>
+    <string name="store_share_text">%1$s · %2$d% داشکاندن بۆ ئەندامانی خەزێنە</string>
 </resources>

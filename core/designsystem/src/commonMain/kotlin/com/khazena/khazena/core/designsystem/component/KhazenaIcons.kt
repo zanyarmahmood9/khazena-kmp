@@ -26,12 +26,15 @@ import khazena.core.designsystem.generated.resources.ic_caret_down
 import khazena.core.designsystem.generated.resources.ic_caret_down_small
 import khazena.core.designsystem.generated.resources.ic_caret_right_line
 import khazena.core.designsystem.generated.resources.ic_chart_bar
+import khazena.core.designsystem.generated.resources.ic_chat_line
 import khazena.core.designsystem.generated.resources.ic_check
 import khazena.core.designsystem.generated.resources.ic_check_line
 import khazena.core.designsystem.generated.resources.ic_clock
 import khazena.core.designsystem.generated.resources.ic_clock_line
 import khazena.core.designsystem.generated.resources.ic_copy
 import khazena.core.designsystem.generated.resources.ic_crosshair
+import khazena.core.designsystem.generated.resources.ic_dots_line
+import khazena.core.designsystem.generated.resources.ic_envelope_line
 import khazena.core.designsystem.generated.resources.ic_export
 import khazena.core.designsystem.generated.resources.ic_facebook
 import khazena.core.designsystem.generated.resources.ic_fire
@@ -40,6 +43,7 @@ import khazena.core.designsystem.generated.resources.ic_heart_line
 import khazena.core.designsystem.generated.resources.ic_house
 import khazena.core.designsystem.generated.resources.ic_house_fill
 import khazena.core.designsystem.generated.resources.ic_instagram
+import khazena.core.designsystem.generated.resources.ic_link_line
 import khazena.core.designsystem.generated.resources.ic_list
 import khazena.core.designsystem.generated.resources.ic_lock
 import khazena.core.designsystem.generated.resources.ic_magnifying_glass
@@ -121,6 +125,10 @@ object KhazenaIcons {
     val X = Res.drawable.ic_x
     val HeartFill = Res.drawable.ic_heart_fill
     val HeartLine = Res.drawable.ic_heart_line
+    val ChatLine = Res.drawable.ic_chat_line
+    val EnvelopeLine = Res.drawable.ic_envelope_line
+    val LinkLine = Res.drawable.ic_link_line
+    val DotsLine = Res.drawable.ic_dots_line
     val Storefront = Res.drawable.ic_storefront
     val ShoppingBag = Res.drawable.ic_shopping_bag
     val Scan = Res.drawable.ic_scan

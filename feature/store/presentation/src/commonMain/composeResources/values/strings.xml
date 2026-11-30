@@ -64,4 +64,5 @@
     <string name="product_cta_button">Show QR to get this price</string>
     <string name="product_cta_caption">Order at the counter · the cashier scans your QR</string>
     <string name="product_save">Save item</string>
+    <string name="store_share_text">%1$s · %2$d% off for Khazena members</string>
 </resources>

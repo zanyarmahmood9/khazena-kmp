@@ -40,7 +40,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -96,6 +98,7 @@ import com.khazena.khazena.core.presentation.ObserveAsEvents
 import com.khazena.khazena.core.presentation.UiText
 import com.khazena.khazena.core.presentation.formatDistance
 import com.khazena.khazena.core.presentation.localized
+import com.khazena.khazena.core.presentation.share.ShareSheet
 import com.khazena.khazena.core.presentation.state.LoadState
 import com.khazena.khazena.core.presentation.state.LoadStateContent
 import com.khazena.khazena.core.presentation.state.MessageToastHost
@@ -104,6 +107,7 @@ import com.khazena.khazena.core.presentation.state.rememberMessageToastState
 import com.khazena.khazena.core.presentation.system.LightStatusBarIcons
 import com.khazena.khazena.feature.store.domain.Store
 import khazena.core.presentation.generated.resources.back
+import khazena.core.presentation.generated.resources.link_copied
 import khazena.core.presentation.generated.resources.loading
 import khazena.feature.store.presentation.generated.resources.Res
 import khazena.feature.store.presentation.generated.resources.store_address_copied
@@ -118,6 +122,7 @@ import khazena.feature.store.presentation.generated.resources.store_photos
 import khazena.feature.store.presentation.generated.resources.store_save
 import khazena.feature.store.presentation.generated.resources.store_scan_me
 import khazena.feature.store.presentation.generated.resources.store_share
+import khazena.feature.store.presentation.generated.resources.store_share_text
 import khazena.feature.store.presentation.generated.resources.store_tab_info
 import khazena.feature.store.presentation.generated.resources.store_tab_reviews
 import khazena.feature.store.presentation.generated.resources.store_tab_services
@@ -136,6 +141,7 @@ fun StoreRoot(onBack: () -> Unit, onScanMe: () -> Unit, viewModel: StoreViewMode
     val clipboard = LocalClipboardManager.current
     val loaded = (state.store.content as? LoadState.Data)?.value
     val address = loaded?.let { "${it.address.localized()}, ${it.area.localized()}" }
+    var sharing by rememberSaveable { mutableStateOf(false) }
     ObserveAsEvents(viewModel.events) { event ->
         when (event) {
             is StoreEvent.ShowMessage -> toast.show(event.message)
@@ -146,18 +152,32 @@ fun StoreRoot(onBack: () -> Unit, onScanMe: () -> Unit, viewModel: StoreViewMode
             StoreAction.OnBackClick -> onBack()
             StoreAction.OnScanMeClick -> onScanMe()
             is StoreAction.OnContactClick -> runCatching { uriHandler.openUri(action.contact.link) }
+            StoreAction.OnShareClick -> sharing = loaded != null
             StoreAction.OnDirectionsClick -> loaded?.let { runCatching { uriHandler.openUri(directionsLink(it)) } }
             StoreAction.OnCopyAddressClick -> address?.let {
                 clipboard.setText(AnnotatedString(it))
                 toast.show(UiText.Resource(Res.string.store_address_copied))
             }
-            // shortcut: share sheet, photo gallery, the review flow and the full review list are later screens
+            // shortcut: photo gallery, the review flow and the full review list are later screens
             // (Figma 07a, overlays); their taps do nothing until those land.
             else -> Unit
         }
         viewModel.onAction(action)
     }
+    if (sharing && loaded != null) {
+        val link = storeLink(loaded)
+        ShareSheet(
+            subject = loaded.name.localized(),
+            text = "${stringResource(Res.string.store_share_text, loaded.name.localized(), loaded.discountPercent)}\n$link",
+            link = link,
+            onLinkCopied = { toast.show(UiText.Resource(CoreRes.string.link_copied)) },
+            onDismiss = { sharing = false },
+        )
+    }
 }
+
+// shortcut: placeholder domain with no deep-link handling; swap in the real domain once the site and App Links exist.
+private fun storeLink(store: Store) = "https://khazena.app/store/${store.id}"
 
 private fun directionsLink(store: Store) = "https://www.google.com/maps/dir/?api=1&destination=${store.latitude},${store.longitude}"
 

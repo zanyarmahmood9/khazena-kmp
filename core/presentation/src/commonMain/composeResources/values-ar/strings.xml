@@ -32,4 +32,12 @@
     <string name="price_iqd">%1$s د.ع</string>
     <string name="distance_km">%1$s كم</string>
     <string name="discount_label">-%1$d%</string>
+    <string name="share_kicker">مشاركة</string>
+    <string name="share_title">أرسلها لصديق.</string>
+    <string name="share_messages">الرسائل</string>
+    <string name="share_mail">البريد</string>
+    <string name="share_copy_link">نسخ الرابط</string>
+    <string name="share_more">المزيد</string>
+    <string name="cancel">إلغاء</string>
+    <string name="link_copied">تم نسخ الرابط</string>
 </resources>

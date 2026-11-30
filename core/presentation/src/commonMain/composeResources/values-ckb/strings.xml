@@ -32,4 +32,12 @@
     <string name="price_iqd">%1$s د.ع</string>
     <string name="distance_km">%1$s کم</string>
     <string name="discount_label">-%1$d%</string>
+    <string name="share_kicker">هاوبەشکردن</string>
+    <string name="share_title">بۆ هاوڕێیەکی بنێرە.</string>
+    <string name="share_messages">نامەکان</string>
+    <string name="share_mail">ئیمەیڵ</string>
+    <string name="share_copy_link">لینک کۆپی بکە</string>
+    <string name="share_more">زیاتر</string>
+    <string name="cancel">هەڵوەشاندنەوە</string>
+    <string name="link_copied">لینکەکە کۆپی کرا</string>
 </resources>
