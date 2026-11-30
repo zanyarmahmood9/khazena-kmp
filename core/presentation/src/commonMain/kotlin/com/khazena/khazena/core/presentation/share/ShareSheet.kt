@@ -58,11 +58,12 @@ fun ShareSheet(subject: String, text: String, link: String, onLinkCopied: () -> 
     val launcher = rememberShareLauncher()
     @Suppress("DEPRECATION") // LocalClipboard needs a platform ClipEntry; the text manager is the common path for now.
     val clipboard = LocalClipboardManager.current
-    fun then(action: () -> Unit) {
-        onDismiss()
-        action()
-    }
     KhazenaBottomSheet(onDismiss = onDismiss) {
+        // Slide the sheet away first so a system screen (Messages, Mail, the share menu) opens over the page, not over this sheet.
+        fun then(action: () -> Unit) = hide {
+            onDismiss()
+            action()
+        }
         Column(Modifier.padding(top = 3.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(
                 stringResource(Res.string.share_kicker).uppercase(),
@@ -102,7 +103,7 @@ fun ShareSheet(subject: String, text: String, link: String, onLinkCopied: () -> 
                 .pressScale(interaction)
                 .clip(KhazenaRadius.pill)
                 .background(colors.surfaceCard)
-                .clickable(interaction, LocalIndication.current, role = Role.Button, onClick = rememberThrottledClick(onDismiss)),
+                .clickable(interaction, LocalIndication.current, role = Role.Button, onClick = rememberThrottledClick(onClick = { hide(onDismiss) })),
             contentAlignment = Alignment.Center,
         ) {
             Text(stringResource(Res.string.cancel), style = type.buttonL, color = colors.textPrimary)

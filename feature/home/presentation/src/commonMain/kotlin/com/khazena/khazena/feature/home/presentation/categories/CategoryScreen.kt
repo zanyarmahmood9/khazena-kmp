@@ -560,9 +560,11 @@ private fun PlaceRow(place: CategoryPlace, onAction: (CategoryAction) -> Unit, m
 }
 
 @Composable
-private fun SortSheet(current: PlaceSort, onAction: (CategoryAction) -> Unit) {
+private fun SortSheet(current: PlaceSort, onSheetAction: (CategoryAction) -> Unit) {
     val colors = KhazenaTheme.colors
-    KhazenaBottomSheet(onDismiss = { onAction(CategoryAction.OnDismissSort) }) {
+    KhazenaBottomSheet(onDismiss = { onSheetAction(CategoryAction.OnDismissSort) }) {
+        // Close and pick both slide the sheet down first; the list then re-sorts under it.
+        val onAction: (CategoryAction) -> Unit = { action -> hide { onSheetAction(action) } }
         KhazenaSheetTitle(
             title = stringResource(Res.string.category_sort_title),
             closeLabel = stringResource(CoreRes.string.close),

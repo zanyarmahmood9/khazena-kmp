@@ -43,7 +43,7 @@ import khazena.core.presentation.generated.resources.Res as CoreRes
 @Composable
 internal fun AccountRequiredSheet(onDismiss: () -> Unit, onSignIn: () -> Unit) {
     KhazenaBottomSheet(onDismiss = onDismiss) {
-        AccountRequiredContent(onDismiss, onSignIn)
+        AccountRequiredContent(onDismiss = { hide(onDismiss) }, onSignIn = { hide(onSignIn) })
     }
 }
 

@@ -17,6 +17,11 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -27,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.khazena.khazena.core.designsystem.KhazenaRadius
 import com.khazena.khazena.core.designsystem.KhazenaSpacing
 import com.khazena.khazena.core.designsystem.KhazenaTheme
+import kotlinx.coroutines.launch
 
 private val SheetShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
 
@@ -36,20 +42,38 @@ fun KhazenaBottomSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     containerColor: Color = KhazenaTheme.colors.surfaceBackground,
-    content: @Composable ColumnScope.() -> Unit,
+    content: @Composable KhazenaSheetScope.() -> Unit,
 ) {
     val colors = KhazenaTheme.colors
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
+    val scope = rememberCoroutineScope()
+    var hiding by remember { mutableStateOf(false) }
+    val hide: (() -> Unit) -> Unit = { then ->
+        if (!hiding) {
+            hiding = true
+            scope.launch { sheetState.hide() }.invokeOnCompletion { then() }
+        }
+    }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         modifier = modifier,
-        sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)),
+        sheetState = sheetState,
         shape = SheetShape,
         containerColor = containerColor,
         scrimColor = colors.blockInk.copy(alpha = 0.45f),
         dragHandle = { SheetHandle() },
     ) {
-        SheetContent(content)
+        SheetContent(hide, content)
     }
+}
+
+// Lets a sheet's buttons slide it down first, then act, instead of the sheet vanishing mid-frame.
+interface KhazenaSheetScope : ColumnScope {
+    fun hide(then: () -> Unit)
+}
+
+private class SheetScope(column: ColumnScope, private val onHide: (() -> Unit) -> Unit) : KhazenaSheetScope, ColumnScope by column {
+    override fun hide(then: () -> Unit) = onHide(then)
 }
 
 @Composable
@@ -81,23 +105,22 @@ private fun SheetHandle() = Box(
 )
 
 @Composable
-private fun SheetContent(content: @Composable ColumnScope.() -> Unit) = Column(
+private fun SheetContent(hide: (() -> Unit) -> Unit, content: @Composable KhazenaSheetScope.() -> Unit) = Column(
     Modifier
         .fillMaxWidth()
         .navigationBarsPadding()
         .padding(horizontal = KhazenaSpacing.screenMargin)
         .padding(top = 6.dp, bottom = 16.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
-    content = content,
-)
+) { SheetScope(this, hide).content() }
 
 @Composable
-private fun SheetPreviewFrame(content: @Composable ColumnScope.() -> Unit) = Column(
+private fun SheetPreviewFrame(content: @Composable KhazenaSheetScope.() -> Unit) = Column(
     Modifier.background(KhazenaTheme.colors.surfaceBackground, SheetShape),
     horizontalAlignment = Alignment.CenterHorizontally,
 ) {
     SheetHandle()
-    SheetContent(content)
+    SheetContent({ it() }, content)
 }
 
 @Preview(name = "Sheet", widthDp = 390)

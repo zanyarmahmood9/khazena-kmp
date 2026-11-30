@@ -12,7 +12,8 @@ data class Store(
     val cuisine: LocalizedText,
     val coverKey: String,
     val logoKey: String?,
-    val photoCount: Int,
+    /** The cover first, then the rest of the store's photos. */
+    val photoKeys: List<String>,
     val isOpenNow: Boolean,
     val hoursNote: LocalizedText,
     val rating: Double,

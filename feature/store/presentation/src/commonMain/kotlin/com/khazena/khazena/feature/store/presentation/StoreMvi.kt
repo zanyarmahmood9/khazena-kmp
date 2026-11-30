@@ -56,7 +56,6 @@ sealed interface StoreAction {
     data object OnBackClick : StoreAction
     data object OnShareClick : StoreAction
     data object OnSaveClick : StoreAction
-    data object OnPhotosClick : StoreAction
     data object OnWriteReviewClick : StoreAction
     data object OnShowAllReviewsClick : StoreAction
     data object OnDirectionsClick : StoreAction

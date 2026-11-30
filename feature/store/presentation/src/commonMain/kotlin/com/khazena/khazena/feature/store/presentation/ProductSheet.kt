@@ -64,6 +64,7 @@ internal fun ProductSheet(
     val colors = KhazenaTheme.colors
     val type = KhazenaTheme.typography
     KhazenaBottomSheet(onDismiss = onDismiss, containerColor = colors.surfaceCard) {
+        val close = { hide(onDismiss) }
         Box(Modifier.fillMaxWidth().height(210.dp).clip(KhazenaRadius.block)) {
             Image(painterResource(productPhoto(item.imageKey)), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             if (item.popular) MostOrdered(Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 17.dp))
@@ -75,7 +76,7 @@ internal fun ProductSheet(
                     Modifier.size(PhotoButton),
                     style = IconButtonStyle.White,
                 )
-                KhazenaIconButton(KhazenaIcons.X, stringResource(CoreRes.string.close), onDismiss, Modifier.size(PhotoButton), style = IconButtonStyle.White)
+                KhazenaIconButton(KhazenaIcons.X, stringResource(CoreRes.string.close), close, Modifier.size(PhotoButton), style = IconButtonStyle.White)
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -92,7 +93,13 @@ internal fun ProductSheet(
             icon = KhazenaIcons.QrCodeLine,
             container = colors.actionPrimary,
             content = colors.actionOnPrimary,
-            onClick = onScanMe,
+            // The sheet slides away before Scan Me pushes in, so the store is what's left underneath on the way back.
+            onClick = {
+                hide {
+                    onDismiss()
+                    onScanMe()
+                }
+            },
             modifier = Modifier.fillMaxWidth(),
             height = KhazenaSize.button,
             textStyle = type.buttonL,

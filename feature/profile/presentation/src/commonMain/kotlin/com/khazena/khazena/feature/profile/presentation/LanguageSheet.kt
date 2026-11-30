@@ -32,7 +32,6 @@ import com.khazena.khazena.core.designsystem.component.KhazenaInfoBanner
 import com.khazena.khazena.core.designsystem.component.KhazenaRadio
 import com.khazena.khazena.core.designsystem.component.KhazenaSheetTitle
 import com.khazena.khazena.core.domain.language.AppLanguage
-import khazena.core.presentation.generated.resources.Res as CoreRes
 import khazena.core.presentation.generated.resources.close
 import khazena.feature.profile.presentation.generated.resources.Res
 import khazena.feature.profile.presentation.generated.resources.app_language
@@ -43,11 +42,17 @@ import khazena.feature.profile.presentation.generated.resources.language_directi
 import khazena.feature.profile.presentation.generated.resources.language_en_description
 import khazena.feature.profile.presentation.generated.resources.language_sheet_subtitle
 import org.jetbrains.compose.resources.stringResource
+import khazena.core.presentation.generated.resources.Res as CoreRes
 
 @Composable
 internal fun LanguageSheet(state: ProfileState, onAction: (ProfileAction) -> Unit) {
     KhazenaBottomSheet(onDismiss = { onAction(ProfileAction.OnDismissLanguageSheet) }) {
-        LanguageSheetContent(state, onAction)
+        LanguageSheetContent(state) { action ->
+            when (action) {
+                ProfileAction.OnDismissLanguageSheet, ProfileAction.OnApplyLanguage -> hide { onAction(action) }
+                else -> onAction(action)
+            }
+        }
     }
 }
 

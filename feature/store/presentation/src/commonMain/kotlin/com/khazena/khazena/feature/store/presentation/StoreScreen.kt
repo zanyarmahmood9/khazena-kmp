@@ -1,9 +1,14 @@
 package com.khazena.khazena.feature.store.presentation
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
@@ -26,6 +31,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,6 +49,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -72,6 +80,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.khazena.khazena.core.designsystem.KhazenaMotion
 import com.khazena.khazena.core.designsystem.KhazenaRadius
 import com.khazena.khazena.core.designsystem.KhazenaSize
@@ -118,7 +129,6 @@ import khazena.feature.store.presentation.generated.resources.store_offer_headli
 import khazena.feature.store.presentation.generated.resources.store_offer_kicker
 import khazena.feature.store.presentation.generated.resources.store_offer_note
 import khazena.feature.store.presentation.generated.resources.store_open_now
-import khazena.feature.store.presentation.generated.resources.store_photos
 import khazena.feature.store.presentation.generated.resources.store_save
 import khazena.feature.store.presentation.generated.resources.store_scan_me
 import khazena.feature.store.presentation.generated.resources.store_share
@@ -126,6 +136,7 @@ import khazena.feature.store.presentation.generated.resources.store_share_text
 import khazena.feature.store.presentation.generated.resources.store_tab_info
 import khazena.feature.store.presentation.generated.resources.store_tab_reviews
 import khazena.feature.store.presentation.generated.resources.store_tab_services
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -158,7 +169,7 @@ fun StoreRoot(onBack: () -> Unit, onScanMe: () -> Unit, viewModel: StoreViewMode
                 clipboard.setText(AnnotatedString(it))
                 toast.show(UiText.Resource(Res.string.store_address_copied))
             }
-            // shortcut: photo gallery, the review flow and the full review list are later screens
+            // shortcut: the review flow and the full review list are later screens
             // (Figma 07a, overlays); their taps do nothing until those land.
             else -> Unit
         }
@@ -200,7 +211,16 @@ fun StoreScreen(state: StoreState, toastState: MessageToastState, onAction: (Sto
     val overCover = store != null && coverBottom > barBottom
     // The visible height, so a tab body never ends above the screen: a shorter filter result must not drag the page up.
     var viewportHeight by remember { mutableIntStateOf(0) }
-    LightStatusBarIcons(enabled = overCover)
+    val coverPager = rememberPagerState { store?.photoKeys?.size ?: 0 }
+    var galleryOpen by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    LightStatusBarIcons(enabled = overCover || galleryOpen)
+    // Back closes the gallery first.
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = galleryOpen,
+        onBackCompleted = { galleryOpen = false },
+    )
     Box(Modifier.fillMaxSize().background(colors.surfaceBackground).clearFocusOnTap()) {
         PullToRefreshBox(
             isRefreshing = state.store.isRefreshing,
@@ -225,7 +245,7 @@ fun StoreScreen(state: StoreState, toastState: MessageToastState, onAction: (Sto
                 ) { content ->
                     when (content) {
                         is LoadState.Data -> Column(Modifier.fillMaxWidth()) {
-                            StoreBody(content.value, state, onAction, with(LocalDensity.current) { viewportHeight.toDp() }) { coverBottom = it }
+                            StoreBody(content.value, state, onAction, coverPager, { galleryOpen = true }, with(LocalDensity.current) { viewportHeight.toDp() }) { coverBottom = it }
                         }
                         LoadState.Loading -> StoreSkeleton()
                         else -> Column {
@@ -260,6 +280,21 @@ fun StoreScreen(state: StoreState, toastState: MessageToastState, onAction: (Sto
         }
         MessageToastHost(toastState, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = CheckoutBarClearance))
     }
+    if (store != null) {
+        // Grows in from just under full size over the page, and the cover follows along so closing lands on the same photo.
+        AnimatedVisibility(
+            visible = galleryOpen,
+            enter = fadeIn(tween(KhazenaMotion.MEDIUM)) + scaleIn(tween(KhazenaMotion.LONG, easing = KhazenaMotion.EmphasizedDecelerate), initialScale = 0.92f),
+            exit = fadeOut(tween(KhazenaMotion.MEDIUM)) + scaleOut(tween(KhazenaMotion.MEDIUM, easing = KhazenaMotion.EmphasizedAccelerate), targetScale = 0.92f),
+        ) {
+            PhotoGallery(
+                photoKeys = store.photoKeys,
+                startPage = coverPager.currentPage,
+                onPage = { page -> scope.launch { coverPager.scrollToPage(page) } },
+                onClose = { galleryOpen = false },
+            )
+        }
+    }
     val openItem = state.openItemId?.let { store?.item(it) }
     if (store != null && openItem != null) {
         ProductSheet(
@@ -274,9 +309,17 @@ fun StoreScreen(state: StoreState, toastState: MessageToastState, onAction: (Sto
 }
 
 @Composable
-private fun StoreBody(store: Store, state: StoreState, onAction: (StoreAction) -> Unit, minTabHeight: Dp, onCoverBottom: (Float) -> Unit) {
+private fun StoreBody(
+    store: Store,
+    state: StoreState,
+    onAction: (StoreAction) -> Unit,
+    coverPager: PagerState,
+    onOpenGallery: () -> Unit,
+    minTabHeight: Dp,
+    onCoverBottom: (Float) -> Unit,
+) {
     Box(Modifier.fillMaxWidth()) {
-        Cover(store, Modifier.onGloballyPositioned { onCoverBottom(it.boundsInRoot().bottom) }, onAction)
+        Cover(store, coverPager, onOpenGallery, Modifier.onGloballyPositioned { onCoverBottom(it.boundsInRoot().bottom) })
         InfoCard(store, Modifier.padding(start = 16.dp, end = 16.dp, top = CardTop))
     }
     KhazenaSegmentedControl(
@@ -316,22 +359,17 @@ private fun StoreBody(store: Store, state: StoreState, onAction: (StoreAction) -
 }
 
 @Composable
-private fun Cover(store: Store, modifier: Modifier, onAction: (StoreAction) -> Unit) {
+private fun Cover(store: Store, pager: PagerState, onOpenGallery: () -> Unit, modifier: Modifier) {
     Box(modifier.fillMaxWidth().height(CoverHeight)) {
-        Image(painterResource(storeImage(store.coverKey)), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        CoverPager(store.photoKeys, pager, onOpenGallery, Modifier.fillMaxSize())
         Box(Modifier.fillMaxWidth().height(130.dp).background(CoverShade))
-        Text(
-            stringResource(Res.string.store_photos, 1, store.photoCount).uppercase(),
-            style = KhazenaTheme.typography.monoTagS,
-            color = Color.White,
-            maxLines = 1,
+        PhotoCounter(
+            page = pager.currentPage,
+            count = store.photoKeys.size,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(top = 200.dp, end = KhazenaSpacing.screenMargin)
-                .clip(KhazenaRadius.pill)
-                .background(KhazenaTheme.colors.blockInk.copy(alpha = 0.85f))
-                .clickable(role = Role.Button) { onAction(StoreAction.OnPhotosClick) }
-                .padding(horizontal = 10.dp, vertical = 5.dp),
+                .clickable(role = Role.Button, onClick = onOpenGallery),
         )
     }
 }
