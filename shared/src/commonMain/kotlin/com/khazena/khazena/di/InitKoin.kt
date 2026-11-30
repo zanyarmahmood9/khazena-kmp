@@ -17,6 +17,8 @@ import com.khazena.khazena.feature.home.presentation.di.homePresentationModule
 import com.khazena.khazena.feature.onboarding.presentation.di.onboardingPresentationModule
 import com.khazena.khazena.feature.profile.data.profileDataModule
 import com.khazena.khazena.feature.profile.presentation.di.profilePresentationModule
+import com.khazena.khazena.feature.review.data.reviewDataModule
+import com.khazena.khazena.feature.review.presentation.di.reviewPresentationModule
 import com.khazena.khazena.feature.scanme.data.scanMeDataModule
 import com.khazena.khazena.feature.scanme.presentation.di.scanMePresentationModule
 import com.khazena.khazena.feature.search.data.searchDataModule
@@ -38,6 +40,7 @@ fun initKoin(config: KoinAppDeclaration? = null) {
             chooseSidePresentationModule,
             homeDataModule, homePresentationModule,
             storeDetailDataModule, storeDetailPresentationModule,
+            reviewDataModule, reviewPresentationModule,
             searchDataModule, searchPresentationModule,
             walletDataModule, walletPresentationModule,
             profileDataModule, profilePresentationModule,

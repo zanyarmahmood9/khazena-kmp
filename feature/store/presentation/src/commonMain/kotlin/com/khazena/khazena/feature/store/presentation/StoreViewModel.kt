@@ -7,6 +7,7 @@ import androidx.navigation.toRoute
 import com.khazena.khazena.core.presentation.UiText
 import com.khazena.khazena.core.presentation.state.ContentLoader
 import com.khazena.khazena.feature.store.domain.StoreRepository
+import com.khazena.khazena.feature.store.domain.ReviewSort
 import khazena.feature.store.presentation.generated.resources.Res
 import khazena.feature.store.presentation.generated.resources.store_saved_toast
 import khazena.feature.store.presentation.generated.resources.store_unsaved_toast
@@ -15,6 +16,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -65,6 +68,11 @@ class StoreViewModel(
     }
         .onStart { store.loadOnce() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), StoreState())
+
+    init {
+        // Usually lands while the review screen is still on top, so the new review is already there on return.
+        repository.reviewsChanged.onEach { store.refresh() }.launchIn(viewModelScope)
+    }
 
     fun onAction(action: StoreAction) {
         when (action) {

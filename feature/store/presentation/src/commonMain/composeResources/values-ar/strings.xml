@@ -65,4 +65,13 @@
     <string name="product_cta_caption">اطلب من الكاونتر · يمسح الكاشير رمزك</string>
     <string name="product_save">حفظ الصنف</string>
     <string name="store_share_text">%1$s · خصم %2$d% لأعضاء خزينة</string>
+    <string name="store_review_locked_title">زُر أولاً، ثم قيّم</string>
+    <string name="store_review_locked_body">يمكن فقط للعملاء أصحاب زيارة مؤكدة عبر خزينة تقييم %1$s. هذا يُبقي التقييمات والأسعار صادقة.</string>
+    <string name="store_review_locked_step_qr">اعرض رمز QR الخاص بخزينة في المتجر</string>
+    <string name="store_review_locked_step_confirm">يؤكد التاجر فاتورتك</string>
+    <string name="store_review_locked_step_invite">ندعوك للتقييم والمراجعة</string>
+    <string name="store_review_locked_show_qr">اعرض رمزي</string>
+    <string name="store_review_locked_got_it">فهمت</string>
+    <string name="store_reviews_title">التقييمات</string>
+    <string name="store_load_more_failed">تعذّر تحميل المزيد من التقييمات.</string>
 </resources>

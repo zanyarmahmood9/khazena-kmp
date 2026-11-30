@@ -3,6 +3,7 @@ package com.khazena.khazena.feature.store.domain
 import com.khazena.khazena.core.domain.DataError
 import com.khazena.khazena.core.domain.LocalizedText
 import com.khazena.khazena.core.domain.Result
+import kotlinx.coroutines.flow.Flow
 
 /** [coverKey], [logoKey] and item [MenuItem.imageKey] name bundled demo images until images come from the API. */
 data class Store(
@@ -35,6 +36,8 @@ data class Store(
     val longitude: Double,
     val hours: List<OpeningHours>,
     val contacts: List<StoreContact>,
+    /** The member has a confirmed visit here they haven't reviewed yet; otherwise Write a review explains why it's locked (07a). */
+    val hasReviewableVisit: Boolean = false,
 )
 
 data class MenuSection(val id: String, val name: LocalizedText)
@@ -85,6 +88,25 @@ enum class ContactKind { Phone, Instagram, Facebook, TikTok }
 /** [value] is what the row shows; [link] is where tapping it goes (tel:, https:). */
 data class StoreContact(val kind: ContactKind, val value: String, val link: String)
 
+enum class ReviewSort { Recent, Highest, Lowest, WithPhotos }
+
+const val REVIEW_PAGE_SIZE = 20
+
+fun List<Review>.sortedFor(sort: ReviewSort): List<Review> = when (sort) {
+    ReviewSort.Recent -> sortedBy { it.daysAgo }
+    ReviewSort.Highest -> sortedWith(compareByDescending<Review> { it.rating }.thenBy { it.daysAgo })
+    ReviewSort.Lowest -> sortedWith(compareBy<Review> { it.rating }.thenBy { it.daysAgo })
+    ReviewSort.WithPhotos -> filter { it.hasPhotos }.sortedBy { it.daysAgo }
+}
+
+/** [nextCursor] is opaque to callers: pass it back for the next page; null means this was the last one. */
+data class ReviewPage(val reviews: List<Review>, val nextCursor: String?)
+
 interface StoreRepository {
     suspend fun getStore(id: String): Result<Store, DataError>
+
+    suspend fun getReviews(storeId: String, sort: ReviewSort, cursor: String?, limit: Int = REVIEW_PAGE_SIZE): Result<ReviewPage, DataError>
+
+    /** Emits when the member posts a review, so an open store can reload and show it. */
+    val reviewsChanged: Flow<Unit>
 }

@@ -1,5 +1,6 @@
 package com.khazena.khazena.core.data.di
 
+import com.khazena.khazena.core.data.demo.DemoReviewLedger
 import com.khazena.khazena.core.data.demo.InMemoryDemoDataSettings
 import com.khazena.khazena.core.data.language.DataStoreLanguageRepository
 import com.khazena.khazena.core.data.onboarding.DataStoreOnboardingRepository
@@ -19,6 +20,7 @@ val coreDataModule = module {
     includes(platformDataModule)
     singleOf(::LocalSessionRepository) bind SessionRepository::class
     singleOf(::InMemoryDemoDataSettings) bind DemoDataSettings::class
+    singleOf(::DemoReviewLedger)
     single<LanguageRepository> { DataStoreLanguageRepository(get(), get(named(SYSTEM_LANGUAGE))) }
     singleOf(::DataStoreOnboardingRepository) bind OnboardingRepository::class
 }

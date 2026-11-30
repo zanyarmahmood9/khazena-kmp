@@ -65,4 +65,13 @@
     <string name="product_cta_caption">لە کاونتەر داوا بکە · کاشێرەکە QRـەکەت سکان دەکات</string>
     <string name="product_save">پاشەکەوتکردنی خواردن</string>
     <string name="store_share_text">%1$s · %2$d% داشکاندن بۆ ئەندامانی خەزێنە</string>
+    <string name="store_review_locked_title">سەرەتا سەردان، پاشان هەڵسەنگاندن</string>
+    <string name="store_review_locked_body">تەنها ئەو کڕیارانەی سەردانێکی پشتڕاستکراوی خەزێنەیان هەیە دەتوانن %1$s هەڵبسەنگێنن. ئەمە هەڵسەنگاندن و نرخەکان ڕاستگۆ دەهێڵێتەوە.</string>
+    <string name="store_review_locked_step_qr">QRـی خەزێنەکەت لە شوێنەکە پیشان بدە</string>
+    <string name="store_review_locked_step_confirm">بازرگانەکە پسوولەکەت پشتڕاست دەکاتەوە</string>
+    <string name="store_review_locked_step_invite">بانگهێشتت دەکەین بۆ هەڵسەنگاندن</string>
+    <string name="store_review_locked_show_qr">QRـەکەم پیشان بدە</string>
+    <string name="store_review_locked_got_it">تێگەیشتم</string>
+    <string name="store_reviews_title">هەڵسەنگاندنەکان</string>
+    <string name="store_load_more_failed">نەتوانرا هەڵسەنگاندنی زیاتر باربکرێت.</string>
 </resources>

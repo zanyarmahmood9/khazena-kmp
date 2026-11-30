@@ -33,6 +33,8 @@ import com.khazena.khazena.feature.home.presentation.categoryGraph
 import com.khazena.khazena.feature.home.presentation.isCategoryScreen
 import com.khazena.khazena.feature.onboarding.presentation.OnboardingGraphRoute
 import com.khazena.khazena.feature.onboarding.presentation.onboardingGraph
+import com.khazena.khazena.feature.review.presentation.WriteReviewRoute
+import com.khazena.khazena.feature.review.presentation.reviewGraph
 import com.khazena.khazena.feature.scanme.presentation.ScanMeRoute
 import com.khazena.khazena.feature.scanme.presentation.scanMeGraph
 import com.khazena.khazena.feature.store.presentation.StoreDetailRoute
@@ -135,6 +137,14 @@ internal fun AppNavHost(
         storeDetailGraph(
             onBack = navController::navigateUpOnce,
             onScanMe = { requireAccount { navController.navigateOnce(ScanMeRoute) } },
+            onWriteReview = { requireAccount { navController.navigateOnce(WriteReviewRoute(it)) } },
+            onShowAllReviews = { navController.navigateOnce(it) },
+        )
+        reviewGraph(
+            onClose = navController::navigateUpOnce,
+            // The store underneath is already on its Reviews tab.
+            onSeeAllReviews = navController::navigateUpOnce,
+            onBackToHome = { navController.popBackStack<CustomerRoute>(inclusive = false) },
         )
         scanMemberGraph(onBack = navController::navigateUpOnce)
         composable<SignInRoute> { SignInStub(onBack = navController::navigateUpOnce) }
@@ -166,4 +176,4 @@ private fun SignInStub(onBack: () -> Unit) = Box {
 }
 
 // Screens pushed over the customer tabs slide in iOS-style, and Home drifts underneath them.
-private fun NavDestination.isPushedOverTabs(): Boolean = isCategoryScreen() || hasRoute<StoreDetailRoute>()
+private fun NavDestination.isPushedOverTabs(): Boolean = isCategoryScreen() || hasRoute<StoreDetailRoute>() || hasRoute<WriteReviewRoute>()

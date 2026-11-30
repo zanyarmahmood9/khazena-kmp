@@ -65,4 +65,13 @@
     <string name="product_cta_caption">Order at the counter · the cashier scans your QR</string>
     <string name="product_save">Save item</string>
     <string name="store_share_text">%1$s · %2$d% off for Khazena members</string>
+    <string name="store_review_locked_title">Visit first, then review</string>
+    <string name="store_review_locked_body">Only customers with a confirmed Khazena visit can review %1$s. This keeps ratings and prices honest.</string>
+    <string name="store_review_locked_step_qr">Show your Khazena QR at the store</string>
+    <string name="store_review_locked_step_confirm">The merchant confirms your bill</string>
+    <string name="store_review_locked_step_invite">We invite you to rate &amp; review</string>
+    <string name="store_review_locked_show_qr">Show my QR</string>
+    <string name="store_review_locked_got_it">Got it</string>
+    <string name="store_reviews_title">Reviews</string>
+    <string name="store_load_more_failed">Couldn’t load more reviews.</string>
 </resources>

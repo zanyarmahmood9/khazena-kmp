@@ -144,7 +144,13 @@ import org.koin.compose.viewmodel.koinViewModel
 import khazena.core.presentation.generated.resources.Res as CoreRes
 
 @Composable
-fun StoreRoot(onBack: () -> Unit, onScanMe: () -> Unit, viewModel: StoreViewModel = koinViewModel()) {
+fun StoreRoot(
+    onBack: () -> Unit,
+    onScanMe: () -> Unit,
+    onWriteReview: (storeId: String) -> Unit,
+    onShowAllReviews: (StoreReviewsRoute) -> Unit,
+    viewModel: StoreViewModel = koinViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val toast = rememberMessageToastState()
     val uriHandler = LocalUriHandler.current
@@ -153,6 +159,7 @@ fun StoreRoot(onBack: () -> Unit, onScanMe: () -> Unit, viewModel: StoreViewMode
     val loaded = (state.store.content as? LoadState.Data)?.value
     val address = loaded?.let { "${it.address.localized()}, ${it.area.localized()}" }
     var sharing by rememberSaveable { mutableStateOf(false) }
+    var reviewLocked by rememberSaveable { mutableStateOf(false) }
     ObserveAsEvents(viewModel.events) { event ->
         when (event) {
             is StoreEvent.ShowMessage -> toast.show(event.message)
@@ -169,11 +176,21 @@ fun StoreRoot(onBack: () -> Unit, onScanMe: () -> Unit, viewModel: StoreViewMode
                 clipboard.setText(AnnotatedString(it))
                 toast.show(UiText.Resource(Res.string.store_address_copied))
             }
-            // shortcut: the review flow and the full review list are later screens
-            // (Figma 07a, overlays); their taps do nothing until those land.
+            StoreAction.OnWriteReviewClick -> loaded?.let { if (it.hasReviewableVisit) onWriteReview(it.id) else reviewLocked = true }
+            StoreAction.OnShowAllReviewsClick -> loaded?.let { onShowAllReviews(StoreReviewsRoute(it.id, state.reviewSort.name)) }
             else -> Unit
         }
         viewModel.onAction(action)
+    }
+    if (reviewLocked && loaded != null) {
+        ReviewLockedSheet(
+            storeName = loaded.name.localized(),
+            onShowQr = {
+                reviewLocked = false
+                onScanMe()
+            },
+            onDismiss = { reviewLocked = false },
+        )
     }
     if (sharing && loaded != null) {
         val link = storeLink(loaded)

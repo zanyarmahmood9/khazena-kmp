@@ -285,11 +285,13 @@ private fun SelectionMark(
 fun KhazenaStarTile(selected: Boolean, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = KhazenaTheme.colors
     val haptics = LocalHapticFeedback.current
+    val container by animateColorAsState(if (selected) colors.blockSun else colors.surfaceBackground, label = "star-tile")
+    val star by animateColorAsState(if (selected) colors.textPrimary else colors.borderStrong, label = "star-tile-icon")
     Box(
         modifier
             .size(48.dp)
             .clip(KhazenaRadius.sm)
-            .background(if (selected) colors.blockSun else colors.surfaceBackground)
+            .background(container)
             .selectable(selected = selected, role = Role.RadioButton) {
                 haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                 onClick()
@@ -300,7 +302,7 @@ fun KhazenaStarTile(selected: Boolean, contentDescription: String, onClick: () -
             painterResource(KhazenaIcons.StarFill),
             contentDescription,
             Modifier.size(24.dp),
-            tint = if (selected) colors.textPrimary else colors.borderStrong,
+            tint = star,
         )
     }
 }

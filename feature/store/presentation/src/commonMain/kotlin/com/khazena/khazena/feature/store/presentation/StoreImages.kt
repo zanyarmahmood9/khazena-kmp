@@ -16,7 +16,6 @@ import khazena.feature.store.presentation.generated.resources.store_item_lentil_
 import khazena.feature.store.presentation.generated.resources.store_item_lentil_soup_large
 import khazena.feature.store.presentation.generated.resources.store_item_mixed_grill
 import khazena.feature.store.presentation.generated.resources.store_item_mixed_grill_large
-import khazena.feature.store.presentation.generated.resources.store_logo_azmar
 import org.jetbrains.compose.resources.DrawableResource
 
 // shortcut: store covers, logos and menu photos are bundled and looked up by key; other keys fall back to the shared
@@ -26,7 +25,6 @@ private val storeImages = mapOf(
     "cover_shirin" to Res.drawable.store_cover_shirin,
     "cover_kebab" to Res.drawable.store_cover_kebab,
     "cover_naz" to Res.drawable.store_cover_naz,
-    "logo_azmar" to Res.drawable.store_logo_azmar,
     "item_chicken_kebab" to Res.drawable.store_item_chicken_kebab,
     "item_mixed_grill" to Res.drawable.store_item_mixed_grill,
     "item_lentil_soup" to Res.drawable.store_item_lentil_soup,

@@ -1,5 +1,7 @@
 package com.khazena.khazena.feature.store.data
 
+import com.khazena.khazena.core.data.demo.DemoReviewLedger
+import com.khazena.khazena.core.data.demo.SubmittedReview
 import com.khazena.khazena.core.data.demo.demoResult
 import com.khazena.khazena.core.domain.DataError
 import com.khazena.khazena.core.domain.LocalizedText
@@ -12,16 +14,68 @@ import com.khazena.khazena.feature.store.domain.MenuSection
 import com.khazena.khazena.feature.store.domain.OpeningHours
 import com.khazena.khazena.feature.store.domain.ProductDetails
 import com.khazena.khazena.feature.store.domain.Review
+import com.khazena.khazena.feature.store.domain.ReviewPage
+import com.khazena.khazena.feature.store.domain.ReviewSort
 import com.khazena.khazena.feature.store.domain.Store
 import com.khazena.khazena.feature.store.domain.StoreContact
 import com.khazena.khazena.feature.store.domain.StoreRepository
 import com.khazena.khazena.feature.store.domain.Weekday
+import com.khazena.khazena.feature.store.domain.sortedFor
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlin.math.roundToInt
 
-class FakeStoreRepository(private val demo: DemoDataSettings) : StoreRepository {
+class FakeStoreRepository(
+    private val demo: DemoDataSettings,
+    private val ledger: DemoReviewLedger,
+) : StoreRepository {
     override suspend fun getStore(id: String): Result<Store, DataError> {
         val store = DemoStores[id] ?: return Result.Error(DataError.Network.NOT_FOUND)
-        return demo.demoResult(store.copy(menu = emptyList(), menuSections = emptyList(), reviews = emptyList())) { store }
+        return demo.demoResult(store.copy(menu = emptyList(), menuSections = emptyList(), reviews = emptyList())) {
+            store.withMemberReviews(ledger.forStore(id))
+        }
     }
+
+    // shortcut: the cursor is a plain offset into the demo list. Supabase should page by (created_at, id) keyset instead.
+    override suspend fun getReviews(storeId: String, sort: ReviewSort, cursor: String?, limit: Int): Result<ReviewPage, DataError> {
+        val store = DemoStores[storeId] ?: return Result.Error(DataError.Network.NOT_FOUND)
+        val all = (store.withMemberReviews(ledger.forStore(storeId)).reviews + store.generatedReviews()).sortedFor(sort)
+        val from = cursor?.toIntOrNull() ?: 0
+        val until = (from + limit).coerceAtMost(all.size)
+        return demo.demoResult(ReviewPage(emptyList(), null)) {
+            ReviewPage(all.subList(from.coerceAtMost(until), until), until.takeIf { it < all.size }?.toString())
+        }
+    }
+
+    override val reviewsChanged: Flow<Unit> = ledger.reviews.drop(1).map { }
+}
+
+private val JustNow = LocalizedText("ئێستا", "Just now", "الآن")
+
+// The member's own reviews go on top, count towards the totals and use up the visit that allowed them.
+internal fun Store.withMemberReviews(mine: List<SubmittedReview>): Store {
+    if (mine.isEmpty()) return this
+    val count = reviewCount + mine.size
+    return copy(
+        reviews = mine.mapIndexed { index, review ->
+            Review(
+                id = "member_${id}_$index",
+                author = review.author,
+                initials = review.initials,
+                tone = AvatarTone.Violet,
+                age = JustNow,
+                daysAgo = 0,
+                rating = review.rating,
+                text = LocalizedText(review.text, review.text, review.text),
+                savedIqd = review.savedIqd,
+            )
+        } + reviews,
+        reviewCount = count,
+        ratingBreakdown = ratingBreakdown.mapIndexed { index, n -> n + mine.count { it.rating == 5 - index } },
+        rating = ((rating * reviewCount + mine.sumOf { it.rating }) / count * 10).roundToInt() / 10.0,
+        hasReviewableVisit = false,
+    )
 }
 
 private val Sulaymaniyah = LocalizedText("سلێمانی", "Sulaymaniyah", "السليمانية")
@@ -219,6 +273,8 @@ private val Azmar = Store(
         StoreContact(ContactKind.Facebook, "Azmar Grill", "https://facebook.com/azmargrill"),
         StoreContact(ContactKind.TikTok, "@azmargrill", "https://tiktok.com/@azmargrill"),
     ),
+    // Matches the demo visit in FakeReviewRepository.
+    hasReviewableVisit = true,
 )
 
 // The other places have no service list yet (Figma 02c·B): header, offer, info and a first review only.

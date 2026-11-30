@@ -73,6 +73,7 @@ import com.khazena.khazena.feature.store.domain.MenuItem
 import com.khazena.khazena.feature.store.domain.Review
 import com.khazena.khazena.feature.store.domain.Store
 import com.khazena.khazena.feature.store.domain.Weekday
+import com.khazena.khazena.feature.store.domain.ReviewSort
 import khazena.feature.store.presentation.generated.resources.Res
 import khazena.feature.store.presentation.generated.resources.ill_blank_list
 import khazena.feature.store.presentation.generated.resources.ill_map_roads
@@ -355,11 +356,12 @@ internal fun ReviewsTab(store: Store, sort: ReviewSort, onAction: (StoreAction) 
             Text(stringResource(Res.string.store_verified_note), style = KhazenaTheme.typography.bodyS.copy(fontSize = 12.sp), color = colors.textSecondary)
         }
         // Locked until the member has a verified visit here (Figma 07a explains why).
+        val unlocked = store.hasReviewableVisit
         PillButton(
             label = stringResource(Res.string.store_write_review),
-            icon = KhazenaIcons.Lock,
-            container = colors.surfaceTile,
-            content = colors.textSecondary,
+            icon = if (unlocked) null else KhazenaIcons.Lock,
+            container = if (unlocked) colors.actionPrimary else colors.surfaceTile,
+            content = if (unlocked) colors.actionOnPrimary else colors.textSecondary,
             onClick = { onAction(StoreAction.OnWriteReviewClick) },
             modifier = Modifier.fillMaxWidth(),
             height = 50.dp,
@@ -402,19 +404,7 @@ private fun ReviewList(store: Store, reviews: List<Review>, onAction: (StoreActi
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             )
         }
-        reviews.forEachIndexed { index, review ->
-            KhazenaReviewCard(
-                initials = review.initials,
-                avatarColor = review.tone.color(),
-                name = review.author,
-                verifiedLine = stringResource(Res.string.store_verified_visit, review.age.localized()),
-                rating = review.rating,
-                ratingDescription = stringResource(Res.string.store_rating_of_five, review.rating.toString()),
-                text = review.text.localized(),
-                savedLabel = stringResource(Res.string.store_review_saved, formatIqd(review.savedIqd)),
-                modifier = Modifier.revealOnAppear(index),
-            )
-        }
+        reviews.forEachIndexed { index, review -> StoreReviewCard(review, Modifier.revealOnAppear(index)) }
         if (store.reviewCount > reviews.size) {
             Box(
                 Modifier
@@ -437,13 +427,26 @@ private fun ReviewList(store: Store, reviews: List<Review>, onAction: (StoreActi
 }
 
 @Composable
-private fun AvatarTone.color(): Color = when (this) {
+internal fun StoreReviewCard(review: Review, modifier: Modifier = Modifier) = KhazenaReviewCard(
+    initials = review.initials,
+    avatarColor = review.tone.color(),
+    name = review.author,
+    verifiedLine = stringResource(Res.string.store_verified_visit, review.age.localized()),
+    rating = review.rating,
+    ratingDescription = stringResource(Res.string.store_rating_of_five, review.rating.toString()),
+    text = review.text.localized(),
+    savedLabel = stringResource(Res.string.store_review_saved, formatIqd(review.savedIqd)),
+    modifier = modifier,
+)
+
+@Composable
+internal fun AvatarTone.color(): Color = when (this) {
     AvatarTone.Violet -> KhazenaTheme.colors.blockViolet
     AvatarTone.Sun -> KhazenaTheme.colors.blockSun
     AvatarTone.Green -> KhazenaTheme.colors.statusLive
 }
 
-private val ReviewSort.label: StringResource
+internal val ReviewSort.label: StringResource
     get() = when (this) {
         ReviewSort.Recent -> Res.string.store_sort_recent
         ReviewSort.Highest -> Res.string.store_sort_highest
@@ -452,7 +455,7 @@ private val ReviewSort.label: StringResource
     }
 
 @Composable
-private fun SortChip(label: String, selected: Boolean, onClick: () -> Unit) {
+internal fun SortChip(label: String, selected: Boolean, onClick: () -> Unit) {
     val colors = KhazenaTheme.colors
     val haptics = LocalHapticFeedback.current
     Text(
@@ -473,7 +476,7 @@ private fun SortChip(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun RatingSummary(store: Store) {
+internal fun RatingSummary(store: Store) {
     val colors = KhazenaTheme.colors
     val type = KhazenaTheme.typography
     val total = store.ratingBreakdown.sum().coerceAtLeast(1)

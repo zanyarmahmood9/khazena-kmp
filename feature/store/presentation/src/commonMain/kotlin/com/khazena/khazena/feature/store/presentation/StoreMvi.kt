@@ -4,12 +4,12 @@ import com.khazena.khazena.core.presentation.UiText
 import com.khazena.khazena.core.presentation.state.ContentState
 import com.khazena.khazena.feature.store.domain.MenuItem
 import com.khazena.khazena.feature.store.domain.Review
+import com.khazena.khazena.feature.store.domain.ReviewSort
 import com.khazena.khazena.feature.store.domain.Store
 import com.khazena.khazena.feature.store.domain.StoreContact
+import com.khazena.khazena.feature.store.domain.sortedFor
 
 enum class StoreTab { Services, Reviews, Info }
-
-enum class ReviewSort { Recent, Highest, Lowest, WithPhotos }
 
 /** The menu filter row: everything, the popular picks, or one menu section by id. */
 sealed interface MenuFilter {
@@ -37,12 +37,7 @@ internal fun Store.itemsFor(filter: MenuFilter): List<MenuItem> = when (filter) 
     is MenuFilter.Section -> menu.filter { it.sectionId == filter.id }
 }
 
-internal fun Store.reviewsSortedBy(sort: ReviewSort): List<Review> = when (sort) {
-    ReviewSort.Recent -> reviews.sortedBy { it.daysAgo }
-    ReviewSort.Highest -> reviews.sortedWith(compareByDescending<Review> { it.rating }.thenBy { it.daysAgo })
-    ReviewSort.Lowest -> reviews.sortedWith(compareBy<Review> { it.rating }.thenBy { it.daysAgo })
-    ReviewSort.WithPhotos -> reviews.filter { it.hasPhotos }.sortedBy { it.daysAgo }
-}
+internal fun Store.reviewsSortedBy(sort: ReviewSort): List<Review> = reviews.sortedFor(sort)
 
 sealed interface StoreAction {
     data class OnTabSelect(val tab: StoreTab) : StoreAction
