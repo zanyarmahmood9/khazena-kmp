@@ -1,10 +1,37 @@
-<!-- DRAFT: needs native review -->
 <resources>
     <string name="scanme_title">سکانم بکە</string>
-    <string name="scanme_live">کۆدی زیندوو</string>
-    <string name="scanme_refreshes_in">نوێ دەبێتەوە لە %1$s</string>
-    <string name="scanme_hint">ئەم کۆدە لە کاتی پارەدان پیشان بدە. کاشێرەکە سکانی دەکات و نرخی ئەندامێتی جێبەجێ دەبێت.</string>
-    <string name="scanme_empty_badge">ئەندامێتی نییە</string>
-    <string name="scanme_empty_title">ئەندامێتی چالاکت نییە.</string>
-    <string name="scanme_empty_body">ئەندامێتی خەزێنە وەربگرە بۆ کردنەوەی کۆدی زیندوو و نرخی ئەندامان.</string>
+    <string name="scanme_brightness">ڕووناکی ١٠٠٪</string>
+    <string name="scanme_expires_in">بەسەردەچێت لە</string>
+    <string name="scanme_expired">بەسەرچوو</string>
+    <plurals name="scanme_days">
+        <item quantity="one">%1$d ڕۆژ</item>
+        <item quantity="other">%1$d ڕۆژ</item>
+    </plurals>
+    <string name="scanme_plan_expired">%1$s · بەسەرچوو</string>
+    <string name="scanme_qr_description">کۆدی QRـی ئەندامێتییەکەت</string>
+    <string name="scanme_code">کۆد</string>
+    <string name="scanme_generating">کۆدێکی نوێ دروست دەکرێت…</string>
+    <string name="scanme_tip_live">ئەم کۆدە زیندووە بە کاشێرەکە پیشان بدە. وێنەی شاشە کار ناکات — کۆد و چوارچێوەکە بەردەوام دەگۆڕێن.</string>
+    <string name="scanme_tip_scanned">ئەم شاشەیە کراوە بهێڵەوە. پسوولەکەت هەر کە کاشێرەکە دروستی کرد دەچێتە جزدان.</string>
+    <string name="scanme_verified">پشتڕاستکرا</string>
+    <string name="scanme_inactive">ناچالاک</string>
+    <string name="scanme_scanned_by">لەلایەن %1$s سکان کرا</string>
+    <string name="scanme_discount_verified">داشکاندن پشتڕاستکرا · %%1$d</string>
+    <string name="scanme_scanned_body">کاشێرەکە پسوولەکەت زیاد دەکات. پسوولەکەت لێرە دەردەکەوێت.</string>
+    <string name="scanme_qr_locked">QR داخراوە</string>
+    <string name="scanme_expired_title">ئەندامێتییەکەت بەسەرچووە</string>
+    <string name="scanme_expired_body">بازرگانەکان ناتوانن داشکاندن جێبەجێ بکەن تا نوێی دەکەیتەوە. مێژووەکەت پارێزراوە.</string>
+    <string name="scanme_renew">نوێکردنەوەی ئەندامێتی</string>
+    <string name="scanme_renew_offer">%1$s لە %2$s · %%3$d داشکاندن</string>
+    <string name="scanme_visit_title">سەردان پشتڕاستکرایەوە!</string>
+    <string name="scanme_visit_body">%1$s پسوولەکەتی پشتڕاست کردەوە. هەڵسەنگاندنەکەت ئێستا وەک سەردانی پشتڕاستکراو هەژمار دەکرێت.</string>
+    <string name="scanme_visit_paid">دینار دراوە</string>
+    <string name="scanme_visit_saved">دینار پاشەکەوت</string>
+    <string name="scanme_visit_percent">%%1$d</string>
+    <string name="scanme_visit_discount">داشکاندن</string>
+    <string name="scanme_visit_tap_to_rate">بۆ هەڵسەنگاندن دەست لێبدە</string>
+    <string name="scanme_visit_star">%1$d لە 5 هەڵبسەنگێنە</string>
+    <string name="scanme_visit_write_review">هەڵسەنگاندن بنووسە</string>
+    <string name="scanme_visit_later">دواتر</string>
+    <string name="scanme_visit_footnote">دەتوانیت تا ٧ ڕۆژ ئەم سەردانە لە جزدان › سەردانە نوێیەکان هەڵبسەنگێنیت.</string>
 </resources>

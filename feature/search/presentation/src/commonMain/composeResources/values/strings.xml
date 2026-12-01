@@ -1,12 +1,33 @@
 <resources>
-    <string name="search_placeholder">Search restaurants, salons, services…</string>
+    <string name="search_title">Search</string>
+    <string name="search_placeholder">Search restaurants, shops, services…</string>
     <string name="search_clear">Clear search</string>
-    <string name="search_popular">Popular near you.</string>
-    <string name="search_results">Results.</string>
+    <string name="search_cancel">Cancel</string>
+    <string name="search_recent">Recent searches</string>
+    <string name="search_clear_all">Clear all</string>
+    <string name="search_recent_note">Saved on this phone only</string>
+    <string name="search_remove_recent">Remove %1$s</string>
+    <string name="search_trending">Trending in %1$s</string>
+    <string name="search_trend_meta">Up to %1$d% off · %2$d places</string>
+    <string name="search_categories">Browse categories</string>
+    <string name="search_see_all">See all</string>
+    <string name="search_filter_open">Open now</string>
+    <string name="search_filter_distance">Distance</string>
+    <string name="search_filter_rating">Rating 4.0+</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d result for “%2$s”</item>
+        <item quantity="other">%1$d results for “%2$s”</item>
+    </plurals>
+    <string name="search_sort_discount">Highest discount</string>
+    <string name="search_sort_nearest">Nearest first</string>
+    <string name="search_top_match">Top match</string>
+    <string name="search_exact_match">Exact name match</string>
+    <string name="search_more_results">More results</string>
+    <string name="search_more_by_discount">· highest discount first</string>
+    <string name="search_more_by_distance">· nearest first</string>
+    <string name="search_save">Save %1$d%</string>
     <string name="search_empty_badge">No match</string>
     <string name="search_empty_title">No results for “%1$s”.</string>
-    <string name="search_empty_body">We couldn’t find a place or service with that name. Check the spelling or try another word.</string>
-    <string name="search_empty_action">Clear search</string>
-    <string name="search_nothing_title">Nothing to show yet.</string>
-    <string name="search_nothing_body">Places will show up here as they join Khazena. Pull down to check again.</string>
+    <string name="search_empty_body">We couldn’t find a place or service with that name in %1$s. Check the spelling, try another word or browse by category.</string>
+    <string name="search_try">Try searching</string>
 </resources>

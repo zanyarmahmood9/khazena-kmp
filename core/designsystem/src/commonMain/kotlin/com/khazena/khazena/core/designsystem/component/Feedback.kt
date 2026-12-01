@@ -1,6 +1,11 @@
 package com.khazena.khazena.core.designsystem.component
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.runtime.getValue
+import com.khazena.khazena.core.designsystem.KhazenaMotion
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -74,13 +79,16 @@ fun KhazenaMembershipCard(
     dateLabel: String,
     date: String,
     modifier: Modifier = Modifier,
+    progress: Float? = null,
+    progressLabel: String? = null,
+    locked: Boolean = false,
 ) {
     val colors = KhazenaTheme.colors
     val content = if (active) colors.textOnViolet else colors.textOnDark
     Box(
         modifier
             .fillMaxWidth()
-            .height(196.dp)
+            .height(if (progress != null) 214.dp else 196.dp)
             .clip(KhazenaRadius.block)
             .background(if (active) colors.blockViolet else colors.blockInk),
     ) {
@@ -109,9 +117,27 @@ fun KhazenaMembershipCard(
                 Text(memberName, style = KhazenaTheme.typography.headingH4, color = content, maxLines = 1)
             }
             Spacer(Modifier.weight(1f))
-            Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.Bottom) {
                 CardFact(planLabel, planName, content)
                 CardFact(dateLabel, date, content)
+                if (progressLabel != null) {
+                    Spacer(Modifier.weight(1f))
+                    Text(progressLabel, style = KhazenaTheme.typography.labelXSMedium, color = content, maxLines = 1)
+                }
+            }
+            if (progress != null) {
+                val fill by animateFloatAsState(progress, tween(KhazenaMotion.LONG + 150, easing = KhazenaMotion.EmphasizedDecelerate), label = "plan-progress")
+                Box(Modifier.padding(top = 13.dp).fillMaxWidth().height(6.dp).clip(KhazenaRadius.pill).background(content.copy(alpha = 0.2f))) {
+                    Box(Modifier.fillMaxWidth(fill).fillMaxHeight().clip(KhazenaRadius.pill).background(if (active) colors.blockSun else colors.statusExpiredOnDark))
+                }
+            }
+        }
+        if (locked) {
+            Box(
+                Modifier.align(Alignment.TopEnd).padding(top = 82.dp, end = 22.dp).size(44.dp).background(content.copy(alpha = 0.12f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(painterResource(KhazenaIcons.Lock), null, Modifier.size(20.dp), tint = content)
             }
         }
     }
@@ -205,7 +231,7 @@ private fun OfferBlockPreview() = PreviewSurface {
 @Composable
 private fun MembershipCardPreview() = PreviewSurface {
     KhazenaMembershipCard(true, "Premium", "Active", "Member", "Bandy Kamal", "Plan", "1-Year Premium", "Valid until", "12 Oct 2027")
-    KhazenaMembershipCard(false, "Premium", "Expired", "Member", "Bandy Kamal", "Plan", "1-Year Premium", "Expired on", "12 Oct 2026")
+    KhazenaMembershipCard(false, "Premium", "Expired", "Member", "Bandy Kamal", "Plan", "6-Month", "Expired on", "12 Oct 2026", progress = 1f, progressLabel = "Expired 20 days ago", locked = true)
 }
 
 @Preview(name = "Info banner", widthDp = 390)

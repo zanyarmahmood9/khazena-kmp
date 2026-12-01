@@ -3,18 +3,86 @@ package com.khazena.khazena.feature.wallet.domain
 import com.khazena.khazena.core.domain.DataError
 import com.khazena.khazena.core.domain.LocalizedText
 import com.khazena.khazena.core.domain.Result
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
 
-data class Saving(val id: String, val merchant: LocalizedText, val whenLabel: LocalizedText, val savedIqd: Long)
+data class WalletMembership(
+    val memberName: String,
+    val memberId: String,
+    val plan: LocalizedText,
+    val startedOn: LocalDate,
+    val expiresOn: LocalDate,
+    /** Shown on the renew banner once expired (Figma 04d). */
+    val renewal: RenewalOffer?,
+) {
+    /** Negative once expired; 0 is its last day. */
+    fun daysLeft(today: LocalDate): Int = today.daysUntil(expiresOn)
+
+    /** How much of the plan has been used, 0..1, for the card's progress bar. */
+    fun progress(today: LocalDate): Float {
+        val total = startedOn.daysUntil(expiresOn).coerceAtLeast(1)
+        return (startedOn.daysUntil(today).toFloat() / total).coerceIn(0f, 1f)
+    }
+}
+
+data class RenewalOffer(val plan: LocalizedText, val priceIqd: Long, val discountPercent: Int)
+
+data class MonthlySaving(val month: LocalizedText, val savedIqd: Long)
+
+data class ReceiptLine(val label: LocalizedText, val amountIqd: Long)
+
+/** A scanned visit and its itemised receipt (Figma 04b). [whenLabel] is the short "Today · 2:14 PM". */
+data class Visit(
+    val id: String,
+    val storeId: String,
+    val storeName: LocalizedText,
+    val photoKey: String,
+    val whenLabel: LocalizedText,
+    val address: LocalizedText,
+    val discountPercent: Int,
+    val items: List<ReceiptLine>,
+    val paymentMethod: LocalizedText,
+    val receiptNumber: String,
+    val cashier: String,
+) {
+    val subtotalIqd: Long get() = items.sumOf { it.amountIqd }
+    val savedIqd: Long get() = subtotalIqd * discountPercent / 100
+    val paidIqd: Long get() = subtotalIqd - savedIqd
+}
+
+/** A membership payment and its receipt (Figma 04c). */
+data class PaymentReceipt(
+    val id: String,
+    val title: LocalizedText,
+    val plan: LocalizedText,
+    val paidOn: LocalDate,
+    val paidAtLabel: LocalizedText,
+    val validLabel: LocalizedText,
+    val autoRenewal: Boolean,
+    val priceIqd: Long,
+    val offer: LocalizedText?,
+    val chargedIqd: Long,
+    val method: LocalizedText,
+    val reference: String,
+    val transactionId: String,
+    val invoiceNumber: String,
+)
 
 data class Wallet(
-    val memberName: String,
-    val planName: LocalizedText,
-    val validUntil: String,
+    val membership: WalletMembership,
     val totalSavedIqd: Long,
-    val visits: Int,
-    val history: List<Saving>,
+    /** What the current plan cost, for "2.5× your plan". */
+    val planPriceIqd: Long,
+    val monthlySavings: List<MonthlySaving>,
+    val visitCount: Int,
+    val placeCount: Int,
+    val averageDiscountPercent: Int,
+    val recentVisits: List<Visit>,
+    val payments: List<PaymentReceipt>,
 )
 
 interface WalletRepository {
     suspend fun getWallet(): Result<Wallet, DataError>
+    suspend fun getVisit(id: String): Result<Visit, DataError>
+    suspend fun getPayment(id: String): Result<PaymentReceipt, DataError>
 }

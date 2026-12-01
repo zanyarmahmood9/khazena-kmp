@@ -10,6 +10,7 @@ import khazena.core.presentation.generated.resources.Res
 import khazena.core.presentation.generated.resources.discount_label
 import khazena.core.presentation.generated.resources.distance_km
 import khazena.core.presentation.generated.resources.price_iqd
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -41,3 +42,22 @@ fun placeholderPhoto(index: Int): Painter {
     val palette = listOf(colors.blockSun, colors.blockViolet, colors.blockEmber, colors.borderStrong)
     return ColorPainter(palette[index % palette.size])
 }
+
+private val MonthNames = listOf(
+    LocalizedText("کانوونی دووەم", "Jan", "كانون الثاني"),
+    LocalizedText("شوبات", "Feb", "شباط"),
+    LocalizedText("ئازار", "Mar", "آذار"),
+    LocalizedText("نیسان", "Apr", "نيسان"),
+    LocalizedText("ئایار", "May", "أيار"),
+    LocalizedText("حوزەیران", "Jun", "حزيران"),
+    LocalizedText("تەممووز", "Jul", "تموز"),
+    LocalizedText("ئاب", "Aug", "آب"),
+    LocalizedText("ئەیلوول", "Sep", "أيلول"),
+    LocalizedText("تشرینی یەکەم", "Oct", "تشرين الأول"),
+    LocalizedText("تشرینی دووەم", "Nov", "تشرين الثاني"),
+    LocalizedText("کانوونی یەکەم", "Dec", "كانون الأول"),
+)
+
+/** "12 Oct 2027", with the month named in the app language. */
+@Composable
+fun formatDate(date: LocalDate): String = "${date.day} ${MonthNames[date.month.ordinal].localized()} ${date.year}"

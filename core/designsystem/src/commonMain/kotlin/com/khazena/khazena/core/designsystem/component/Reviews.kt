@@ -95,7 +95,7 @@ fun KhazenaReviewCard(
     }
 }
 
-// Figma "Graphic · Review locked" (07a) and "Success art" (07e): a tilted review card with a round badge over its corner.
+// Figma "Graphic · Review locked" (07a), "Visit confirmed" (07b) and "Success art" (07e): a tilted review card with a round badge over its corner.
 // Laid out on the 176×112 frame; [scale] grows the whole scene (07e is 1.2×).
 @Composable
 fun KhazenaReviewArt(
@@ -107,18 +107,20 @@ fun KhazenaReviewArt(
     badgeIconTint: Color,
     modifier: Modifier = Modifier,
     scale: Float = 1f,
+    cardAngle: Float = 7f,
+    accent: Color = KhazenaTheme.colors.blockSun,
 ) {
     val colors = KhazenaTheme.colors
     fun d(value: Number) = (value.toFloat() * scale).dp
     Box(modifier.size(d(176), d(112))) {
         Accent(colors.blockEmber, d(18), d(7), d(2), d(6))
-        Accent(colors.blockSun, d(14), d(7), d(150), d(10))
+        Accent(accent, d(14), d(7), d(150), d(10))
         Accent(colors.blockInk, d(12), d(7), d(6), d(92))
         Box(
             Modifier
                 .offset(d(12.8), d(22.9))
                 .size(d(118), d(78))
-                .rotate(7f)
+                .rotate(cardAngle)
                 .background(cardColor, RoundedCornerShape(d(18))),
         ) {
             repeat(5) { index ->

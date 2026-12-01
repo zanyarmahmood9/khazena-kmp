@@ -9,29 +9,12 @@ import com.khazena.khazena.feature.home.domain.MemberSummary
 import com.khazena.khazena.feature.home.domain.NearbyPlace
 import com.khazena.khazena.feature.home.domain.TopDeal
 import khazena.feature.home.presentation.generated.resources.Res
-import khazena.feature.home.presentation.generated.resources.home_cat_automotive
-import khazena.feature.home.presentation.generated.resources.home_cat_beauty
-import khazena.feature.home.presentation.generated.resources.home_cat_electronics
-import khazena.feature.home.presentation.generated.resources.home_cat_entertainment
-import khazena.feature.home.presentation.generated.resources.home_cat_fashion
-import khazena.feature.home.presentation.generated.resources.home_cat_food
-import khazena.feature.home.presentation.generated.resources.home_cat_markets
-import khazena.feature.home.presentation.generated.resources.home_cat_services
+import khazena.core.presentation.generated.resources.demo_cat_food
 import org.jetbrains.compose.resources.DrawableResource
+import khazena.core.presentation.generated.resources.Res as CoreRes
 
-// shortcut: category art is bundled and looked up by key (place photos come from core's demoPhoto); switch to Coil URLs when the feed comes from the API.
-private val homeImages = mapOf(
-    "cat_food" to Res.drawable.home_cat_food,
-    "cat_markets" to Res.drawable.home_cat_markets,
-    "cat_automotive" to Res.drawable.home_cat_automotive,
-    "cat_beauty" to Res.drawable.home_cat_beauty,
-    "cat_fashion" to Res.drawable.home_cat_fashion,
-    "cat_electronics" to Res.drawable.home_cat_electronics,
-    "cat_services" to Res.drawable.home_cat_services,
-    "cat_entertainment" to Res.drawable.home_cat_entertainment,
-)
-
-internal fun homeImage(key: String): DrawableResource = homeImages[key] ?: demoPhoto(key) ?: Res.drawable.home_cat_food
+// Category art and place photos are shared demo images in core (demoPhoto).
+internal fun homeImage(key: String): DrawableResource = demoPhoto(key) ?: CoreRes.drawable.demo_cat_food
 
 internal val previewFeed = HomeFeed(
     member = MemberSummary("Bandy", "BK", LocalizedText("پریمیەم", "Premium", "بريميوم"), LocalizedText("تشرینی ٢", "Nov", "نوفمبر"), 48_500, 12, 5),

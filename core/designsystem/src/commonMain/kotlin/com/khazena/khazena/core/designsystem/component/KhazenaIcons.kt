@@ -70,6 +70,13 @@ import khazena.core.designsystem.generated.resources.ic_user_fill
 import khazena.core.designsystem.generated.resources.ic_user_line
 import khazena.core.designsystem.generated.resources.ic_wallet
 import khazena.core.designsystem.generated.resources.ic_wallet_fill
+import khazena.core.designsystem.generated.resources.ic_arrows_clockwise
+import khazena.core.designsystem.generated.resources.ic_camera_slash
+import khazena.core.designsystem.generated.resources.ic_crown
+import khazena.core.designsystem.generated.resources.ic_info
+import khazena.core.designsystem.generated.resources.ic_sun
+import khazena.core.designsystem.generated.resources.ic_pencil
+import khazena.core.designsystem.generated.resources.ic_star_line
 import khazena.core.designsystem.generated.resources.ic_x
 import khazena.core.designsystem.generated.resources.kmark_header
 import khazena.core.designsystem.generated.resources.kmark_on_ember
@@ -136,6 +143,15 @@ object KhazenaIcons {
     val ChartBar = Res.drawable.ic_chart_bar
     val Crosshair = Res.drawable.ic_crosshair
     val CaretDownSmall = Res.drawable.ic_caret_down_small
+    // Scan Me (08a–08d).
+    val Sun = Res.drawable.ic_sun
+    val Crown = Res.drawable.ic_crown
+    val CameraSlash = Res.drawable.ic_camera_slash
+    val Info = Res.drawable.ic_info
+    val ArrowsClockwise = Res.drawable.ic_arrows_clockwise
+    // Visit confirmed (07b).
+    val StarLine = Res.drawable.ic_star_line
+    val Pencil = Res.drawable.ic_pencil
 }
 
 object KhazenaLogo {

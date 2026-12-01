@@ -7,6 +7,6 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object ScanMeRoute
 
-fun NavGraphBuilder.scanMeGraph(onBack: () -> Unit) {
-    composable<ScanMeRoute> { ScanMeRoot(onBack) }
+fun NavGraphBuilder.scanMeGraph(onBack: () -> Unit, onReviewVisit: (storeId: String, rating: Int) -> Unit) {
+    composable<ScanMeRoute> { ScanMeRoot(onBack, onReviewVisit) }
 }

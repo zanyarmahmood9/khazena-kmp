@@ -7,6 +7,6 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object SearchRoute
 
-fun NavGraphBuilder.searchGraph() {
-    composable<SearchRoute> { SearchRoot() }
+fun NavGraphBuilder.searchGraph(onOpenStore: (String) -> Unit, onOpenCategory: (String) -> Unit, onOpenCategories: () -> Unit) {
+    composable<SearchRoute> { SearchRoot(onOpenStore, onOpenCategory, onOpenCategories) }
 }

@@ -55,6 +55,8 @@ internal fun CustomerShell(
     onOpenCategories: () -> Unit,
     onOpenCategory: (String) -> Unit,
     onOpenStore: (String) -> Unit,
+    onOpenVisit: (String) -> Unit,
+    onOpenPayment: (String) -> Unit,
 ) = TabShell(
     tabs = customerTabs,
     savedStateHandle = savedStateHandle,
@@ -71,8 +73,8 @@ internal fun CustomerShell(
         onOpenCategory = onOpenCategory,
         onOpenStore = onOpenStore,
     )
-    searchGraph()
-    walletGraph()
+    searchGraph(onOpenStore = onOpenStore, onOpenCategory = onOpenCategory, onOpenCategories = onOpenCategories)
+    walletGraph(onScanMe = onScanMe, onOpenVisit = onOpenVisit, onOpenPayment = onOpenPayment)
     profileGraph(onSignIn, onOpenGallery)
 }
 

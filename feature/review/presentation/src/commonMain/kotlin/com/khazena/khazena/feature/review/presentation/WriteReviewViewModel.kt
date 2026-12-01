@@ -38,7 +38,7 @@ class WriteReviewViewModel(
     private val eventChannel = Channel<WriteReviewEvent>()
     val events = eventChannel.receiveAsFlow()
 
-    private val rating = savedStateHandle.getStateFlow(RATING_KEY, 0)
+    private val rating = savedStateHandle.getStateFlow(RATING_KEY, savedStateHandle[WriteReviewRoute::rating.name] ?: 0)
     private val priceCheck = savedStateHandle.getStateFlow<String?>(PRICE_KEY, null)
     private val text = savedStateHandle.getStateFlow(TEXT_KEY, "")
     private val submitted = savedStateHandle.getStateFlow(SUBMITTED_KEY, false)

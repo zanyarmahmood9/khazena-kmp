@@ -1,13 +1,33 @@
-<!-- DRAFT: needs native review -->
 <resources>
-    <string name="search_placeholder">ابحث عن مطاعم، صالونات، خدمات…</string>
+    <string name="search_title">البحث</string>
+    <string name="search_placeholder">ابحث عن مطاعم، متاجر، خدمات…</string>
     <string name="search_clear">مسح البحث</string>
-    <string name="search_popular">الأكثر شهرة بالقرب منك.</string>
-    <string name="search_results">النتائج.</string>
+    <string name="search_cancel">إلغاء</string>
+    <string name="search_recent">عمليات البحث الأخيرة</string>
+    <string name="search_clear_all">مسح الكل</string>
+    <string name="search_recent_note">محفوظة على هذا الهاتف فقط</string>
+    <string name="search_remove_recent">إزالة %1$s</string>
+    <string name="search_trending">الأكثر بحثاً في %1$s</string>
+    <string name="search_trend_meta">خصم حتى %1$d% · %2$d مكاناً</string>
+    <string name="search_categories">تصفح الفئات</string>
+    <string name="search_see_all">عرض الكل</string>
+    <string name="search_filter_open">مفتوح الآن</string>
+    <string name="search_filter_distance">المسافة</string>
+    <string name="search_filter_rating">تقييم 4.0+</string>
+    <plurals name="search_result_count">
+        <item quantity="one">نتيجة واحدة لـ «%2$s»</item>
+        <item quantity="other">%1$d نتائج لـ «%2$s»</item>
+    </plurals>
+    <string name="search_sort_discount">الأعلى خصماً</string>
+    <string name="search_sort_nearest">الأقرب أولاً</string>
+    <string name="search_top_match">أفضل نتيجة</string>
+    <string name="search_exact_match">تطابق الاسم</string>
+    <string name="search_more_results">نتائج أخرى</string>
+    <string name="search_more_by_discount">· الأعلى خصماً أولاً</string>
+    <string name="search_more_by_distance">· الأقرب أولاً</string>
+    <string name="search_save">وفّر %1$d%</string>
     <string name="search_empty_badge">لا تطابق</string>
     <string name="search_empty_title">لا نتائج لـ «%1$s».</string>
-    <string name="search_empty_body">لم نجد مكانًا أو خدمة بهذا الاسم. تحقّق من الإملاء أو جرّب كلمة أخرى.</string>
-    <string name="search_empty_action">مسح البحث</string>
-    <string name="search_nothing_title">لا شيء لعرضه بعد.</string>
-    <string name="search_nothing_body">ستظهر الأماكن هنا عند انضمامها إلى خزينة. اسحب للأسفل للتحقق مجددًا.</string>
+    <string name="search_empty_body">لم نجد مكاناً أو خدمة بهذا الاسم في %1$s. تحقق من الإملاء أو جرّب كلمة أخرى أو تصفح حسب الفئة.</string>
+    <string name="search_try">جرّب البحث عن</string>
 </resources>

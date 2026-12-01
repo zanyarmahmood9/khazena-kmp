@@ -1,61 +1,108 @@
 package com.khazena.khazena.feature.wallet.presentation
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.khazena.khazena.core.designsystem.KhazenaMotion
+import com.khazena.khazena.core.designsystem.KhazenaRadius
 import com.khazena.khazena.core.designsystem.KhazenaTheme
+import com.khazena.khazena.core.designsystem.component.ButtonSize
+import com.khazena.khazena.core.designsystem.component.ButtonVariant
+import com.khazena.khazena.core.designsystem.component.IconButtonStyle
+import com.khazena.khazena.core.designsystem.component.KhazenaButton
+import com.khazena.khazena.core.designsystem.component.KhazenaIconButton
+import com.khazena.khazena.core.designsystem.component.KhazenaIcons
+import com.khazena.khazena.core.designsystem.component.KhazenaMembershipCard
+import com.khazena.khazena.core.designsystem.component.KhazenaSectionHeader
+import com.khazena.khazena.core.designsystem.component.KhazenaTag
+import com.khazena.khazena.core.designsystem.component.TagType
 import com.khazena.khazena.core.designsystem.revealOnAppear
+import com.khazena.khazena.core.domain.LocalizedText
 import com.khazena.khazena.core.presentation.ObserveAsEvents
+import com.khazena.khazena.core.presentation.UiText
+import com.khazena.khazena.core.presentation.demoPhoto
+import com.khazena.khazena.core.presentation.formatDate
+import com.khazena.khazena.core.presentation.formatGrouped
+import com.khazena.khazena.core.presentation.formatIqd
+import com.khazena.khazena.core.presentation.localized
+import com.khazena.khazena.core.presentation.placeholderPhoto
 import com.khazena.khazena.core.presentation.state.ContentState
 import com.khazena.khazena.core.presentation.state.LoadState
 import com.khazena.khazena.core.presentation.state.MessageToastState
 import com.khazena.khazena.core.presentation.state.StateScreen
 import com.khazena.khazena.core.presentation.state.rememberMessageToastState
-import khazena.feature.wallet.presentation.generated.resources.Res
+import com.khazena.khazena.feature.wallet.domain.MonthlySaving
+import com.khazena.khazena.feature.wallet.domain.PaymentReceipt
+import com.khazena.khazena.feature.wallet.domain.Visit
+import com.khazena.khazena.feature.wallet.domain.Wallet
+import com.khazena.khazena.feature.wallet.domain.WalletMembership
+import khazena.feature.wallet.presentation.generated.resources.*
+import kotlinx.coroutines.delay
+import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import androidx.compose.material3.Text
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-
-import com.khazena.khazena.core.designsystem.component.KhazenaIcons
-import com.khazena.khazena.core.designsystem.component.KhazenaStateCard
-import com.khazena.khazena.core.designsystem.component.StateTone
-
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.ui.unit.dp
-import com.khazena.khazena.core.designsystem.component.KhazenaMembershipCard
-import com.khazena.khazena.core.designsystem.component.KhazenaPlaceRow
-import com.khazena.khazena.core.designsystem.component.KhazenaSectionHeader
-import com.khazena.khazena.core.designsystem.component.KhazenaStatTile
-import com.khazena.khazena.core.domain.LocalizedText
-import com.khazena.khazena.core.presentation.formatGrouped
-import com.khazena.khazena.core.presentation.formatIqd
-import com.khazena.khazena.core.presentation.localized
-import com.khazena.khazena.core.presentation.placeholderPhoto
-import com.khazena.khazena.feature.wallet.domain.Saving
-import com.khazena.khazena.feature.wallet.domain.Wallet
-import khazena.feature.wallet.presentation.generated.resources.*
+import kotlin.math.abs
+import kotlin.time.Duration.Companion.milliseconds
+import khazena.core.presentation.generated.resources.Res as CoreRes
+import khazena.core.presentation.generated.resources.coming_soon
 
 @Composable
 fun WalletRoot(
+    onScanMe: () -> Unit,
+    onOpenVisit: (String) -> Unit,
+    onOpenPayment: (String) -> Unit,
     viewModel: WalletViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val toast = rememberMessageToastState()
-    ObserveAsEvents(viewModel.events) { event ->
-        when (event) {
-            is WalletEvent.ShowMessage -> toast.show(event.message)
-        }
-    }
+    ObserveAsEvents(viewModel.events) { toast.show(it) }
     WalletScreen(
         state = state,
         toastState = toast,
         onAction = { action ->
             when (action) {
+                WalletAction.OnShowQrClick -> onScanMe()
+                is WalletAction.OnVisitClick -> onOpenVisit(action.id)
+                is WalletAction.OnPaymentClick -> onOpenPayment(action.id)
+                // shortcut: notifications (09) and membership plans (06) aren't built yet.
+                WalletAction.OnNotificationsClick, WalletAction.OnManagePlanClick, WalletAction.OnRenewClick ->
+                    toast.show(UiText.Resource(CoreRes.string.coming_soon))
                 else -> Unit
             }
             viewModel.onAction(action)
@@ -71,60 +118,338 @@ fun WalletScreen(state: WalletState, toastState: MessageToastState, onAction: (W
         onRetry = { onAction(WalletAction.OnRetry) },
         toastState = toastState,
         header = {
-            Text(
-                stringResource(Res.string.wallet_title),
-                style = KhazenaTheme.typography.headingH1,
-                color = KhazenaTheme.colors.textPrimary,
-                modifier = Modifier.semantics { heading() },
-            )
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(Res.string.wallet_title),
+                    style = KhazenaTheme.typography.headingH1,
+                    color = KhazenaTheme.colors.textPrimary,
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                )
+                KhazenaIconButton(
+                    KhazenaIcons.Bell,
+                    stringResource(Res.string.wallet_notifications),
+                    { onAction(WalletAction.OnNotificationsClick) },
+                    style = IconButtonStyle.White,
+                )
+            }
         },
-        empty = {
-            KhazenaStateCard(
-                icon = KhazenaIcons.Wallet,
-                badge = stringResource(Res.string.wallet_empty_badge),
-                title = stringResource(Res.string.wallet_empty_title),
-                body = stringResource(Res.string.wallet_empty_body),
-                tone = StateTone.Sun,
-            )
-        },
-    ) { data ->
-        KhazenaMembershipCard(
-            active = true,
-            planBadge = stringResource(Res.string.wallet_badge),
-            statusLabel = stringResource(Res.string.wallet_active),
-            memberLabel = stringResource(Res.string.wallet_member),
-            memberName = data.memberName,
-            planLabel = stringResource(Res.string.wallet_plan),
-            planName = data.planName.localized(),
-            dateLabel = stringResource(Res.string.wallet_valid_until),
-            date = "\u2066${data.validUntil}\u2069",
-            modifier = Modifier.revealOnAppear(0),
-        )
-        Row(Modifier.revealOnAppear(1), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            KhazenaStatTile(formatIqd(data.totalSavedIqd), stringResource(Res.string.wallet_total_saved), Modifier.weight(1f), StateTone.Sun)
-            KhazenaStatTile(formatGrouped(data.visits.toLong()), stringResource(Res.string.wallet_visits), Modifier.weight(1f))
+        empty = {},
+    ) { wallet ->
+        val expired = wallet.membership.daysLeft(state.today) < 0
+        MembershipCard(wallet.membership, state.today, expired, Modifier.revealOnAppear(0))
+        if (expired) {
+            wallet.membership.renewal?.let { offer ->
+                RenewBanner(
+                    offer = stringResource(Res.string.wallet_renew_offer, offer.plan.localized(), formatIqd(offer.priceIqd), offer.discountPercent),
+                    onRenew = { onAction(WalletAction.OnRenewClick) },
+                    modifier = Modifier.revealOnAppear(1),
+                )
+            }
+        } else {
+            Row(Modifier.revealOnAppear(1), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                KhazenaButton(
+                    stringResource(Res.string.wallet_show_qr),
+                    { onAction(WalletAction.OnShowQrClick) },
+                    Modifier.weight(1f),
+                    variant = ButtonVariant.Dark,
+                    size = ButtonSize.Block,
+                    icon = KhazenaIcons.QrCodeLine,
+                    paddingX = 12.dp,
+                )
+                KhazenaButton(
+                    stringResource(Res.string.wallet_manage_plan),
+                    { onAction(WalletAction.OnManagePlanClick) },
+                    Modifier.weight(1f),
+                    variant = ButtonVariant.Secondary,
+                    size = ButtonSize.Block,
+                    paddingX = 12.dp,
+                )
+            }
         }
-        KhazenaSectionHeader(stringResource(Res.string.wallet_recent), Modifier.revealOnAppear(2))
-        data.history.forEachIndexed { index, saving ->
-            KhazenaPlaceRow(
-                photo = placeholderPhoto(index),
-                title = saving.merchant.localized(),
-                meta = saving.whenLabel.localized(),
-                discountLabel = formatIqd(saving.savedIqd),
-                modifier = Modifier.revealOnAppear(index + 3),
+        SavingsCard(wallet, expired, Modifier.revealOnAppear(2))
+        Spacer(Modifier.height(4.dp))
+        KhazenaSectionHeader(stringResource(Res.string.wallet_recent_visits), Modifier.revealOnAppear(3))
+        ListCard(Modifier.revealOnAppear(4)) {
+            wallet.recentVisits.forEachIndexed { index, visit ->
+                if (index > 0) RowDivider()
+                VisitRow(visit, index) { onAction(WalletAction.OnVisitClick(visit.id)) }
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        KhazenaSectionHeader(stringResource(Res.string.wallet_payments), Modifier.revealOnAppear(5))
+        ListCard(Modifier.revealOnAppear(6)) {
+            wallet.payments.forEachIndexed { index, payment ->
+                if (index > 0) RowDivider()
+                PaymentRow(payment) { onAction(WalletAction.OnPaymentClick(payment.id)) }
+            }
+        }
+        SecureNote(Modifier.revealOnAppear(7))
+    }
+}
+
+@Composable
+private fun MembershipCard(membership: WalletMembership, today: LocalDate, expired: Boolean, modifier: Modifier = Modifier) {
+    val daysLeft = membership.daysLeft(today)
+    KhazenaMembershipCard(
+        active = !expired,
+        planBadge = stringResource(Res.string.wallet_badge),
+        statusLabel = stringResource(if (expired) Res.string.wallet_expired else Res.string.wallet_active),
+        memberLabel = stringResource(Res.string.wallet_member),
+        memberName = membership.memberName,
+        planLabel = stringResource(Res.string.wallet_plan),
+        planName = membership.plan.localized(),
+        dateLabel = stringResource(if (expired) Res.string.wallet_expired_on else Res.string.wallet_valid_until),
+        date = formatDate(membership.expiresOn),
+        progress = if (expired) 1f else membership.progress(today),
+        progressLabel = if (expired) {
+            pluralStringResource(Res.plurals.wallet_expired_ago, abs(daysLeft), abs(daysLeft))
+        } else {
+            pluralStringResource(Res.plurals.wallet_days_left, daysLeft, daysLeft)
+        },
+        locked = expired,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun RenewBanner(offer: String, onRenew: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = KhazenaTheme.colors
+    val type = KhazenaTheme.typography
+    Column(
+        modifier.fillMaxWidth().clip(KhazenaRadius.block).background(colors.blockEmber).padding(19.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(Res.string.wallet_expired_title), style = type.labelLBold, color = colors.textPrimary)
+            Text(stringResource(Res.string.wallet_expired_body), style = type.bodyS, color = colors.textPrimary)
+        }
+        KhazenaButton(stringResource(Res.string.wallet_renew), onRenew, Modifier.fillMaxWidth(), variant = ButtonVariant.Dark, size = ButtonSize.Block)
+        Text(offer, style = type.labelXSMedium, color = colors.textPrimary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun SavingsCard(wallet: Wallet, expired: Boolean, modifier: Modifier = Modifier) {
+    val colors = KhazenaTheme.colors
+    val type = KhazenaTheme.typography
+    Column(
+        modifier.fillMaxWidth().clip(KhazenaRadius.block).background(colors.surfaceCard).padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(Res.string.wallet_total_saved), style = type.labelXSMedium, color = colors.textSecondary)
+                Text(formatIqd(wallet.totalSavedIqd), style = type.headingH2Tight, color = colors.textPrimary, maxLines = 1)
+            }
+            if (expired) {
+                KhazenaTag(stringResource(Res.string.wallet_lifetime), type = TagType.Highlight)
+            } else {
+                KhazenaTag(stringResource(Res.string.wallet_plan_multiple, planMultiple(wallet.totalSavedIqd, wallet.planPriceIqd)), type = TagType.Discount)
+            }
+        }
+        MonthlyBars(wallet.monthlySavings, highlight = !expired)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MiniStat(formatGrouped(wallet.visitCount.toLong()), stringResource(Res.string.wallet_visits), Modifier.weight(1f))
+            MiniStat(formatGrouped(wallet.placeCount.toLong()), stringResource(Res.string.wallet_places), Modifier.weight(1f))
+            MiniStat(
+                "⁦" + stringResource(Res.string.wallet_percent, wallet.averageDiscountPercent) + "⁩",
+                stringResource(Res.string.wallet_avg_discount),
+                Modifier.weight(1.3f),
             )
         }
     }
 }
 
-@Preview(name = "Data", widthDp = 390, heightDp = 844)
-@Composable
-private fun WalletDataPreview() = KhazenaTheme {
-    WalletScreen(WalletState(ContentState(LoadState.Data(Wallet("Bandy Kamal", LocalizedText("ساڵانە", "1-Year Premium", "سنوي"), "12 Oct 2027", 184_500, 23, listOf(Saving("1", LocalizedText("ئازمەڕ", "Azmar Grill", "أزمر"), LocalizedText("ئێستا", "5 min ago", "الآن"), 7_500)))))), rememberMessageToastState()) {}
+/** "2.5" for 186,500 saved on a 75,000 plan, rounded to one decimal. */
+internal fun planMultiple(savedIqd: Long, planIqd: Long): String {
+    if (planIqd <= 0) return "0"
+    val tenths = (savedIqd * 10 + planIqd / 2) / planIqd
+    return if (tenths % 10 == 0L) "${tenths / 10}" else "${tenths / 10}.${tenths % 10}"
 }
 
-@Preview(name = "Empty", widthDp = 390, heightDp = 844)
+/** "33.5k" for 33,500. */
+internal fun compactIqd(iqd: Long): String {
+    val tenths = (iqd + 50) / 100
+    return if (tenths % 10 == 0L) "${tenths / 10}k" else "${tenths / 10}.${tenths % 10}k"
+}
+
 @Composable
-private fun WalletEmptyPreview() = KhazenaTheme {
-    WalletScreen(WalletState(ContentState(LoadState.Empty)), rememberMessageToastState()) {}
+private fun MonthlyBars(months: List<MonthlySaving>, highlight: Boolean) {
+    val colors = KhazenaTheme.colors
+    val type = KhazenaTheme.typography
+    val max = (months.maxOfOrNull { it.savedIqd } ?: 0L).coerceAtLeast(1L)
+    val best = if (highlight) months.indices.maxByOrNull { months[it].savedIqd } ?: -1 else -1
+    val parts = months.map { "${it.month.localized()} ${formatIqd(it.savedIqd)}" }
+    val description = parts.joinToString()
+    Row(
+        Modifier.fillMaxWidth().height(89.dp).clearAndSetSemantics { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        months.forEachIndexed { index, month ->
+            val grow = remember { Animatable(0f) }
+            LaunchedEffect(month.savedIqd) {
+                delay((index * KhazenaMotion.STAGGER).milliseconds)
+                grow.animateTo(month.savedIqd.toFloat() / max, tween(KhazenaMotion.LONG + 150, easing = KhazenaMotion.EmphasizedDecelerate))
+            }
+            Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        if (index == best) {
+                            Text(
+                                compactIqd(month.savedIqd),
+                                style = type.labelXSMedium,
+                                color = colors.textOnDark,
+                                maxLines = 1,
+                                modifier = Modifier.padding(bottom = 4.dp).clip(KhazenaRadius.pill).background(colors.blockInk)
+                                    .padding(horizontal = 6.dp, vertical = 2.dp),
+                            )
+                        }
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(48.dp * grow.value.coerceAtLeast(0.04f))
+                                .clip(KhazenaRadius.xs)
+                                .background(if (index == best) colors.blockViolet else colors.surfaceTile),
+                        )
+                    }
+                }
+                Text(
+                    month.month.localized(),
+                    style = type.labelXSMedium,
+                    color = if (index == best) colors.textPrimary else colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MiniStat(value: String, label: String, modifier: Modifier = Modifier) {
+    val colors = KhazenaTheme.colors
+    Column(
+        modifier.clip(KhazenaRadius.sm).background(colors.surfaceBackground).padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(value, style = KhazenaTheme.typography.headingH4, color = colors.textPrimary, maxLines = 1)
+        Text(label, style = KhazenaTheme.typography.labelXSMedium, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun ListCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Column(modifier.fillMaxWidth().clip(KhazenaRadius.block).background(KhazenaTheme.colors.surfaceCard).padding(horizontal = 8.dp, vertical = 6.dp)) {
+        content()
+    }
+}
+
+@Composable
+private fun RowDivider() = HorizontalDivider(Modifier.padding(horizontal = 10.dp), thickness = 1.dp, color = KhazenaTheme.colors.borderDefault)
+
+@Composable
+private fun VisitRow(visit: Visit, index: Int, onClick: () -> Unit) {
+    val colors = KhazenaTheme.colors
+    val type = KhazenaTheme.typography
+    Row(
+        Modifier.fillMaxWidth().height(66.dp).clip(KhazenaRadius.sm).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val photo = demoPhoto(visit.photoKey)
+        Image(
+            if (photo != null) painterResource(photo) else placeholderPhoto(index),
+            null,
+            Modifier.size(44.dp).clip(KhazenaRadius.sm),
+            contentScale = ContentScale.Crop,
+        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(visit.storeName.localized(), style = type.labelMSemiBold, color = colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                stringResource(Res.string.wallet_visit_meta, visit.whenLabel.localized(), visit.discountPercent),
+                style = type.labelXSMedium,
+                color = colors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(formatIqd(visit.paidIqd), style = type.labelMSemiBold, color = colors.textPrimary, maxLines = 1)
+            Text(
+                stringResource(Res.string.wallet_saved_amount, formatGrouped(visit.savedIqd)),
+                style = type.labelXSMedium,
+                color = colors.statusSuccess,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PaymentRow(payment: PaymentReceipt, onClick: () -> Unit) {
+    val colors = KhazenaTheme.colors
+    val type = KhazenaTheme.typography
+    Row(
+        Modifier.fillMaxWidth().clip(KhazenaRadius.sm).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(44.dp).clip(KhazenaRadius.sm).background(colors.blockSun), contentAlignment = Alignment.Center) {
+            Icon(painterResource(KhazenaIcons.Receipt), null, Modifier.size(20.dp), tint = colors.textPrimary)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(payment.title.localized(), style = type.labelMSemiBold, color = colors.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                "${formatDate(payment.paidOn)} · FIB · ⁦${payment.reference}⁩",
+                style = type.labelXSMedium,
+                color = colors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(formatIqd(payment.chargedIqd), style = type.labelMSemiBold, color = colors.textPrimary, maxLines = 1)
+            Row(
+                Modifier.clip(KhazenaRadius.pill).background(colors.surfaceBackground).padding(horizontal = 8.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(painterResource(KhazenaIcons.Export), null, Modifier.size(12.dp), tint = colors.textPrimary)
+                Text(stringResource(Res.string.wallet_pdf), style = type.monoTagS, color = colors.textPrimary)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SecureNote(modifier: Modifier = Modifier) {
+    val colors = KhazenaTheme.colors
+    Row(modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        Icon(painterResource(KhazenaIcons.ShieldCheck), null, Modifier.size(14.dp), tint = colors.textSecondary)
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(Res.string.wallet_secure_note), style = KhazenaTheme.typography.labelXSMedium, color = colors.textSecondary)
+    }
+}
+
+private fun t(en: String) = LocalizedText(en, en, en)
+
+private val PreviewWallet = Wallet(
+    membership = WalletMembership("Bandy Kamal", "KZ-4821-0937", t("1-Year Premium"), LocalDate(2026, 10, 12), LocalDate(2027, 10, 12), null),
+    totalSavedIqd = 186_500,
+    planPriceIqd = 75_000,
+    monthlySavings = listOf("Jun" to 21_000L, "Jul" to 26_500L, "Aug" to 31_000L, "Sep" to 29_500L, "Oct" to 33_500L, "Nov" to 27_500L)
+        .map { MonthlySaving(t(it.first), it.second) },
+    visitCount = 23,
+    placeCount = 11,
+    averageDiscountPercent = 24,
+    recentVisits = emptyList(),
+    payments = emptyList(),
+)
+
+@Preview(name = "Active", widthDp = 390, heightDp = 1400)
+@Composable
+private fun WalletActivePreview() = KhazenaTheme {
+    WalletScreen(WalletState(ContentState(LoadState.Data(PreviewWallet)), LocalDate(2026, 11, 1)), rememberMessageToastState()) {}
 }

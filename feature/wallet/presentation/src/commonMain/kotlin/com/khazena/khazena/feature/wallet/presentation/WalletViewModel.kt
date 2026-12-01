@@ -2,9 +2,9 @@ package com.khazena.khazena.feature.wallet.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.khazena.khazena.core.presentation.UiText
 import com.khazena.khazena.core.presentation.state.ContentLoader
 import com.khazena.khazena.feature.wallet.domain.WalletRepository
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.WhileSubscribed
@@ -12,28 +12,37 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
 
-class WalletViewModel(repository: WalletRepository) : ViewModel() {
+class WalletViewModel(
+    repository: WalletRepository,
+    private val today: () -> LocalDate = { Clock.System.todayIn(TimeZone.currentSystemDefault()) },
+) : ViewModel() {
 
-    private val eventChannel = Channel<WalletEvent>()
-    val events = eventChannel.receiveAsFlow()
+    private val messages = Channel<UiText>()
+    val events = messages.receiveAsFlow()
 
-    private val loader = ContentLoader(
+    private val wallet = ContentLoader(
         scope = viewModelScope,
-        isEmpty = { it.history.isEmpty() },
-        onRefreshFailed = { eventChannel.send(WalletEvent.ShowMessage(it)) },
+        isEmpty = { false },
+        onRefreshFailed = { messages.send(it) },
         fetch = repository::getWallet,
     )
 
-    val state = loader.state
-        .map { WalletState(content = it) }
-        .onStart { loader.loadOnce() }
+    val state = wallet.state
+        .map { WalletState(it, today()) }
+        .onStart { wallet.loadOnce() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), WalletState())
 
     fun onAction(action: WalletAction) {
         when (action) {
-            WalletAction.OnRetry -> loader.load()
-            WalletAction.OnRefresh -> loader.refresh()
+            WalletAction.OnRetry -> wallet.load()
+            WalletAction.OnRefresh -> wallet.refresh()
+            else -> Unit
         }
     }
 }

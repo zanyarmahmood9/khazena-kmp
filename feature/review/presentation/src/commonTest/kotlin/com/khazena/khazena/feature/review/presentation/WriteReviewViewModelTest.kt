@@ -58,6 +58,14 @@ class WriteReviewViewModelTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.collect {} }
 
     @Test
+    fun ratingPickedOnTheVisitSheetCarriesOver() = runTest {
+        val fromSheet = WriteReviewViewModel(repository, SavedStateHandle(mapOf("storeId" to "azmar", "rating" to 4)))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { fromSheet.state.collect {} }
+        assertEquals(4, fromSheet.state.value.rating)
+        assertTrue(fromSheet.state.value.canSubmit)
+    }
+
+    @Test
     fun cannotSubmitWithoutARating() = runTest {
         collectState()
         viewModel.onAction(WriteReviewAction.OnSubmitClick)

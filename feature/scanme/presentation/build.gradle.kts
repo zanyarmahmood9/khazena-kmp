@@ -6,6 +6,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.feature.scanme.domain)
+            implementation(libs.qrose)
         }
     }
 }

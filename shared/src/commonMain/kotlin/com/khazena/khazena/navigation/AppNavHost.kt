@@ -38,7 +38,11 @@ import com.khazena.khazena.feature.review.presentation.reviewGraph
 import com.khazena.khazena.feature.scanme.presentation.ScanMeRoute
 import com.khazena.khazena.feature.scanme.presentation.scanMeGraph
 import com.khazena.khazena.feature.store.presentation.StoreDetailRoute
+import com.khazena.khazena.feature.store.presentation.StoreReviewsRoute
 import com.khazena.khazena.feature.store.presentation.storeDetailGraph
+import com.khazena.khazena.feature.wallet.presentation.PaymentReceiptRoute
+import com.khazena.khazena.feature.wallet.presentation.VisitReceiptRoute
+import com.khazena.khazena.feature.wallet.presentation.walletReceiptsGraph
 import khazena.core.presentation.generated.resources.back
 import khazena.core.presentation.generated.resources.coming_soon
 import khazena.shared.generated.resources.Res
@@ -116,6 +120,8 @@ internal fun AppNavHost(
                 onOpenCategories = { navController.navigateOnce(CategoriesRoute) },
                 onOpenCategory = { navController.navigateOnce(CategoryRoute(it)) },
                 onOpenStore = { navController.navigateOnce(StoreDetailRoute(it)) },
+                onOpenVisit = { navController.navigateOnce(VisitReceiptRoute(it)) },
+                onOpenPayment = { navController.navigateOnce(PaymentReceiptRoute(it)) },
             )
         }
         composable<BusinessRoute> { entry ->
@@ -128,7 +134,10 @@ internal fun AppNavHost(
                 },
             )
         }
-        scanMeGraph(onBack = navController::navigateUpOnce)
+        scanMeGraph(
+            onBack = navController::navigateUpOnce,
+            onReviewVisit = { storeId, rating -> navController.navigateOnce(WriteReviewRoute(storeId, rating)) },
+        )
         categoryGraph(
             onBack = navController::navigateUpOnce,
             onOpenCategory = { navController.navigateOnce(CategoryRoute(it)) },
@@ -142,11 +151,21 @@ internal fun AppNavHost(
         )
         reviewGraph(
             onClose = navController::navigateUpOnce,
-            // The store underneath is already on its Reviews tab.
-            onSeeAllReviews = navController::navigateUpOnce,
+            // From a store, that store is underneath on its Reviews tab; from Scan Me, open the store's full list instead.
+            onSeeAllReviews = { storeId ->
+                if (navController.previousBackStackEntry?.destination?.hasRoute<StoreDetailRoute>() == true) {
+                    navController.navigateUpOnce()
+                } else {
+                    navController.navigateOnce(StoreReviewsRoute(storeId)) { popUpTo<WriteReviewRoute> { inclusive = true } }
+                }
+            },
             onBackToHome = { navController.popBackStack<CustomerRoute>(inclusive = false) },
         )
         scanMemberGraph(onBack = navController::navigateUpOnce)
+        walletReceiptsGraph(
+            onBack = navController::navigateUpOnce,
+            onRateVisit = { storeId -> requireAccount { navController.navigateOnce(WriteReviewRoute(storeId)) } },
+        )
         composable<SignInRoute> { SignInStub(onBack = navController::navigateUpOnce) }
         if (isDebug) {
             composable<GalleryRoute> { KhazenaComponentGallery() }
@@ -176,4 +195,5 @@ private fun SignInStub(onBack: () -> Unit) = Box {
 }
 
 // Screens pushed over the customer tabs slide in iOS-style, and Home drifts underneath them.
-private fun NavDestination.isPushedOverTabs(): Boolean = isCategoryScreen() || hasRoute<StoreDetailRoute>() || hasRoute<WriteReviewRoute>()
+private fun NavDestination.isPushedOverTabs(): Boolean = isCategoryScreen() || hasRoute<StoreDetailRoute>() || hasRoute<WriteReviewRoute>() ||
+    hasRoute<VisitReceiptRoute>() || hasRoute<PaymentReceiptRoute>()
