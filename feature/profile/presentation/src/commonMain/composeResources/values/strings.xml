@@ -112,6 +112,7 @@
         <item quantity="other">%1$d saved places</item>
     </plurals>
     <string name="demo_session">Demo session (debug)</string>
+    <string name="demo_app_status">App status (debug)</string>
     <string name="demo_signed_in">Signed in</string>
     <string name="demo_signed_out">Signed out</string>
     <string name="help_title">Help &amp; support</string>
@@ -184,4 +185,29 @@ Two friends join free.</string>
         <item quantity="one">Invite %1$d more friend</item>
         <item quantity="other">Invite %1$d more friends</item>
     </plurals>
+    <string name="saved_title">Saved places</string>
+    <string name="saved_view_grid">Grid view</string>
+    <string name="saved_view_map">Map view</string>
+    <string name="saved_alerts_on">Deal alerts are on</string>
+    <string name="saved_alerts_off">Deal alerts are off</string>
+    <string name="saved_alerts_body">We’ll notify you when a saved place adds an offer</string>
+    <string name="saved_all">All</string>
+    <plurals name="saved_count">
+        <item quantity="one">%1$d place</item>
+        <item quantity="other">%1$d places</item>
+    </plurals>
+    <string name="saved_sort_discount">Highest discount</string>
+    <string name="saved_sort_distance">Nearest</string>
+    <string name="saved_removed">Removed from saved</string>
+    <string name="saved_undo">Undo</string>
+    <string name="saved_remove">Remove %1$s from saved</string>
+    <string name="saved_open_now">Open now</string>
+    <string name="saved_closed">Closed</string>
+    <string name="saved_meta">%1$s · %2$s</string>
+    <string name="saved_off">%1$d% off</string>
+    <string name="saved_empty_title">No saved places yet</string>
+    <string name="saved_empty_body">Tap the heart on any store to keep it here. We’ll let you know when your favourites add new discounts.</string>
+    <string name="saved_explore">Explore places</string>
+    <string name="saved_directions">Directions</string>
+    <string name="saved_map_description">Map of your saved places</string>
 </resources>

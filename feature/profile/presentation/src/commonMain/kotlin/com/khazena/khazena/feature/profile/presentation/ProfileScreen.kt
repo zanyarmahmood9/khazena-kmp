@@ -99,6 +99,8 @@ fun ProfileRoot(
     onOpenOrderHistory: () -> Unit,
     onOpenHelp: () -> Unit,
     onOpenInvite: () -> Unit,
+    onOpenSavedPlaces: () -> Unit,
+    onDemoAppStatus: (() -> Unit)?,
     viewModel: ProfileViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -126,8 +128,10 @@ fun ProfileRoot(
                 ProfileAction.OnInviteClick -> onOpenInvite()
                 // Contact support lands on Help & support, where "Talk to us" sits at the top (Figma 05e).
                 ProfileAction.OnHelpClick, ProfileAction.OnContactClick -> onOpenHelp()
-                // shortcut: saved places come in the next profile slice; terms have no design yet.
-                ProfileAction.OnSavedPlacesClick, ProfileAction.OnTermsClick -> toast.show(UiText.Resource(CoreRes.string.coming_soon))
+                ProfileAction.OnSavedPlacesClick -> onOpenSavedPlaces()
+                ProfileAction.OnDemoAppStatusClick -> onDemoAppStatus?.invoke()
+                // shortcut: terms have no design yet.
+                ProfileAction.OnTermsClick -> toast.show(UiText.Resource(CoreRes.string.coming_soon))
                 else -> Unit
             }
             viewModel.onAction(action)
@@ -179,6 +183,8 @@ fun ProfileScreen(
                         stringResource(Res.string.demo_session),
                         stringResource(if (state.isSignedIn) Res.string.demo_signed_in else Res.string.demo_signed_out),
                     ) { onAction(ProfileAction.OnDemoSessionClick) }
+                    RowDivider()
+                    SettingsRow(KhazenaIcons.WarningBold, stringResource(Res.string.demo_app_status), null) { onAction(ProfileAction.OnDemoAppStatusClick) }
                     RowDivider()
                     SettingsRow(KhazenaIcons.ListBullets, stringResource(Res.string.component_gallery), null) { onAction(ProfileAction.OnGalleryClick) }
                 }

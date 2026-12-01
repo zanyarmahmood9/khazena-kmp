@@ -180,4 +180,29 @@
         <item quantity="one">ادعُ صديقاً %1$d آخر</item>
         <item quantity="other">ادعُ %1$d أصدقاء آخرين</item>
     </plurals>
+    <string name="saved_title">الأماكن المحفوظة</string>
+    <string name="saved_view_grid">عرض الشبكة</string>
+    <string name="saved_view_map">عرض الخريطة</string>
+    <string name="saved_alerts_on">تنبيهات العروض مفعّلة</string>
+    <string name="saved_alerts_off">تنبيهات العروض متوقفة</string>
+    <string name="saved_alerts_body">سنخبرك عندما يضيف مكان محفوظ عرضاً</string>
+    <string name="saved_all">الكل</string>
+    <plurals name="saved_count">
+        <item quantity="one">مكان واحد</item>
+        <item quantity="other">%1$d أماكن</item>
+    </plurals>
+    <string name="saved_sort_discount">الأعلى خصماً</string>
+    <string name="saved_sort_distance">الأقرب</string>
+    <string name="saved_removed">أُزيل من المحفوظات</string>
+    <string name="saved_undo">تراجع</string>
+    <string name="saved_remove">إزالة %1$s من المحفوظات</string>
+    <string name="saved_open_now">مفتوح الآن</string>
+    <string name="saved_closed">مغلق</string>
+    <string name="saved_meta">%1$s · %2$s</string>
+    <string name="saved_off">خصم %1$d%</string>
+    <string name="saved_empty_title">لا توجد أماكن محفوظة بعد</string>
+    <string name="saved_empty_body">اضغط على القلب في أي متجر لحفظه هنا. سنخبرك عندما تضيف أماكنك المفضلة خصومات جديدة.</string>
+    <string name="saved_explore">استكشف الأماكن</string>
+    <string name="saved_directions">الاتجاهات</string>
+    <string name="saved_map_description">خريطة أماكنك المحفوظة</string>
 </resources>

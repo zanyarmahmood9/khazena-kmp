@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.khazena.khazena.core.domain.saved.SavedPlaces
 import com.khazena.khazena.core.presentation.UiText
 import com.khazena.khazena.core.presentation.state.ContentLoader
 import com.khazena.khazena.feature.store.domain.StoreRepository
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -33,6 +35,7 @@ private const val OPEN_ITEM_KEY = "openItem"
 
 class StoreViewModel(
     repository: StoreRepository,
+    private val savedPlaces: SavedPlaces,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -46,8 +49,7 @@ class StoreViewModel(
     // "" = All, "*" = Popular, otherwise a menu section id.
     private val filter = savedStateHandle.getStateFlow(FILTER_KEY, "")
     private val reviewSort = savedStateHandle.getStateFlow(REVIEW_SORT_KEY, ReviewSort.Recent.name)
-    // shortcut: saved places live in memory until the saved-places feature has a repository.
-    private val saved = MutableStateFlow(false)
+    private val saved = savedPlaces.ids.map { storeId in it }
     private val savedItems = MutableStateFlow(emptySet<String>())
     private val openItem = savedStateHandle.getStateFlow<String?>(OPEN_ITEM_KEY, null)
 
@@ -82,8 +84,9 @@ class StoreViewModel(
             is StoreAction.OnMenuFilterClick -> savedStateHandle[FILTER_KEY] = action.filter.toKey()
             is StoreAction.OnReviewSortClick -> savedStateHandle[REVIEW_SORT_KEY] = action.sort.name
             StoreAction.OnSaveClick -> {
-                saved.value = !saved.value
-                val message = if (saved.value) Res.string.store_saved_toast else Res.string.store_unsaved_toast
+                val nowSaved = storeId !in savedPlaces.ids.value
+                savedPlaces.setSaved(storeId, nowSaved)
+                val message = if (nowSaved) Res.string.store_saved_toast else Res.string.store_unsaved_toast
                 viewModelScope.launch { eventChannel.send(StoreEvent.ShowMessage(UiText.Resource(message))) }
             }
             is StoreAction.OnMenuItemClick -> savedStateHandle[OPEN_ITEM_KEY] = action.id

@@ -180,4 +180,29 @@
         <item quantity="one">بانگهێشتی %1$d هاوڕێی تر بکە</item>
         <item quantity="other">بانگهێشتی %1$d هاوڕێی تر بکە</item>
     </plurals>
+    <string name="saved_title">شوێنە پاشەکەوتکراوەکان</string>
+    <string name="saved_view_grid">پیشاندانی تۆڕ</string>
+    <string name="saved_view_map">پیشاندانی نەخشە</string>
+    <string name="saved_alerts_on">ئاگادارکردنەوەی ئۆفەرەکان چالاکە</string>
+    <string name="saved_alerts_off">ئاگادارکردنەوەی ئۆفەرەکان ناچالاکە</string>
+    <string name="saved_alerts_body">ئاگادارت دەکەینەوە کاتێک شوێنێکی پاشەکەوتکراو ئۆفەرێک زیاد دەکات</string>
+    <string name="saved_all">هەموو</string>
+    <plurals name="saved_count">
+        <item quantity="one">%1$d شوێن</item>
+        <item quantity="other">%1$d شوێن</item>
+    </plurals>
+    <string name="saved_sort_discount">زۆرترین داشکاندن</string>
+    <string name="saved_sort_distance">نزیکترین</string>
+    <string name="saved_removed">لە پاشەکەوتکراوەکان لابرا</string>
+    <string name="saved_undo">پاشگەزبوونەوە</string>
+    <string name="saved_remove">لابردنی %1$s لە پاشەکەوتکراوەکان</string>
+    <string name="saved_open_now">ئێستا کراوەیە</string>
+    <string name="saved_closed">داخراوە</string>
+    <string name="saved_meta">%1$s · %2$s</string>
+    <string name="saved_off">%1$d% داشکاندن</string>
+    <string name="saved_empty_title">هێشتا هیچ شوێنێکت پاشەکەوت نەکردووە</string>
+    <string name="saved_empty_body">لەسەر دڵی هەر دوکانێک دابگرە بۆ ئەوەی لێرە بمێنێتەوە. ئاگادارت دەکەینەوە کاتێک دڵخوازەکانت داشکاندنی نوێ زیاد دەکەن.</string>
+    <string name="saved_explore">گەڕان بە شوێنەکاندا</string>
+    <string name="saved_directions">ڕێنمایی</string>
+    <string name="saved_map_description">نەخشەی شوێنە پاشەکەوتکراوەکانت</string>
 </resources>

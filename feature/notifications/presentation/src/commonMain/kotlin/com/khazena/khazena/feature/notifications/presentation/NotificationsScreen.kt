@@ -1,6 +1,17 @@
 package com.khazena.khazena.feature.notifications.presentation
 
-import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import com.khazena.khazena.core.designsystem.animateScrollToCenter
+import com.khazena.khazena.core.designsystem.bleedHorizontally
+import com.khazena.khazena.core.designsystem.slideByIndex
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -144,30 +155,38 @@ fun NotificationsScreen(state: NotificationsState, toastState: MessageToastState
     ) { data ->
         data.weekly?.let { WeeklyCard(it, Modifier.revealOnAppear(0)) }
         FilterRow(state.filter, Modifier.revealOnAppear(1)) { onAction(NotificationsAction.OnFilterClick(it)) }
-        val visible = data.visible(state.filter)
-        Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (visible.isEmpty()) {
-                Text(
-                    stringResource(Res.string.notifications_none_here),
-                    style = KhazenaTheme.typography.bodyM,
-                    color = KhazenaTheme.colors.textSecondary,
-                    modifier = Modifier.padding(vertical = 24.dp).fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                )
-            }
-            var index = 2
-            NotificationGroup.entries.forEach { group ->
-                val items = visible.filter { it.group == group }
-                if (items.isNotEmpty()) {
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        // Keyed on the filter only, so marking a card read updates it in place instead of replaying the slide.
+        AnimatedContent(
+            targetState = state.filter,
+            transitionSpec = { slideByIndex(initialState.ordinal, targetState.ordinal, rtl) },
+            label = "notifications-filter",
+        ) { filter ->
+            val visible = data.visible(filter)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (visible.isEmpty()) {
                     Text(
-                        stringResource(group.label),
-                        style = KhazenaTheme.typography.headingH3,
-                        color = KhazenaTheme.colors.textPrimary,
-                        modifier = Modifier.padding(top = if (group == visible.first().group) 4.dp else 14.dp).revealOnAppear(index++).semantics { heading() },
+                        stringResource(Res.string.notifications_none_here),
+                        style = KhazenaTheme.typography.bodyM,
+                        color = KhazenaTheme.colors.textSecondary,
+                        modifier = Modifier.padding(vertical = 24.dp).fillMaxWidth(),
+                        textAlign = TextAlign.Center,
                     )
-                    items.forEach { item ->
-                        NotificationCard(item, Modifier.revealOnAppear(index++)) {
-                            onAction(NotificationsAction.OnNotificationClick(item.id, item.target))
+                }
+                var index = 0
+                NotificationGroup.entries.forEach { group ->
+                    val items = visible.filter { it.group == group }
+                    if (items.isNotEmpty()) {
+                        Text(
+                            stringResource(group.label),
+                            style = KhazenaTheme.typography.headingH3,
+                            color = KhazenaTheme.colors.textPrimary,
+                            modifier = Modifier.padding(top = if (group == visible.first().group) 4.dp else 14.dp).revealOnAppear(index++).semantics { heading() },
+                        )
+                        items.forEach { item ->
+                            NotificationCard(item, Modifier.revealOnAppear(index++)) {
+                                onAction(NotificationsAction.OnNotificationClick(item.id, item.target))
+                            }
                         }
                     }
                 }
@@ -244,19 +263,17 @@ private fun WeeklyCard(weekly: WeeklySavings, modifier: Modifier = Modifier) {
 
 @Composable
 private fun FilterRow(selected: NotificationFilter, modifier: Modifier = Modifier, onSelect: (NotificationFilter) -> Unit) {
+    val row = rememberLazyListState()
+    // Centre the picked chip, so tapping one near either edge brings its neighbours into view.
+    LaunchedEffect(selected) { row.animateScrollToCenter(selected.ordinal) }
     // Bleeds to the screen edges so the chips scroll under the margin.
-    Row(
-        modifier
-            .layout { measurable, constraints ->
-                val bleed = KhazenaSpacing.screenMargin.roundToPx()
-                val placeable = measurable.measure(constraints.copy(maxWidth = constraints.maxWidth + bleed * 2))
-                layout(constraints.maxWidth, placeable.height) { placeable.place(-bleed, 0) }
-            }
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = KhazenaSpacing.screenMargin),
+    LazyRow(
+        modifier.fillMaxWidth().bleedHorizontally(KhazenaSpacing.screenMargin).selectableGroup(),
+        state = row,
+        contentPadding = PaddingValues(horizontal = KhazenaSpacing.screenMargin),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        NotificationFilter.entries.forEach { filter ->
+        items(NotificationFilter.entries) { filter ->
             KhazenaChip(stringResource(filter.label), selected = filter == selected, onClick = { onSelect(filter) })
         }
     }

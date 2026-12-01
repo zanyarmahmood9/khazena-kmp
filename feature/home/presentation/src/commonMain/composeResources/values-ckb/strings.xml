@@ -69,4 +69,12 @@
     <string name="category_search_cancel">پاشگەزبوونەوە</string>
     <string name="category_search_clear">سڕینەوەی گەڕان</string>
     <string name="category_no_match">هیچ شوێنێک لەگەڵ «%1$s» ناگونجێت.</string>
+    <string name="city_kicker">شارەکەت</string>
+    <string name="city_title">لە کوێ پاشەکەوت دەکەیت؟</string>
+    <string name="city_body">شوێن و ئۆفەرەکانی ئەو شارە پیشان دەدەین کە هەڵیدەبژێریت.</string>
+    <plurals name="city_places">
+        <item quantity="one">%1$d شوێن</item>
+        <item quantity="other">%1$d شوێن</item>
+    </plurals>
+    <string name="city_use_location">شوێنی ئێستام بەکاربهێنە</string>
 </resources>

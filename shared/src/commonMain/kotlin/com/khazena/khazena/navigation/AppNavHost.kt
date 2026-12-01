@@ -35,6 +35,14 @@ import com.khazena.khazena.feature.onboarding.presentation.OnboardingGraphRoute
 import com.khazena.khazena.feature.onboarding.presentation.onboardingGraph
 import com.khazena.khazena.feature.review.presentation.WriteReviewRoute
 import com.khazena.khazena.feature.review.presentation.reviewGraph
+import com.khazena.khazena.feature.membership.domain.MembershipRepository
+import com.khazena.khazena.feature.membership.presentation.CallToPayRoute
+import com.khazena.khazena.feature.membership.presentation.InvoiceRoute
+import com.khazena.khazena.feature.membership.presentation.JoinPlanRoute
+import com.khazena.khazena.feature.membership.presentation.MembershipActivatedRoute
+import com.khazena.khazena.feature.membership.presentation.MembershipPlansRoute
+import com.khazena.khazena.feature.membership.presentation.PremiumRequiredSheet
+import com.khazena.khazena.feature.membership.presentation.membershipGraph
 import com.khazena.khazena.feature.notifications.domain.NotificationTarget
 import com.khazena.khazena.feature.notifications.presentation.NotificationsRoute
 import com.khazena.khazena.feature.notifications.presentation.notificationsGraph
@@ -43,6 +51,7 @@ import com.khazena.khazena.feature.profile.presentation.DeleteAccountRoute
 import com.khazena.khazena.feature.profile.presentation.HelpRoute
 import com.khazena.khazena.feature.profile.presentation.InviteRoute
 import com.khazena.khazena.feature.profile.presentation.PersonalDetailsRoute
+import com.khazena.khazena.feature.profile.presentation.SavedPlacesRoute
 import com.khazena.khazena.feature.profile.presentation.profileScreensGraph
 import com.khazena.khazena.feature.scanme.presentation.ScanMeRoute
 import com.khazena.khazena.feature.scanme.presentation.scanMeGraph
@@ -59,6 +68,15 @@ import khazena.shared.generated.resources.Res
 import khazena.shared.generated.resources.sign_in
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalUriHandler
+import com.khazena.khazena.core.domain.appstatus.AppStatus
+import com.khazena.khazena.core.domain.appstatus.AppStatusRepository
+import com.khazena.khazena.getPlatform
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.collectAsState
 import khazena.core.presentation.generated.resources.Res as CoreRes
 
 @Serializable
@@ -84,6 +102,18 @@ internal fun AppNavHost(
 ) {
     var showAccountSheet by rememberSaveable { mutableStateOf(false) }
     val requireAccount: (() -> Unit) -> Unit = { action -> if (isSignedIn) action() else showAccountSheet = true }
+    val membership = koinInject<MembershipRepository>()
+    val isPremium by membership.isActive.collectAsState(initial = true)
+    var showPremiumSheet by rememberSaveable { mutableStateOf(false) }
+    val appStatus = koinInject<AppStatusRepository>()
+    val status by appStatus.status.collectAsState()
+    var updateLater by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val uriHandler = LocalUriHandler.current
+    LaunchedEffect(appStatus) { appStatus.check() }
+    // Scan Me needs an account and then Premium; without Premium the 07 sheet offers plans or an invite code instead.
+    val openScanMe: () -> Unit = { requireAccount { if (isPremium) navController.navigateOnce(ScanMeRoute) else showPremiumSheet = true } }
+    val openPlans: () -> Unit = { requireAccount { navController.navigateOnce(MembershipPlansRoute) } }
 
     NavHost(navController, startDestination = OnboardingGraphRoute) {
         onboardingGraph(
@@ -114,7 +144,7 @@ internal fun AppNavHost(
         ) { entry ->
             CustomerShell(
                 savedStateHandle = entry.savedStateHandle,
-                onScanMe = { requireAccount { navController.navigateOnce(ScanMeRoute) } },
+                onScanMe = openScanMe,
                 onSwitchToBusiness = {
                     requireAccount {
                         onSideEntered(AppSide.Business)
@@ -138,6 +168,9 @@ internal fun AppNavHost(
                 onOpenOrderHistory = { navController.navigateOnce(OrderHistoryRoute) },
                 onOpenHelp = { navController.navigateOnce(HelpRoute) },
                 onOpenInvite = { navController.navigateOnce(InviteRoute) },
+                onOpenPlans = openPlans,
+                onOpenSavedPlaces = { navController.navigateOnce(SavedPlacesRoute) },
+                onDemoAppStatus = if (isDebug) appStatus::showNextDemoStatus else null,
             )
         }
         composable<BusinessRoute> { entry ->
@@ -153,6 +186,17 @@ internal fun AppNavHost(
         scanMeGraph(
             onBack = navController::navigateUpOnce,
             onReviewVisit = { storeId, rating -> navController.navigateOnce(WriteReviewRoute(storeId, rating)) },
+            onRenew = { navController.navigateOnce(MembershipPlansRoute) { popUpTo<ScanMeRoute> { inclusive = true } } },
+        )
+        membershipGraph(
+            onBack = navController::navigateUpOnce,
+            onOpenInvoice = { navController.navigateOnce(InvoiceRoute(it)) },
+            onOpenJoin = { navController.navigateOnce(JoinPlanRoute) },
+            onInvoiceSubmitted = { navController.navigateOnce(CallToPayRoute) { popUpTo<MembershipPlansRoute> { inclusive = true } } },
+            onActivated = { navController.navigateOnce(MembershipActivatedRoute) { popUpTo<CustomerRoute> { inclusive = false } } },
+            onBackToWallet = { navController.popBackStack<CustomerRoute>(inclusive = false) },
+            onShowQr = { navController.navigateOnce(ScanMeRoute) { popUpTo<CustomerRoute> { inclusive = false } } },
+            onStartExploring = { navController.popBackStack<CustomerRoute>(inclusive = false) },
         )
         categoryGraph(
             onBack = navController::navigateUpOnce,
@@ -161,7 +205,7 @@ internal fun AppNavHost(
         )
         storeDetailGraph(
             onBack = navController::navigateUpOnce,
-            onScanMe = { requireAccount { navController.navigateOnce(ScanMeRoute) } },
+            onScanMe = openScanMe,
             onWriteReview = { requireAccount { navController.navigateOnce(WriteReviewRoute(it)) } },
             onShowAllReviews = { navController.navigateOnce(it) },
         )
@@ -185,6 +229,8 @@ internal fun AppNavHost(
             },
             onLoggedOut = { navController.popBackStack<CustomerRoute>(inclusive = false) },
             onDone = { navController.popBackStack<CustomerRoute>(inclusive = false) },
+            onOpenStore = { navController.navigateOnce(StoreDetailRoute(it)) },
+            onExplore = { navController.popBackStack<CustomerRoute>(inclusive = false) },
         )
         notificationsGraph(
             onBack = navController::navigateUpOnce,
@@ -209,6 +255,36 @@ internal fun AppNavHost(
         }
     }
 
+    if (showPremiumSheet) {
+        PremiumRequiredSheet(
+            onSeePlans = {
+                showPremiumSheet = false
+                navController.navigateOnce(MembershipPlansRoute)
+            },
+            onInviteCode = {
+                showPremiumSheet = false
+                navController.navigateOnce(JoinPlanRoute)
+            },
+            onDismiss = { showPremiumSheet = false },
+        )
+    }
+
+    when (val current = status) {
+        AppStatus.Ok -> Unit
+        is AppStatus.UpdateAvailable -> if (!updateLater) {
+            UpdateAvailableSheet(APP_VERSION, current.latestVersion, onUpdate = { runCatching { uriHandler.openUri(storeLink()) } }, onLater = { updateLater = true })
+        }
+        is AppStatus.UpdateRequired -> UpdateRequiredScreen(APP_VERSION, current.latestVersion) { runCatching { uriHandler.openUri(storeLink()) } }
+        is AppStatus.Maintenance -> MaintenanceScreen(current.backAt) { scope.launch { appStatus.check() } }
+        AppStatus.Unavailable -> SomethingWentWrongScreen(
+            onClose = { scope.launch { appStatus.check() } },
+            onGoHome = {
+                scope.launch { appStatus.check() }
+                navController.popBackStack<CustomerRoute>(inclusive = false)
+            },
+        )
+    }
+
     if (showAccountSheet) {
         AccountRequiredSheet(
             onDismiss = { showAccountSheet = false },
@@ -231,8 +307,17 @@ private fun SignInStub(onBack: () -> Unit) = Box {
     )
 }
 
+// shortcut: kept in step with androidApp versionName by hand, like Profile's footer, until a shared build-config exists.
+private const val APP_VERSION = "1.0"
+
+// shortcut: the App Store link has no app id until the listing exists.
+private fun storeLink(): String =
+    if (getPlatform().name.startsWith("Android")) "https://play.google.com/store/apps/details?id=com.khazena.khazena" else "https://apps.apple.com/app/khazena"
+
 // Screens pushed over the customer tabs slide in iOS-style, and Home drifts underneath them.
 private fun NavDestination.isPushedOverTabs(): Boolean = isCategoryScreen() || hasRoute<StoreDetailRoute>() || hasRoute<WriteReviewRoute>() ||
     hasRoute<VisitReceiptRoute>() || hasRoute<PaymentReceiptRoute>() || hasRoute<NotificationsRoute>() ||
     hasRoute<PersonalDetailsRoute>() || hasRoute<DeleteAccountRoute>() || hasRoute<AccountDeletedRoute>() ||
-    hasRoute<OrderHistoryRoute>() || hasRoute<HelpRoute>() || hasRoute<InviteRoute>()
+    hasRoute<OrderHistoryRoute>() || hasRoute<HelpRoute>() || hasRoute<InviteRoute>() ||
+    hasRoute<MembershipPlansRoute>() || hasRoute<InvoiceRoute>() || hasRoute<CallToPayRoute>() || hasRoute<JoinPlanRoute>() ||
+    hasRoute<MembershipActivatedRoute>() || hasRoute<SavedPlacesRoute>()

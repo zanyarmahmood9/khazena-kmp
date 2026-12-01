@@ -1,5 +1,6 @@
 package com.khazena.khazena.feature.wallet.presentation
 
+import kotlinx.coroutines.flow.emptyFlow
 import androidx.lifecycle.SavedStateHandle
 import com.khazena.khazena.core.domain.DataError
 import com.khazena.khazena.core.domain.LocalizedText
@@ -45,6 +46,7 @@ class WalletViewModelTest {
 
     private inner class FakeWallet : WalletRepository {
         var fail = true
+        override val membershipChanges = emptyFlow<Unit>()
         override suspend fun getWallet(): Result<Wallet, DataError> =
             if (fail) Result.Error(DataError.Network.NO_INTERNET) else Result.Success(wallet)
         override suspend fun getVisit(id: String): Result<Visit, DataError> =

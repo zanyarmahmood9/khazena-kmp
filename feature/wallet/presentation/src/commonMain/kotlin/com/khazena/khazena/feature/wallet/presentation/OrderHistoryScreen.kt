@@ -1,11 +1,9 @@
 package com.khazena.khazena.feature.wallet.presentation
 
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,27 +11,35 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.khazena.khazena.core.designsystem.KhazenaMotion
+import com.khazena.khazena.core.designsystem.animateScrollToCenter
+import com.khazena.khazena.core.designsystem.bleedHorizontally
 import com.khazena.khazena.core.designsystem.KhazenaRadius
 import com.khazena.khazena.core.designsystem.KhazenaSpacing
 import com.khazena.khazena.core.designsystem.KhazenaTheme
@@ -45,6 +51,7 @@ import com.khazena.khazena.core.designsystem.component.KhazenaStateCard
 import com.khazena.khazena.core.designsystem.component.KhazenaTopBar
 import com.khazena.khazena.core.designsystem.component.StateTone
 import com.khazena.khazena.core.designsystem.revealOnAppear
+import com.khazena.khazena.core.designsystem.slideByIndex
 import com.khazena.khazena.core.presentation.demoPhoto
 import com.khazena.khazena.core.presentation.formatGrouped
 import com.khazena.khazena.core.presentation.formatIqd
@@ -104,36 +111,43 @@ fun OrderHistoryScreen(state: OrderHistoryState, onAction: (OrderHistoryAction) 
         },
     ) { history ->
         Summary(history, Modifier.revealOnAppear(0))
-        CategoryChips(history, state.categoryId, Modifier.revealOnAppear(1)) { onAction(OrderHistoryAction.OnCategoryClick(it)) }
-        Column(
-            Modifier.animateContentSize(tween(KhazenaMotion.MEDIUM)),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            history.months(state.categoryId).forEachIndexed { index, month ->
-                Row(Modifier.padding(top = 8.dp).revealOnAppear(index + 2), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        formatMonthYear(month.firstDay),
-                        style = KhazenaTheme.typography.headingH4,
-                        color = KhazenaTheme.colors.textPrimary,
-                        modifier = Modifier.weight(1f).semantics { heading() },
-                    )
-                    Text(
-                        stringResource(Res.string.order_month_saved, formatIqd(month.savedIqd)),
-                        style = KhazenaTheme.typography.labelXSMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = KhazenaTheme.colors.statusSuccess,
-                    )
-                }
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .revealOnAppear(index + 2)
-                        .clip(KhazenaRadius.card)
-                        .background(KhazenaTheme.colors.surfaceCard)
-                        .padding(horizontal = 8.dp, vertical = 6.dp),
-                ) {
-                    month.visits.forEachIndexed { i, visit ->
-                        if (i > 0) HorizontalDivider(Modifier.padding(horizontal = 6.dp), thickness = 1.dp, color = KhazenaTheme.colors.borderDefault)
-                        HistoryRow(visit, i) { onAction(OrderHistoryAction.OnVisitClick(visit.id)) }
+        // "All" first, then each category; the index drives chip scrolling and the slide direction.
+        val order = remember(history) { listOf<String?>(null) + history.categories.map { it.id } }
+        val selectedId = state.categoryId?.takeIf { it in order }
+        CategoryChips(history, selectedId, order.indexOf(selectedId), Modifier.revealOnAppear(1)) { onAction(OrderHistoryAction.OnCategoryClick(it)) }
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        AnimatedContent(
+            targetState = selectedId,
+            transitionSpec = { slideByIndex(order.indexOf(initialState), order.indexOf(targetState), rtl) },
+            label = "order-history-category",
+        ) { categoryId ->
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                history.months(categoryId).forEachIndexed { index, month ->
+                    Row(Modifier.padding(top = 8.dp).revealOnAppear(index), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            formatMonthYear(month.firstDay),
+                            style = KhazenaTheme.typography.headingH4,
+                            color = KhazenaTheme.colors.textPrimary,
+                            modifier = Modifier.weight(1f).semantics { heading() },
+                        )
+                        Text(
+                            stringResource(Res.string.order_month_saved, formatIqd(month.savedIqd)),
+                            style = KhazenaTheme.typography.labelXSMedium.copy(fontWeight = FontWeight.SemiBold),
+                            color = KhazenaTheme.colors.statusSuccess,
+                        )
+                    }
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .revealOnAppear(index)
+                            .clip(KhazenaRadius.card)
+                            .background(KhazenaTheme.colors.surfaceCard)
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                    ) {
+                        month.visits.forEachIndexed { i, visit ->
+                            if (i > 0) HorizontalDivider(Modifier.padding(horizontal = 6.dp), thickness = 1.dp, color = KhazenaTheme.colors.borderDefault)
+                            HistoryRow(visit, i) { onAction(OrderHistoryAction.OnVisitClick(visit.id)) }
+                        }
                     }
                 }
             }
@@ -167,21 +181,21 @@ private fun SummaryStat(value: String, label: String, valueColor: Color, modifie
 }
 
 @Composable
-private fun CategoryChips(history: OrderHistory, selected: String?, modifier: Modifier = Modifier, onSelect: (String?) -> Unit) {
+private fun CategoryChips(history: OrderHistory, selected: String?, selectedIndex: Int, modifier: Modifier = Modifier, onSelect: (String?) -> Unit) {
+    val chips = rememberLazyListState()
+    // Centre the picked chip, so tapping one near either edge brings its neighbours into view.
+    LaunchedEffect(selectedIndex) { chips.animateScrollToCenter(selectedIndex.coerceAtLeast(0)) }
     // Bleeds to the screen edges so the chips scroll under the margin.
-    Row(
-        modifier
-            .layout { measurable, constraints ->
-                val bleed = KhazenaSpacing.screenMargin.roundToPx()
-                val placeable = measurable.measure(constraints.copy(maxWidth = constraints.maxWidth + bleed * 2))
-                layout(constraints.maxWidth, placeable.height) { placeable.place(-bleed, 0) }
-            }
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = KhazenaSpacing.screenMargin),
+    LazyRow(
+        modifier.fillMaxWidth().bleedHorizontally(KhazenaSpacing.screenMargin).selectableGroup(),
+        state = chips,
+        contentPadding = PaddingValues(horizontal = KhazenaSpacing.screenMargin),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        KhazenaChip(stringResource(Res.string.order_all), selected = selected == null, onClick = { onSelect(null) })
-        history.categories.forEach { category ->
+        item(key = "all") {
+            KhazenaChip(stringResource(Res.string.order_all), selected = selected == null, onClick = { onSelect(null) })
+        }
+        items(history.categories, key = { it.id }) { category ->
             KhazenaChip(category.name.localized(), selected = selected == category.id, onClick = { onSelect(category.id) })
         }
     }

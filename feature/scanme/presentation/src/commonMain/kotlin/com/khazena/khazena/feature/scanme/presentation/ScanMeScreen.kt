@@ -76,7 +76,6 @@ import com.khazena.khazena.core.designsystem.component.KhazenaShimmer
 import com.khazena.khazena.core.designsystem.component.KhazenaSkeleton
 import com.khazena.khazena.core.designsystem.revealOnAppear
 import com.khazena.khazena.core.designsystem.softReveal
-import com.khazena.khazena.core.presentation.UiText
 import com.khazena.khazena.core.presentation.formatDate
 import com.khazena.khazena.core.presentation.formatIqd
 import com.khazena.khazena.core.presentation.localized
@@ -98,7 +97,6 @@ import io.github.alexzhirkevich.qrose.options.roundCorners
 import io.github.alexzhirkevich.qrose.options.solid
 import io.github.alexzhirkevich.qrose.rememberQrCodePainter
 import khazena.core.presentation.generated.resources.back
-import khazena.core.presentation.generated.resources.coming_soon
 import khazena.core.presentation.generated.resources.loading
 import khazena.feature.scanme.presentation.generated.resources.Res
 import khazena.feature.scanme.presentation.generated.resources.scanme_brightness
@@ -141,6 +139,7 @@ private val ScanMeState.mode: CardMode
 fun ScanMeRoot(
     onBack: () -> Unit,
     onReviewVisit: (storeId: String, rating: Int) -> Unit,
+    onRenew: () -> Unit,
     viewModel: ScanMeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -148,8 +147,7 @@ fun ScanMeRoot(
     ScanMeScreen(state, toast) { action ->
         when (action) {
             ScanMeAction.OnBackClick -> onBack()
-            // shortcut: the membership flow (Figma 06a–06g) isn't built yet.
-            ScanMeAction.OnRenewClick -> toast.show(UiText.Resource(CoreRes.string.coming_soon))
+            ScanMeAction.OnRenewClick -> onRenew()
             is ScanMeAction.OnReviewVisitClick -> state.confirmedVisit?.let { onReviewVisit(it.storeId, action.rating) }
             ScanMeAction.OnRetry, ScanMeAction.OnVisitSheetDismiss -> Unit
         }

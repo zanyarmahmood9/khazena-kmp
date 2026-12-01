@@ -8,7 +8,9 @@ import com.khazena.khazena.feature.wallet.domain.WalletRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.WhileSubscribed
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -32,6 +34,10 @@ class WalletViewModel(
         onRefreshFailed = { messages.send(it) },
         fetch = repository::getWallet,
     )
+
+    init {
+        repository.membershipChanges.onEach { wallet.refresh() }.launchIn(viewModelScope)
+    }
 
     val state = wallet.state
         .map { WalletState(it, today()) }

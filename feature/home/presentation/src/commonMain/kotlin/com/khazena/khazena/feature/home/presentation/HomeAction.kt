@@ -12,4 +12,8 @@ sealed interface HomeAction {
     data object OnSeeAllCategoriesClick : HomeAction
     data class OnCategoryClick(val id: String) : HomeAction
     data class OnStoreClick(val id: String) : HomeAction
+    data object OnCityClick : HomeAction
+    data class OnCityPick(val id: String) : HomeAction
+    data object OnUseLocationClick : HomeAction
+    data object OnCitySheetDismiss : HomeAction
 }

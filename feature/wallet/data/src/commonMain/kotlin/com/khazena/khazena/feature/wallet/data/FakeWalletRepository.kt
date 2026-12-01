@@ -1,5 +1,6 @@
 package com.khazena.khazena.feature.wallet.data
 
+import com.khazena.khazena.core.data.demo.DemoMembershipLedger
 import com.khazena.khazena.core.data.demo.demoResult
 import com.khazena.khazena.core.domain.DataError
 import com.khazena.khazena.core.domain.LocalizedText
@@ -15,13 +16,29 @@ import com.khazena.khazena.feature.wallet.domain.Visit
 import com.khazena.khazena.feature.wallet.domain.Wallet
 import com.khazena.khazena.feature.wallet.domain.WalletMembership
 import com.khazena.khazena.feature.wallet.domain.WalletRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
+import kotlinx.datetime.todayIn
+import kotlin.time.Clock
 
 // shortcut: fixed demo wallet; the Empty demo mode stands in for an expired membership (Figma 04d), as on Scan Me.
 // Supabase: membership row, visits with their receipt lines, and FIB payment records for the member.
-class FakeWalletRepository(private val demo: DemoDataSettings) : WalletRepository {
+class FakeWalletRepository(private val demo: DemoDataSettings, private val ledger: DemoMembershipLedger) : WalletRepository {
 
-    override suspend fun getWallet(): Result<Wallet, DataError> = demo.demoResult(ExpiredWallet) { ActiveWallet }
+    override val membershipChanges: Flow<Unit> = ledger.plan.drop(1).map { }
+
+    override suspend fun getWallet(): Result<Wallet, DataError> {
+        // A plan bought or joined in this session wins over the demo mode.
+        val active = ledger.plan.value ?: return demo.demoResult(ExpiredWallet) { ActiveWallet }
+        val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+        val membership = WalletMembership("Bandy Kamal", "KZ-4821-0937", active.plan, today, today.plus(DatePeriod(days = active.days)), renewal = null)
+        return demo.demoResult(ExpiredWallet.copy(membership = membership)) { ActiveWallet.copy(membership = membership) }
+    }
 
     override suspend fun getVisit(id: String): Result<Visit, DataError> {
         val visit = (ActiveWallet.recentVisits + ExpiredWallet.recentVisits + OlderVisits).firstOrNull { it.id == id }

@@ -3,6 +3,7 @@ package com.khazena.khazena.feature.wallet.domain
 import com.khazena.khazena.core.domain.DataError
 import com.khazena.khazena.core.domain.LocalizedText
 import com.khazena.khazena.core.domain.Result
+import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 
@@ -91,6 +92,8 @@ data class VisitCategory(val id: String, val name: LocalizedText)
 data class OrderHistory(val visitCount: Int, val savedIqd: Long, val spentIqd: Long, val visits: List<Visit>)
 
 interface WalletRepository {
+    /** Emits when the membership changes (bought, joined), so an open wallet reloads. */
+    val membershipChanges: Flow<Unit>
     suspend fun getWallet(): Result<Wallet, DataError>
     suspend fun getVisit(id: String): Result<Visit, DataError>
     suspend fun getOrderHistory(): Result<OrderHistory, DataError>

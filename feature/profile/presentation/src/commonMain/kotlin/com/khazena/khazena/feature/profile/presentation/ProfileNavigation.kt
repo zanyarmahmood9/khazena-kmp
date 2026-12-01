@@ -29,6 +29,9 @@ data object HelpRoute
 data object InviteRoute
 
 @Serializable
+data object SavedPlacesRoute
+
+@Serializable
 data class AccountDeletedRoute(val firstName: String)
 
 /** The tab itself, inside the customer shell. */
@@ -42,11 +45,13 @@ fun NavGraphBuilder.profileGraph(
     onOpenOrderHistory: () -> Unit,
     onOpenHelp: () -> Unit,
     onOpenInvite: () -> Unit,
+    onOpenSavedPlaces: () -> Unit,
+    onDemoAppStatus: (() -> Unit)?,
 ) {
     composable<ProfileRoute> {
         ProfileRoot(
             onSignIn, onOpenGallery, onOpenPersonalDetails, onOpenDeleteAccount, onOpenWallet, onJoinAsMerchant,
-            onOpenOrderHistory, onOpenHelp, onOpenInvite,
+            onOpenOrderHistory, onOpenHelp, onOpenInvite, onOpenSavedPlaces, onDemoAppStatus,
         )
     }
 }
@@ -57,7 +62,15 @@ fun NavGraphBuilder.profileScreensGraph(
     onAccountDeleted: (firstName: String) -> Unit,
     onLoggedOut: () -> Unit,
     onDone: () -> Unit,
+    onOpenStore: (String) -> Unit,
+    onExplore: () -> Unit,
 ) {
+    composable<SavedPlacesRoute>(
+        enterTransition = { pushEnter() },
+        exitTransition = { pushExit() },
+        popEnterTransition = { pushPopEnter() },
+        popExitTransition = { pushPopExit() },
+    ) { SavedPlacesRoot(onBack = onBack, onOpenStore = onOpenStore, onExplore = onExplore) }
     composable<PersonalDetailsRoute>(
         enterTransition = { pushEnter() },
         exitTransition = { pushExit() },

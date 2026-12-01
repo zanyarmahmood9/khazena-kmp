@@ -13,6 +13,8 @@ import com.khazena.khazena.feature.business.services.data.servicesDataModule
 import com.khazena.khazena.feature.business.services.presentation.di.servicesPresentationModule
 import com.khazena.khazena.feature.chooseside.presentation.di.chooseSidePresentationModule
 import com.khazena.khazena.feature.home.data.homeDataModule
+import com.khazena.khazena.feature.membership.data.membershipDataModule
+import com.khazena.khazena.feature.membership.presentation.di.membershipPresentationModule
 import com.khazena.khazena.feature.home.presentation.di.homePresentationModule
 import com.khazena.khazena.feature.onboarding.presentation.di.onboardingPresentationModule
 import com.khazena.khazena.feature.profile.data.profileDataModule
@@ -45,6 +47,7 @@ fun initKoin(config: KoinAppDeclaration? = null) {
             reviewDataModule, reviewPresentationModule,
             searchDataModule, searchPresentationModule,
             walletDataModule, walletPresentationModule,
+            membershipDataModule, membershipPresentationModule,
             notificationsDataModule, notificationsPresentationModule,
             profileDataModule, profilePresentationModule,
             scanMeDataModule, scanMePresentationModule,

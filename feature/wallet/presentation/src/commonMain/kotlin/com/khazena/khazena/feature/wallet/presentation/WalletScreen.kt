@@ -56,7 +56,6 @@ import com.khazena.khazena.core.designsystem.component.KhazenaSkeleton
 import com.khazena.khazena.core.designsystem.component.KhazenaShimmer
 import com.khazena.khazena.core.domain.LocalizedText
 import com.khazena.khazena.core.presentation.ObserveAsEvents
-import com.khazena.khazena.core.presentation.UiText
 import com.khazena.khazena.core.presentation.demoPhoto
 import com.khazena.khazena.core.presentation.formatDate
 import com.khazena.khazena.core.presentation.formatGrouped
@@ -83,7 +82,6 @@ import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 import khazena.core.presentation.generated.resources.Res as CoreRes
-import khazena.core.presentation.generated.resources.coming_soon
 
 @Composable
 fun WalletRoot(
@@ -91,6 +89,7 @@ fun WalletRoot(
     onOpenVisit: (String) -> Unit,
     onOpenPayment: (String) -> Unit,
     onOpenNotifications: () -> Unit,
+    onOpenPlans: () -> Unit,
     viewModel: WalletViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -105,9 +104,7 @@ fun WalletRoot(
                 is WalletAction.OnVisitClick -> onOpenVisit(action.id)
                 is WalletAction.OnPaymentClick -> onOpenPayment(action.id)
                 WalletAction.OnNotificationsClick -> onOpenNotifications()
-                // shortcut: membership plans (06) aren't built yet.
-                WalletAction.OnManagePlanClick, WalletAction.OnRenewClick ->
-                    toast.show(UiText.Resource(CoreRes.string.coming_soon))
+                WalletAction.OnManagePlanClick, WalletAction.OnRenewClick -> onOpenPlans()
                 else -> Unit
             }
             viewModel.onAction(action)

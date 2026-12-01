@@ -4,21 +4,26 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.khazena.khazena.core.domain.notifications.UnreadNotifications
 import com.khazena.khazena.core.presentation.state.ContentLoader
+import com.khazena.khazena.core.presentation.state.LoadState
+import com.khazena.khazena.core.presentation.state.toLoadState
+import com.khazena.khazena.feature.home.domain.CityChoice
 import com.khazena.khazena.feature.home.domain.HomeRepository
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
 class HomeViewModel(
-    repository: HomeRepository,
+    private val repository: HomeRepository,
     unread: UnreadNotifications,
     private val hourOfDay: () -> Int = { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).hour },
 ) : ViewModel() {
@@ -33,8 +38,10 @@ class HomeViewModel(
         fetch = repository::getHomeFeed,
     )
 
-    val state = combine(feed.state, unread.unreadCount) { feed, unread ->
-        HomeState(feed = feed, daypart = daypartAt(hourOfDay()), unreadNotifications = unread)
+    private val cities = MutableStateFlow<LoadState<List<CityChoice>>?>(null)
+
+    val state = combine(feed.state, unread.unreadCount, cities) { feed, unread, cities ->
+        HomeState(feed = feed, daypart = daypartAt(hourOfDay()), unreadNotifications = unread, cities = cities)
     }
         .onStart { feed.loadOnce() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), HomeState(daypart = daypartAt(hourOfDay())))
@@ -43,7 +50,26 @@ class HomeViewModel(
         when (action) {
             HomeAction.OnRetry -> feed.load()
             HomeAction.OnRefresh -> feed.refresh()
+            HomeAction.OnCityClick -> {
+                cities.value = LoadState.Loading
+                viewModelScope.launch { cities.value = repository.getCities().toLoadState { it.isEmpty() } }
+            }
+            is HomeAction.OnCityPick -> pickCity(action.id)
+            // shortcut: no reverse geocoding yet, so "current location" means the launch city.
+            HomeAction.OnUseLocationClick -> pickCity(DEFAULT_CITY_ID)
+            HomeAction.OnCitySheetDismiss -> cities.value = null
             else -> Unit
         }
     }
+
+    private fun pickCity(id: String) {
+        cities.value = null
+        viewModelScope.launch {
+            repository.selectCity(id)
+            feed.refresh()
+        }
+    }
 }
+
+private const val DEFAULT_CITY_ID = "sulaymaniyah"
+

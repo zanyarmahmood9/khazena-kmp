@@ -91,6 +91,15 @@ import khazena.core.designsystem.generated.resources.ic_b_caret_right
 import khazena.core.designsystem.generated.resources.ic_b_pause_circle
 import khazena.core.designsystem.generated.resources.ic_b_star
 import khazena.core.designsystem.generated.resources.ic_b_warning
+import khazena.core.designsystem.generated.resources.ic_b_lightning
+import khazena.core.designsystem.generated.resources.ic_b_sparkle
+import khazena.core.designsystem.generated.resources.ic_b_wrench
+import khazena.core.designsystem.generated.resources.ic_b_compass
+import khazena.core.designsystem.generated.resources.ic_b_arrow_up
+import khazena.core.designsystem.generated.resources.ic_b_funnel_simple
+import khazena.core.designsystem.generated.resources.ic_b_map_trifold
+import khazena.core.designsystem.generated.resources.ic_b_squares_four
+import khazena.core.designsystem.generated.resources.ic_b_ticket
 import khazena.core.designsystem.generated.resources.ic_b_tag
 import khazena.core.designsystem.generated.resources.ic_b_scan
 import khazena.core.designsystem.generated.resources.ic_b_flag
@@ -213,6 +222,16 @@ object KhazenaIcons {
     val Camera = Res.drawable.ic_camera
     val UsersThree = Res.drawable.ic_users_three
     val HandWaving = Res.drawable.ic_hand_waving
+    // Membership (06), saved places (05f–05i) and app status (08).
+    val TicketBold = Res.drawable.ic_b_ticket
+    val SquaresFourBold = Res.drawable.ic_b_squares_four
+    val MapTrifoldBold = Res.drawable.ic_b_map_trifold
+    val FunnelSimpleBold = Res.drawable.ic_b_funnel_simple
+    val ArrowUpBold = Res.drawable.ic_b_arrow_up
+    val CompassBold = Res.drawable.ic_b_compass
+    val WrenchBold = Res.drawable.ic_b_wrench
+    val SparkleBold = Res.drawable.ic_b_sparkle
+    val LightningBold = Res.drawable.ic_b_lightning
 }
 
 object KhazenaLogo {

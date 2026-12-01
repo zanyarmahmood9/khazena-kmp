@@ -1,5 +1,6 @@
 package com.khazena.khazena.feature.scanme.data
 
+import com.khazena.khazena.core.data.demo.DemoMembershipLedger
 import com.khazena.khazena.core.data.demo.demoResult
 import com.khazena.khazena.core.domain.DataError
 import com.khazena.khazena.core.domain.LocalizedText
@@ -27,10 +28,15 @@ import kotlin.time.Duration.Companion.seconds
 // and its bill is confirmed 6 seconds after that. Supabase: membership row, a signed short-lived code from an edge
 // function, and scans plus bill confirmations over Realtime.
 // The Empty demo mode stands in for an expired membership (Figma 08d).
-class FakeScanMeRepository(private val demo: DemoDataSettings) : ScanMeRepository {
+class FakeScanMeRepository(private val demo: DemoDataSettings, private val ledger: DemoMembershipLedger) : ScanMeRepository {
 
     override suspend fun getMembership(): Result<Membership, DataError> {
         val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+        // A plan bought or joined in this session wins over the demo mode.
+        ledger.plan.value?.let { active ->
+            val membership = Membership("Bandy Kamal", "BK", active.plan, today.plus(DatePeriod(days = active.days)))
+            return demo.demoResult(membership) { membership }
+        }
         return demo.demoResult(
             empty = Membership(
                 "Bandy Kamal", "BK", SixMonth, LocalDate(2026, 10, 12).coerceAtMost(today.plus(DatePeriod(days = -1))),

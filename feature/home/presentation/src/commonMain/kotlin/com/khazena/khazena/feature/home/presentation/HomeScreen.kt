@@ -132,6 +132,7 @@ fun HomeScreen(state: HomeState, toastState: MessageToastState, locationOn: Bool
             )
         },
     ) { data -> HomeContent(data, locationOn, onAction) }
+    state.cities?.let { CitySheet(it, onAction) }
 }
 
 // Vertical rhythm from Figma (02 Home · Customer): 30dp above each section header, 8dp below it.

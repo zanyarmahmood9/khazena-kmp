@@ -99,7 +99,7 @@ internal fun HomeHeader(feed: HomeFeed?, daypart: Daypart, unread: Int, onAction
             )
             NotificationsButton(unread, Modifier.padding(top = 8.dp)) { onAction(HomeAction.OnNotificationsClick) }
         }
-        if (feed != null) CityToken(feed.city.localized(), Modifier.padding(top = 64.dp))
+        if (feed != null) CityToken(feed.city.localized(), Modifier.padding(top = 64.dp)) { onAction(HomeAction.OnCityClick) }
         val question = stringResource(Res.string.home_greeting)
         val name = feed?.member?.firstName
         // The search field follows the greeting (178dp in Figma), so a longer greeting
@@ -167,13 +167,14 @@ private fun NotificationsButton(unread: Int, modifier: Modifier = Modifier, onCl
 }
 
 @Composable
-private fun CityToken(city: String, modifier: Modifier = Modifier) {
+private fun CityToken(city: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val colors = KhazenaTheme.colors
     val label = stringResource(Res.string.home_change_city, city)
     Row(
         modifier
             .clip(KhazenaRadius.pill)
             .background(colors.surfaceBackground)
+            .clickable(role = Role.Button, onClick = onClick)
             .clearAndSetSemantics { contentDescription = label }
             .padding(end = 3.dp, top = 3.dp, bottom = 3.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
