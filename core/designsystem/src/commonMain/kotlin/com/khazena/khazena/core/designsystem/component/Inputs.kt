@@ -289,19 +289,31 @@ fun KhazenaToggle(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier
 // Round press feedback around the mark instead of a square filling the 48dp touch target.
 private val MarkRipple = ripple(bounded = false, radius = 20.dp)
 
+// Figma's radio: an empty ring, or an ink disc with a white centre dot once picked.
 @Composable
 fun KhazenaRadio(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = KhazenaTheme.colors
     val haptics = LocalHapticFeedback.current
-    SelectionMark(
-        on = selected,
-        size = 28.dp,
-        shape = CircleShape,
-        offBackground = null,
-        modifier = modifier.selectable(selected = selected, interactionSource = null, indication = MarkRipple, role = Role.RadioButton) {
-            if (!selected) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-            onClick()
-        },
-    )
+    val dot by animateDpAsState(if (selected) 9.dp else 0.dp, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium), label = "radio-dot")
+    Box(
+        modifier
+            .minimumInteractiveComponentSize()
+            .selectable(selected = selected, interactionSource = null, indication = MarkRipple, role = Role.RadioButton) {
+                if (!selected) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                onClick()
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier
+                .size(24.dp)
+                .clip(CircleShape)
+                .then(if (selected) Modifier.background(colors.actionSelected) else Modifier.border(2.dp, colors.borderStrong, CircleShape)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.size(dot).background(colors.actionOnSelected, CircleShape))
+        }
+    }
 }
 
 @Composable

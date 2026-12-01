@@ -220,7 +220,7 @@ fun WalletScreen(state: WalletState, toastState: MessageToastState, onAction: (W
             wallet.payments.forEachIndexed { index, payment ->
                 if (index > 0) RowDivider()
                 // The payment for the plan running now gets the lavender tile; older ones sit on beige (Figma 04a).
-                PaymentRow(payment, current = index == 0) { onAction(WalletAction.OnPaymentClick(payment.id)) }
+                PaymentRow(payment, current = index == 0 && !expired) { onAction(WalletAction.OnPaymentClick(payment.id)) }
             }
         }
         SecureNote(Modifier.revealOnAppear(7))
@@ -252,20 +252,27 @@ private fun MembershipCard(membership: WalletMembership, today: LocalDate, expir
     )
 }
 
+// Figma 04d: a white card under the locked membership card, with an orange renew button and the offer in green.
 @Composable
 private fun RenewBanner(offer: String, onRenew: () -> Unit, modifier: Modifier = Modifier) {
     val colors = KhazenaTheme.colors
     val type = KhazenaTheme.typography
     Column(
-        modifier.fillMaxWidth().clip(KhazenaRadius.block).background(colors.blockEmber).padding(19.dp),
+        modifier.fillMaxWidth().clip(KhazenaRadius.block).background(colors.surfaceCard).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(Res.string.wallet_expired_title), style = type.labelLBold, color = colors.textPrimary)
-            Text(stringResource(Res.string.wallet_expired_body), style = type.bodyS, color = colors.textPrimary)
+            Text(stringResource(Res.string.wallet_expired_body), style = type.bodyS, color = colors.textSecondary)
         }
-        KhazenaButton(stringResource(Res.string.wallet_renew), onRenew, Modifier.fillMaxWidth(), variant = ButtonVariant.Dark, size = ButtonSize.Block)
-        Text(offer, style = type.labelXSMedium, color = colors.textPrimary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        KhazenaButton(stringResource(Res.string.wallet_renew), onRenew, Modifier.fillMaxWidth(), size = ButtonSize.Block, icon = KhazenaIcons.ArrowsClockwise)
+        Text(
+            offer,
+            style = type.labelXSMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = colors.statusSuccess,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -292,7 +299,13 @@ private fun SavingsCard(wallet: Wallet, expired: Boolean, modifier: Modifier = M
                 )
             }
             if (expired) {
-                KhazenaTag(stringResource(Res.string.wallet_lifetime), type = TagType.Highlight)
+                // Figma 04d: an ink pill once the plan has expired.
+                Text(
+                    stringResource(Res.string.wallet_lifetime).uppercase(),
+                    style = type.monoTagS,
+                    color = colors.textOnDark,
+                    modifier = Modifier.clip(KhazenaRadius.pill).background(colors.blockInk).padding(horizontal = 10.dp, vertical = 5.dp),
+                )
             } else {
                 KhazenaTag(stringResource(Res.string.wallet_plan_multiple, planMultiple(wallet.totalSavedIqd, wallet.planPriceIqd)), type = TagType.Discount)
             }
@@ -357,9 +370,11 @@ internal fun compactIqd(iqd: Long): String {
 @Composable
 private fun MonthlyBars(months: List<MonthlySaving>, highlight: Boolean) {
     val current = if (highlight) months.lastIndex else -1
-    val best = if (highlight) months.indices.maxByOrNull { months[it].savedIqd } ?: -1 else -1
+    // The best month stays violet even once the plan has expired (Figma 04d); only the ink pick needs a live plan.
+    val best = months.indices.maxByOrNull { months[it].savedIqd } ?: -1
     var selected by rememberSaveable(months.size, highlight) { mutableIntStateOf(current) }
-    val min = months.minOfOrNull { it.savedIqd } ?: 0L
+    // A month with nothing saved (an expired plan) shows no bar, so it doesn't set the floor (Figma 04d).
+    val min = months.filter { it.savedIqd > 0 }.minOfOrNull { it.savedIqd } ?: 0L
     val span = ((months.maxOfOrNull { it.savedIqd } ?: 0L) - min).coerceAtLeast(1L)
     Row(
         Modifier.fillMaxWidth().height(BarMax + 40.dp).selectableGroup(),
@@ -367,7 +382,7 @@ private fun MonthlyBars(months: List<MonthlySaving>, highlight: Boolean) {
         verticalAlignment = Alignment.Bottom,
     ) {
         months.forEachIndexed { index, month ->
-            val fraction = (month.savedIqd - min).toFloat() / span
+            val fraction = ((month.savedIqd - min).toFloat() / span).coerceAtLeast(0f)
             val tone = when {
                 index == selected -> BarTone.Picked
                 index == best -> BarTone.Best
@@ -455,7 +470,7 @@ private fun MonthBar(month: MonthlySaving, index: Int, fraction: Float, tone: Ba
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .height(BarMin + (BarMax - BarMin) * grow.value + lift)
+                        .height(if (month.savedIqd == 0L) 0.dp else BarMin + (BarMax - BarMin) * grow.value + lift)
                         .clip(KhazenaRadius.xs)
                         .background(barColor),
                 )

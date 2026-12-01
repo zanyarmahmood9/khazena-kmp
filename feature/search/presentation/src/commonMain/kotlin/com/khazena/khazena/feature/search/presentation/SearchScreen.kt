@@ -367,7 +367,11 @@ private fun StartSkeleton() = KhazenaShimmer(stringResource(CoreRes.string.loadi
 @Composable
 private fun ResultsContent(state: SearchState, start: SearchStart?, onAction: (SearchAction) -> Unit) {
     Column(Modifier.fillMaxSize()) {
-        Filters(state, onAction)
+        // Figma 03c drops the filters when nothing matches the word itself; they stay while one is on, so it can be turned off.
+        val filtersOn = with(state.filters) { openNow || nearestFirst || ratedFourPlus }
+        AnimatedVisibility(state.results !is LoadState.Empty || filtersOn, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
+            Filters(state, onAction)
+        }
         Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = KhazenaSpacing.screenMargin).padding(bottom = TabBarClearance)) {
             LoadStateContent(
                 state = state.results,

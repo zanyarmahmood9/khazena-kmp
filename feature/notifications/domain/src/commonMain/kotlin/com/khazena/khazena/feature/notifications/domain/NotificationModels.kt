@@ -34,6 +34,8 @@ data class AppNotification(
     val timeLabel: LocalizedText,
     val unread: Boolean,
     val target: NotificationTarget?,
+    /** The new member discount on a Deal, shown as its "SAVE 30%" tag (Figma 09a). */
+    val dealPercent: Int? = null,
 )
 
 data class WeeklySavings(val savedIqd: Long, val visits: Int, val stores: Int)

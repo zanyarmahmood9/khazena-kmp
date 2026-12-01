@@ -60,6 +60,7 @@ private val Items = listOf(
         t("ئۆفەرێکی نوێ لە شوێنێکی پاشەکەوتکراو", "New deal at a saved place", "عرض جديد في مكان محفوظ"),
         t("لاڤێندەر بیوتی ئەم هەفتەیە %٣٠ داشکاندنی بۆ قژ و نینۆک زیاد کرد.", "Lavender Beauty added 30% off hair & nails for members this week.", "أضاف لافندر بيوتي خصم 30% على الشعر والأظافر للأعضاء هذا الأسبوع."),
         t("٣ کاتژمێر", "3h ago", "قبل 3 س"), unread = true, NotificationTarget.Store("lavender"),
+        dealPercent = 30,
     ),
     AppNotification(
         "n_premium", NotificationKind.Membership, NotificationGroup.ThisWeek,

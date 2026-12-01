@@ -18,6 +18,8 @@ data class ReviewableVisit(
     val discountPercent: Int,
     val memberName: String,
     val memberInitials: String,
+    /** Only stores with a menu in the app get the price check; there is nothing to compare otherwise (Figma 07 note). */
+    val hasMenu: Boolean = true,
 )
 
 enum class PriceCheck { Matched, Different }

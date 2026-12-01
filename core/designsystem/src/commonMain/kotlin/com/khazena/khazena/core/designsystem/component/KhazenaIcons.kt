@@ -92,6 +92,8 @@ import khazena.core.designsystem.generated.resources.ic_b_pause_circle
 import khazena.core.designsystem.generated.resources.ic_b_star
 import khazena.core.designsystem.generated.resources.ic_b_warning
 import khazena.core.designsystem.generated.resources.ic_b_download_simple
+import khazena.core.designsystem.generated.resources.ic_b_text_align_left
+import khazena.core.designsystem.generated.resources.ic_b_text_align_right
 import khazena.core.designsystem.generated.resources.ic_b_lightning
 import khazena.core.designsystem.generated.resources.ic_b_sparkle
 import khazena.core.designsystem.generated.resources.ic_b_wrench
@@ -234,6 +236,8 @@ object KhazenaIcons {
     val SparkleBold = Res.drawable.ic_b_sparkle
     val LightningBold = Res.drawable.ic_b_lightning
     val DownloadSimpleBold = Res.drawable.ic_b_download_simple
+    val TextAlignLeftBold = Res.drawable.ic_b_text_align_left
+    val TextAlignRightBold = Res.drawable.ic_b_text_align_right
 }
 
 object KhazenaLogo {

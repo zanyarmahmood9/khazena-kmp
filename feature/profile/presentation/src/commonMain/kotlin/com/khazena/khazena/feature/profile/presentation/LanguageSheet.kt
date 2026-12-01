@@ -1,5 +1,9 @@
 package com.khazena.khazena.feature.profile.presentation
 
+import androidx.compose.material3.Icon
+import androidx.compose.ui.unit.sp
+import com.khazena.khazena.core.designsystem.component.KhazenaIcons
+import org.jetbrains.compose.resources.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -28,7 +32,6 @@ import com.khazena.khazena.core.designsystem.KhazenaRadius
 import com.khazena.khazena.core.designsystem.KhazenaTheme
 import com.khazena.khazena.core.designsystem.component.KhazenaBottomSheet
 import com.khazena.khazena.core.designsystem.component.KhazenaButton
-import com.khazena.khazena.core.designsystem.component.KhazenaInfoBanner
 import com.khazena.khazena.core.designsystem.component.KhazenaRadio
 import com.khazena.khazena.core.designsystem.component.KhazenaSheetTitle
 import com.khazena.khazena.core.domain.language.AppLanguage
@@ -71,7 +74,18 @@ private fun ColumnScope.LanguageSheetContent(state: ProfileState, onAction: (Pro
             }
         }
     }
-    KhazenaInfoBanner(stringResource(Res.string.language_direction_note))
+    // Figma 05c: a quiet beige note with an inline info glyph, not the sun-tile banner.
+    Row(
+        Modifier.fillMaxWidth().clip(KhazenaRadius.sm).background(KhazenaTheme.colors.surfaceTile).padding(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(painterResource(KhazenaIcons.InfoBold), null, Modifier.padding(top = 2.dp).size(14.dp), tint = KhazenaTheme.colors.textSecondary)
+        Text(
+            stringResource(Res.string.language_direction_note),
+            style = KhazenaTheme.typography.bodyS.copy(fontSize = 12.sp, lineHeight = 17.sp),
+            color = KhazenaTheme.colors.textSecondary,
+        )
+    }
     KhazenaButton(
         text = stringResource(Res.string.apply),
         onClick = { onAction(ProfileAction.OnApplyLanguage) },
@@ -83,14 +97,15 @@ private fun ColumnScope.LanguageSheetContent(state: ProfileState, onAction: (Pro
 @Composable
 private fun LanguageOption(language: AppLanguage, selected: Boolean, onClick: () -> Unit) {
     val colors = KhazenaTheme.colors
-    val violetTint = colors.blockViolet.copy(alpha = 0.1f)
+    // Figma's #F1EEFF: the brand violet at a whisper over the cream sheet.
+    val violetTint = colors.blockViolet.copy(alpha = 0.09f)
     val haptics = LocalHapticFeedback.current
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(KhazenaRadius.card)
+            .clip(KhazenaRadius.tile)
             .background(if (selected) violetTint else Color.Transparent)
-            .border(1.5.dp, if (selected) colors.borderSelected else Color.Transparent, KhazenaRadius.card)
+            .border(1.5.dp, if (selected) colors.borderSelected else Color.Transparent, KhazenaRadius.tile)
             .selectable(selected = selected, interactionSource = null, indication = ripple(color = colors.blockViolet), role = Role.RadioButton) {
                 if (!selected) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                 onClick()
@@ -111,12 +126,19 @@ private fun LanguageOption(language: AppLanguage, selected: Boolean, onClick: ()
             Text(language.nativeName, style = KhazenaTheme.typography.labelXLBold, color = colors.textPrimary)
             Text(language.description(), style = KhazenaTheme.typography.bodyS, color = colors.textSecondary)
         }
-        Text(
-            if (language.isRtl) "RTL" else "LTR",
-            style = KhazenaTheme.typography.monoTagS,
-            color = colors.textSecondary,
-            modifier = Modifier.background(colors.surfaceTile, KhazenaRadius.pill).padding(horizontal = 10.dp, vertical = 4.dp),
-        )
+        Row(
+            Modifier.background(colors.surfaceTile, KhazenaRadius.pill).padding(horizontal = 9.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                painterResource(if (language.isRtl) KhazenaIcons.TextAlignRightBold else KhazenaIcons.TextAlignLeftBold),
+                null,
+                Modifier.size(11.dp),
+                tint = colors.textSecondary,
+            )
+            Text(if (language.isRtl) "RTL" else "LTR", style = KhazenaTheme.typography.monoTagS, color = colors.textSecondary)
+        }
         KhazenaRadio(selected = selected, onClick = onClick)
     }
 }

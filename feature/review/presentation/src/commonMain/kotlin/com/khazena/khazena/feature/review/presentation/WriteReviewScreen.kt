@@ -218,7 +218,7 @@ private fun FormContent(visit: ReviewableVisit, state: WriteReviewState, onActio
         ) {
             VisitCard(visit, Modifier.revealOnAppear(0))
             RatingCard(state.rating, { onAction(WriteReviewAction.OnRatingClick(it)) }, Modifier.revealOnAppear(1))
-            PriceCheckCard(state.priceCheck, { onAction(WriteReviewAction.OnPriceCheckClick(it)) }, Modifier.revealOnAppear(2))
+            if (visit.hasMenu) PriceCheckCard(state.priceCheck, { onAction(WriteReviewAction.OnPriceCheckClick(it)) }, Modifier.revealOnAppear(2))
             CommentCard(state.text, { onAction(WriteReviewAction.OnTextChange(it)) }, Modifier.revealOnAppear(3))
         }
         Column(
@@ -269,7 +269,7 @@ private fun VisitCard(visit: ReviewableVisit, modifier: Modifier = Modifier) = C
                 style = type.bodyS.copy(fontSize = 12.sp),
                 color = colors.textSecondary,
             )
-            Badge(stringResource(Res.string.review_verified_visit), KhazenaIcons.ShieldCheck)
+            Badge(stringResource(Res.string.review_verified_visit), KhazenaIcons.ShieldCheck, tinted = true)
         }
     }
 }
@@ -497,7 +497,7 @@ private fun ReviewPreview(visit: ReviewableVisit, state: WriteReviewState, modif
             KhazenaStars(state.rating, stringResource(Res.string.review_rating_of_five, state.rating), size = 14.dp)
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Badge(stringResource(Res.string.review_verified_visit), KhazenaIcons.ShieldCheck)
+            Badge(stringResource(Res.string.review_verified_visit), KhazenaIcons.ShieldCheck, tinted = true)
             if (state.priceCheck == PriceCheck.Matched) Badge(stringResource(Res.string.review_prices_matched_badge), KhazenaIcons.CheckLine, tinted = true)
             Box(
                 Modifier.height(24.dp).clip(KhazenaRadius.pill).background(colors.statusPendingTint).padding(start = 8.dp, end = 10.dp),

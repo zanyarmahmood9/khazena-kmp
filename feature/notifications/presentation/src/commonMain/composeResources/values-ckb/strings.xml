@@ -16,8 +16,8 @@
     <string name="notifications_earlier">پێشتر.</string>
     <string name="notifications_unread">نەخوێندراوە</string>
     <string name="notifications_action_rate">سەردانەکەت هەڵبسەنگێنە</string>
-    <string name="notifications_action_receipt">پسوولە ببینە</string>
-    <string name="notifications_action_deal">ئۆفەر ببینە</string>
+    <string name="notifications_action_receipt">پسوولە پاشەکەوت کرا</string>
+    <string name="notifications_action_deal">%1$d% پاشەکەوت</string>
     <string name="notifications_caught_up_title">هەموو شتێکت بینیوە.</string>
     <string name="notifications_caught_up_body">ئاگادارت دەکەینەوە کاتێک پاشەکەوت دەکەیت، کاتێک سەردانێک پشتڕاست دەکرێتەوە، یان کاتێک شوێنێکی پاشەکەوتکراو ئۆفەرێکی نوێ زیاد دەکات.</string>
     <string name="notifications_explore">شوێنەکان بگەڕێ</string>

@@ -154,7 +154,7 @@ fun NotificationsScreen(state: NotificationsState, toastState: MessageToastState
         loading = { NotificationsSkeleton() },
     ) { data ->
         data.weekly?.let { WeeklyCard(it, Modifier.revealOnAppear(0)) }
-        FilterRow(state.filter, Modifier.revealOnAppear(1)) { onAction(NotificationsAction.OnFilterClick(it)) }
+        FilterRow(state.filter, unread, Modifier.revealOnAppear(1)) { onAction(NotificationsAction.OnFilterClick(it)) }
         val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
         // Keyed on the filter only, so marking a card read updates it in place instead of replaying the slide.
         AnimatedContent(
@@ -262,7 +262,7 @@ private fun WeeklyCard(weekly: WeeklySavings, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun FilterRow(selected: NotificationFilter, modifier: Modifier = Modifier, onSelect: (NotificationFilter) -> Unit) {
+private fun FilterRow(selected: NotificationFilter, unread: Int, modifier: Modifier = Modifier, onSelect: (NotificationFilter) -> Unit) {
     val row = rememberLazyListState()
     // Centre the picked chip, so tapping one near either edge brings its neighbours into view.
     LaunchedEffect(selected) { row.animateScrollToCenter(selected.ordinal) }
@@ -274,7 +274,13 @@ private fun FilterRow(selected: NotificationFilter, modifier: Modifier = Modifie
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(NotificationFilter.entries) { filter ->
-            KhazenaChip(stringResource(filter.label), selected = filter == selected, onClick = { onSelect(filter) })
+            // Figma 09a: "All" carries the unread count.
+            KhazenaChip(
+                stringResource(filter.label),
+                selected = filter == selected,
+                onClick = { onSelect(filter) },
+                count = unread.takeIf { filter == NotificationFilter.All && it > 0 },
+            )
         }
     }
 }
@@ -290,8 +296,7 @@ private fun NotificationCard(item: AppNotification, modifier: Modifier = Modifie
             .fillMaxWidth()
             .clip(KhazenaRadius.card)
             .background(colors.surfaceCard)
-            .then(if (item.unread) Modifier.border(1.dp, colors.borderDefault, KhazenaRadius.card) else Modifier)
-            .clickable(role = Role.Button, onClick = onClick)
+                        .clickable(role = Role.Button, onClick = onClick)
             .semantics { if (item.unread) contentDescription = unreadLabel }
             .padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -307,7 +312,7 @@ private fun NotificationCard(item: AppNotification, modifier: Modifier = Modifie
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(item.timeLabel.localized(), style = type.labelXSMedium, color = colors.textSecondary, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
+                Text(item.timeLabel.localized().uppercase(), style = type.monoTagS, color = colors.textSecondary, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
                 if (dot > 0f) {
                     Box(
                         Modifier.padding(top = 5.dp).size(8.dp).graphicsLayer { scaleX = dot; scaleY = dot; alpha = dot }
@@ -321,17 +326,15 @@ private fun NotificationCard(item: AppNotification, modifier: Modifier = Modifie
                     stringResource(Res.string.notifications_action_rate),
                     onClick,
                     Modifier.padding(top = 8.dp),
-                    variant = ButtonVariant.Dark,
                     size = ButtonSize.M,
-                    icon = KhazenaIcons.StarLine,
                 )
                 is NotificationTarget.VisitReceipt -> KhazenaTag(
                     stringResource(Res.string.notifications_action_receipt),
                     Modifier.padding(top = 8.dp),
                     type = TagType.Verified,
                 )
-                is NotificationTarget.Store -> if (item.kind == NotificationKind.Deal) {
-                    KhazenaTag(stringResource(Res.string.notifications_action_deal), Modifier.padding(top = 8.dp), type = TagType.Discount)
+                is NotificationTarget.Store -> item.dealPercent?.takeIf { item.kind == NotificationKind.Deal }?.let { percent ->
+                    KhazenaTag(stringResource(Res.string.notifications_action_deal, percent), Modifier.padding(top = 8.dp), type = TagType.Discount)
                 }
                 else -> Unit
             }
@@ -339,29 +342,29 @@ private fun NotificationCard(item: AppNotification, modifier: Modifier = Modifie
     }
 }
 
+// Figma 09a: each kind's tile colour and glyph.
 @Composable
 private fun KindTile(kind: NotificationKind) {
     val colors = KhazenaTheme.colors
     val (container, tint) = when (kind) {
-        NotificationKind.Saving, NotificationKind.Review, NotificationKind.Receipt -> colors.blockSun to colors.textPrimary
-        NotificationKind.Visit -> colors.statusSuccessTint to colors.statusSuccess
+        NotificationKind.Saving, NotificationKind.Review -> colors.blockSun to colors.textPrimary
+        NotificationKind.Visit, NotificationKind.Receipt -> colors.blockViolet to colors.textOnViolet
         NotificationKind.Deal -> colors.blockEmber to colors.textPrimary
-        NotificationKind.Membership -> colors.blockViolet to colors.textOnViolet
+        NotificationKind.Membership -> colors.blockInk to colors.textOnDark
         NotificationKind.Tip -> colors.surfaceTile to colors.textPrimary
     }
     Box(Modifier.size(44.dp).clip(KhazenaRadius.sm).background(container), contentAlignment = Alignment.Center) {
         if (kind == NotificationKind.Membership) {
-            Image(painterResource(KhazenaLogo.MarkOnViolet), null, Modifier.size(width = 16.dp, height = 18.dp))
+            Image(painterResource(KhazenaLogo.MarkOnInk), null, Modifier.size(width = 16.dp, height = 18.dp))
         } else {
             val icon = when (kind) {
-                NotificationKind.Saving -> KhazenaIcons.Tag
-                NotificationKind.Visit -> KhazenaIcons.ShieldCheck
-                NotificationKind.Deal -> KhazenaIcons.Fire
+                NotificationKind.Saving, NotificationKind.Visit -> KhazenaIcons.Check
+                NotificationKind.Deal -> KhazenaIcons.HeartFill
                 NotificationKind.Review -> KhazenaIcons.StarFill
-                NotificationKind.Tip -> KhazenaIcons.Info
-                else -> KhazenaIcons.Receipt
+                NotificationKind.Tip -> KhazenaIcons.QrCode
+                else -> KhazenaIcons.Wallet
             }
-            Icon(painterResource(icon), null, Modifier.size(22.dp), tint = tint)
+            Icon(painterResource(icon), null, Modifier.size(20.dp), tint = tint)
         }
     }
 }

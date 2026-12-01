@@ -1,6 +1,7 @@
 package com.khazena.khazena.feature.wallet.presentation
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -24,8 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -184,11 +183,12 @@ private fun <T> ReceiptScaffold(
 
 @Composable
 private fun ColumnScope.VisitReceiptBody(visit: Visit) {
-    val photo = demoPhoto(visit.photoKey)
+    // Figma 04b shows the store's logo; stores without one fall back to their photo.
+    val photo = demoPhoto("logo_${visit.storeId}") ?: demoPhoto(visit.photoKey)
     Image(
         if (photo != null) painterResource(photo) else placeholderPhoto(0),
         null,
-        Modifier.size(64.dp).clip(KhazenaRadius.sm),
+        Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)),
         contentScale = ContentScale.Crop,
     )
     ReceiptHeader(visit.storeName.localized(), "${visit.whenLabel.localized()} · ${visit.address.localized()}")
@@ -218,12 +218,16 @@ private fun ColumnScope.VisitReceiptBody(visit: Visit) {
 @Composable
 private fun ColumnScope.PaymentReceiptBody(payment: PaymentReceipt) {
     val colors = KhazenaTheme.colors
-    Box(Modifier.size(64.dp).background(colors.blockSun, CircleShape), contentAlignment = Alignment.Center) {
-        Box(
-            Modifier.offset(y = 4.dp).size(width = 46.dp, height = 34.dp).clip(KhazenaRadius.xs).background(colors.blockViolet),
-            contentAlignment = Alignment.Center,
+    // Figma 04c: the plan's app tile — violet, a sun corner, and a cream member card with the K mark.
+    Box(Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)).background(colors.blockViolet)) {
+        Box(Modifier.align(Alignment.TopEnd).offset(x = 14.dp, y = (-14).dp).size(40.dp).background(colors.blockSun, CircleShape))
+        Column(
+            Modifier.align(Alignment.Center).offset(y = 4.dp).size(width = 38.dp, height = 26.dp).clip(RoundedCornerShape(6.dp))
+                .background(colors.surfaceBackground).padding(5.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Image(painterResource(KhazenaLogo.MarkOnViolet), null, Modifier.size(width = 13.dp, height = 15.dp))
+            Image(painterResource(KhazenaLogo.MarkOnPaper), null, Modifier.size(width = 9.dp, height = 10.dp))
+            Box(Modifier.size(width = 16.dp, height = 3.dp).background(colors.blockEmber, KhazenaRadius.pill))
         }
     }
     ReceiptHeader(payment.title.localized(), payment.paidAtLabel.localized())
@@ -267,31 +271,19 @@ private fun ReceiptHeader(title: String, meta: String) {
 private fun ReceiptBadge(label: String) {
     val colors = KhazenaTheme.colors
     Row(
-        Modifier.height(24.dp).clip(KhazenaRadius.pill).background(colors.statusSuccessTint).padding(horizontal = 10.dp),
+        Modifier.height(24.dp).clip(KhazenaRadius.pill).background(colors.surfaceBackground).padding(horizontal = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(KhazenaIcons.Check), null, Modifier.size(12.dp), tint = colors.statusSuccess)
-        Text(label, style = KhazenaTheme.typography.labelXSMedium, color = colors.statusSuccess, maxLines = 1)
+        Icon(painterResource(KhazenaIcons.Check), null, Modifier.size(12.dp), tint = colors.statusVerified)
+        Text(label.uppercase(), style = KhazenaTheme.typography.monoTagS, color = colors.textPrimary, maxLines = 1)
     }
 }
 
-// A dashed rule with a notch cut into each edge of the card, like a torn till slip.
+// Figma 04b/04c: a plain hairline between the receipt's sections.
 @Composable
 private fun TearLine() {
-    val colors = KhazenaTheme.colors
-    Canvas(Modifier.fillMaxWidth().height(20.dp)) {
-        val y = size.height / 2
-        drawLine(
-            colors.borderStrong,
-            Offset(20.dp.toPx(), y),
-            Offset(size.width - 20.dp.toPx(), y),
-            strokeWidth = 1.dp.toPx(),
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx())),
-        )
-        drawCircle(colors.surfaceBackground, 10.dp.toPx(), Offset(0f, y))
-        drawCircle(colors.surfaceBackground, 10.dp.toPx(), Offset(size.width, y))
-    }
+    HorizontalDivider(Modifier.padding(horizontal = 20.dp), thickness = 1.dp, color = KhazenaTheme.colors.borderDefault)
 }
 
 @Composable
@@ -307,7 +299,8 @@ private fun ReceiptRow(label: String, value: String, total: Boolean = false, val
         Text(
             label,
             style = if (total) style else KhazenaTheme.typography.labelSMedium,
-            color = colors.textPrimary,
+            // Figma: line labels are secondary, the discount line takes its value's green, the total stays ink.
+            color = if (total) colors.textPrimary else valueColor ?: colors.textSecondary,
             modifier = Modifier.weight(1f),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
