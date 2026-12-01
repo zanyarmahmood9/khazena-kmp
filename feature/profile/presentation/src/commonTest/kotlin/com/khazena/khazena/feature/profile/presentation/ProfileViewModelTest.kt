@@ -7,6 +7,7 @@ import com.khazena.khazena.core.domain.demo.DemoDataMode
 import com.khazena.khazena.core.domain.demo.DemoDataSettings
 import com.khazena.khazena.core.domain.language.AppLanguage
 import com.khazena.khazena.core.domain.language.LanguageRepository
+import com.khazena.khazena.core.domain.notifications.NotificationPreferences
 import com.khazena.khazena.core.presentation.state.LoadState
 import com.khazena.khazena.feature.profile.domain.ProfileRepository
 import com.khazena.khazena.feature.profile.domain.UserProfile
@@ -50,6 +51,14 @@ class ProfileViewModelTest {
         override suspend fun getProfile() = result
     }
 
+    private class FakeNotificationPreferences : NotificationPreferences {
+        override val enabled = MutableStateFlow(true)
+        override suspend fun setEnabled(enabled: Boolean) {
+            this.enabled.value = enabled
+        }
+    }
+
+    private val notifications = FakeNotificationPreferences()
     private val languages = FakeLanguageRepository(AppLanguage.EN)
     private val profiles = FakeProfileRepository()
     private val demo = FakeDemoSettings()
@@ -58,7 +67,7 @@ class ProfileViewModelTest {
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        viewModel = ProfileViewModel(languages, profiles, demo)
+        viewModel = ProfileViewModel(languages, profiles, demo, notifications)
     }
 
     @AfterTest
@@ -135,5 +144,16 @@ class ProfileViewModelTest {
         assertEquals(DemoDataMode.Empty, viewModel.state.value.demoMode)
         viewModel.onAction(ProfileAction.OnDemoModeClick)
         assertEquals(DemoDataMode.Error, viewModel.state.value.demoMode)
+    }
+
+    @Test
+    fun notificationsSwitchIsSaved() = runTest {
+        collectState()
+        assertTrue(viewModel.state.value.notificationsEnabled)
+
+        viewModel.onAction(ProfileAction.OnNotificationsToggle(false))
+
+        assertFalse(notifications.enabled.value)
+        assertFalse(viewModel.state.value.notificationsEnabled)
     }
 }

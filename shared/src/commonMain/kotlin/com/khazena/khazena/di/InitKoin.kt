@@ -25,6 +25,8 @@ import com.khazena.khazena.feature.search.data.searchDataModule
 import com.khazena.khazena.feature.search.presentation.di.searchPresentationModule
 import com.khazena.khazena.feature.store.data.storeDetailDataModule
 import com.khazena.khazena.feature.store.presentation.di.storeDetailPresentationModule
+import com.khazena.khazena.feature.notifications.data.notificationsDataModule
+import com.khazena.khazena.feature.notifications.presentation.di.notificationsPresentationModule
 import com.khazena.khazena.feature.wallet.data.walletDataModule
 import com.khazena.khazena.feature.wallet.presentation.di.walletPresentationModule
 import org.koin.core.context.startKoin
@@ -43,6 +45,7 @@ fun initKoin(config: KoinAppDeclaration? = null) {
             reviewDataModule, reviewPresentationModule,
             searchDataModule, searchPresentationModule,
             walletDataModule, walletPresentationModule,
+            notificationsDataModule, notificationsPresentationModule,
             profileDataModule, profilePresentationModule,
             scanMeDataModule, scanMePresentationModule,
             businessHomeDataModule, businessHomePresentationModule,

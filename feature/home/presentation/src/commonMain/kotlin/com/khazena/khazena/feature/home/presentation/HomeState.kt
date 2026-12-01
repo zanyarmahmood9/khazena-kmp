@@ -8,6 +8,7 @@ enum class Daypart { Morning, Afternoon, Evening }
 data class HomeState(
     val feed: ContentState<HomeFeed> = ContentState(),
     val daypart: Daypart = Daypart.Morning,
+    val unreadNotifications: Int = 0,
 )
 
 internal fun daypartAt(hour: Int): Daypart = when (hour) {

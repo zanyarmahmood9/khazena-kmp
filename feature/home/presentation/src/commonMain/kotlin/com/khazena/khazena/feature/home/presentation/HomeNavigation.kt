@@ -29,8 +29,11 @@ fun NavGraphBuilder.homeGraph(
     onOpenCategories: () -> Unit,
     onOpenCategory: (String) -> Unit,
     onOpenStore: (String) -> Unit,
+    onOpenNotifications: () -> Unit,
 ) {
-    composable<HomeRoute> { HomeRoot(onSwitchAccount, onOpenSearch, onOpenWallet, onScanMe, onOpenCategories, onOpenCategory, onOpenStore) }
+    composable<HomeRoute> {
+        HomeRoot(onSwitchAccount, onOpenSearch, onOpenWallet, onScanMe, onOpenCategories, onOpenCategory, onOpenStore, onOpenNotifications)
+    }
 }
 
 // Lives outside the tab shell: the category screens have no tab bar.

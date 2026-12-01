@@ -11,5 +11,6 @@ sealed interface ProfileAction {
     data object OnApplyLanguage : ProfileAction
     data object OnDismissLanguageSheet : ProfileAction
     data object OnDemoModeClick : ProfileAction
+    data class OnNotificationsToggle(val enabled: Boolean) : ProfileAction
     data object OnGalleryClick : ProfileAction
 }

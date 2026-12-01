@@ -39,12 +39,11 @@ private val Member = MemberSummary(
 
 private val City = LocalizedText(ckb = "سلێمانی", en = "Sulaymaniyah", ar = "السليمانية")
 
-private val EmptyFeed = HomeFeed(Member, City, unreadNotifications = 0, emptyList(), null, emptyList(), emptyList())
+private val EmptyFeed = HomeFeed(Member, City, emptyList(), null, emptyList(), emptyList())
 
 private val DemoFeed = HomeFeed(
     member = Member,
     city = City,
-    unreadNotifications = 3,
     categories = listOf(
         HomeCategory("food", LocalizedText("خواردن و کافێ", "Food & Cafes", "مطاعم ومقاهٍ"), "cat_food", maxDiscountPercent = 50),
         HomeCategory("markets", LocalizedText("مارکێت و بازاڕ", "Markets & Groceries", "أسواق وبقالة"), "cat_markets"),

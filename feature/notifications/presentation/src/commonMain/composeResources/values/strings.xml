@@ -1,0 +1,26 @@
+<resources>
+    <string name="notifications_title">Notifications.</string>
+    <string name="notifications_new">%1$d new</string>
+    <string name="notifications_back">Back</string>
+    <string name="notifications_mark_all">Mark all read</string>
+    <string name="notifications_week_kicker">This week</string>
+    <string name="notifications_week_saved">You saved %1$s.</string>
+    <string name="notifications_week_meta">%1$d visits · %2$d stores · all verified</string>
+    <string name="notifications_filter_all">All</string>
+    <string name="notifications_filter_savings">Savings</string>
+    <string name="notifications_filter_visits">Visits</string>
+    <string name="notifications_filter_deals">Deals</string>
+    <string name="notifications_filter_membership">Membership</string>
+    <string name="notifications_today">Today.</string>
+    <string name="notifications_this_week">This week.</string>
+    <string name="notifications_earlier">Earlier.</string>
+    <string name="notifications_unread">Unread</string>
+    <string name="notifications_action_rate">Rate your visit</string>
+    <string name="notifications_action_receipt">View receipt</string>
+    <string name="notifications_action_deal">See deal</string>
+    <string name="notifications_caught_up_title">You’re all caught up.</string>
+    <string name="notifications_caught_up_body">We’ll let you know when you save, when a visit is verified, or when a saved place adds a new deal.</string>
+    <string name="notifications_explore">Explore places</string>
+    <string name="notifications_none_here">Nothing here yet.</string>
+    <string name="notifications_push_off">Push notifications are off. You can turn them on in Profile.</string>
+</resources>

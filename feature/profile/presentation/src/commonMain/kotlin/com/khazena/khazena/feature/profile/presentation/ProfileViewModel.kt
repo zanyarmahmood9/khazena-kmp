@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.khazena.khazena.core.domain.demo.DemoDataMode
 import com.khazena.khazena.core.domain.demo.DemoDataSettings
 import com.khazena.khazena.core.domain.language.LanguageRepository
+import com.khazena.khazena.core.domain.notifications.NotificationPreferences
 import com.khazena.khazena.core.presentation.state.ContentLoader
 import com.khazena.khazena.feature.profile.domain.ProfileRepository
 import kotlin.time.Duration.Companion.seconds
@@ -23,6 +24,7 @@ class ProfileViewModel(
     private val languageRepository: LanguageRepository,
     profileRepository: ProfileRepository,
     private val demoDataSettings: DemoDataSettings,
+    private val notificationPreferences: NotificationPreferences,
 ) : ViewModel() {
 
     private val eventChannel = Channel<ProfileEvent>()
@@ -37,12 +39,19 @@ class ProfileViewModel(
         fetch = profileRepository::getProfile,
     )
 
-    val state = combine(languageRepository.language, sheet, profile.state, demoDataSettings.mode) { language, sheet, profile, mode ->
+    val state = combine(
+        languageRepository.language,
+        sheet,
+        profile.state,
+        demoDataSettings.mode,
+        notificationPreferences.enabled,
+    ) { language, sheet, profile, mode, notifications ->
         sheet.copy(
             profile = profile,
             language = language,
             pickedLanguage = sheet.pickedLanguage ?: language,
             demoMode = mode,
+            notificationsEnabled = notifications,
         )
     }
         .onStart { profile.loadOnce() }
@@ -64,6 +73,7 @@ class ProfileViewModel(
                 val modes = DemoDataMode.entries
                 demoDataSettings.setMode(modes[(demoDataSettings.mode.value.ordinal + 1) % modes.size])
             }
+            is ProfileAction.OnNotificationsToggle -> viewModelScope.launch { notificationPreferences.setEnabled(action.enabled) }
             ProfileAction.OnSignInClick, ProfileAction.OnGalleryClick -> Unit
         }
     }

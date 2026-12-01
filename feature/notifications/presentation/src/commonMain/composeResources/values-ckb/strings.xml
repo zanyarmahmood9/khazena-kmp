@@ -1,0 +1,26 @@
+<resources>
+    <string name="notifications_title">ئاگادارکردنەوەکان.</string>
+    <string name="notifications_new">%1$d نوێ</string>
+    <string name="notifications_back">گەڕانەوە</string>
+    <string name="notifications_mark_all">هەمووی خوێندراوە</string>
+    <string name="notifications_week_kicker">ئەم هەفتەیە</string>
+    <string name="notifications_week_saved">%1$s ت پاشەکەوت کرد.</string>
+    <string name="notifications_week_meta">%1$d سەردان · %2$d فرۆشگا · هەمووی پشتڕاستکراوە</string>
+    <string name="notifications_filter_all">هەموو</string>
+    <string name="notifications_filter_savings">پاشەکەوت</string>
+    <string name="notifications_filter_visits">سەردانەکان</string>
+    <string name="notifications_filter_deals">ئۆفەرەکان</string>
+    <string name="notifications_filter_membership">ئەندامێتی</string>
+    <string name="notifications_today">ئەمڕۆ.</string>
+    <string name="notifications_this_week">ئەم هەفتەیە.</string>
+    <string name="notifications_earlier">پێشتر.</string>
+    <string name="notifications_unread">نەخوێندراوە</string>
+    <string name="notifications_action_rate">سەردانەکەت هەڵبسەنگێنە</string>
+    <string name="notifications_action_receipt">پسوولە ببینە</string>
+    <string name="notifications_action_deal">ئۆفەر ببینە</string>
+    <string name="notifications_caught_up_title">هەموو شتێکت بینیوە.</string>
+    <string name="notifications_caught_up_body">ئاگادارت دەکەینەوە کاتێک پاشەکەوت دەکەیت، کاتێک سەردانێک پشتڕاست دەکرێتەوە، یان کاتێک شوێنێکی پاشەکەوتکراو ئۆفەرێکی نوێ زیاد دەکات.</string>
+    <string name="notifications_explore">شوێنەکان بگەڕێ</string>
+    <string name="notifications_none_here">هێشتا هیچ نییە.</string>
+    <string name="notifications_push_off">ئاگادارکردنەوەکان کوژاونەتەوە. دەتوانیت لە پرۆفایل هەڵیانبکەیتەوە.</string>
+</resources>

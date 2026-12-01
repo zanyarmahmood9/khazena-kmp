@@ -79,6 +79,7 @@ fun HomeRoot(
     onOpenCategories: () -> Unit,
     onOpenCategory: (String) -> Unit,
     onOpenStore: (String) -> Unit,
+    onOpenNotifications: () -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -97,6 +98,7 @@ fun HomeRoot(
             when (action) {
                 HomeAction.OnTurnOnLocationClick -> location.enable()
                 HomeAction.OnSwitchAccountClick -> onSwitchAccount()
+                HomeAction.OnNotificationsClick -> onOpenNotifications()
                 HomeAction.OnSearchClick -> onOpenSearch()
                 HomeAction.OnWalletClick -> onOpenWallet()
                 HomeAction.OnScanToSaveClick -> onScanMe()
@@ -118,7 +120,7 @@ fun HomeScreen(state: HomeState, toastState: MessageToastState, locationOn: Bool
         onRefresh = { onAction(HomeAction.OnRefresh) },
         onRetry = { onAction(HomeAction.OnRetry) },
         toastState = toastState,
-        header = { HomeHeader(feed, state.daypart, onAction) },
+        header = { HomeHeader(feed, state.daypart, state.unreadNotifications, onAction) },
         loading = { HomeSkeleton() },
         empty = {
             KhazenaStateCard(

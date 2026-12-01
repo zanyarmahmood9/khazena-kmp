@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -30,6 +32,7 @@ import com.khazena.khazena.core.designsystem.component.KhazenaShimmer
 import com.khazena.khazena.core.designsystem.component.KhazenaSkeleton
 import com.khazena.khazena.core.designsystem.component.KhazenaStateCard
 import com.khazena.khazena.core.designsystem.component.KhazenaTag
+import com.khazena.khazena.core.designsystem.component.KhazenaToggle
 import com.khazena.khazena.core.designsystem.component.TagType
 import com.khazena.khazena.core.designsystem.revealOnAppear
 import com.khazena.khazena.core.domain.LocalizedText
@@ -50,6 +53,7 @@ import khazena.feature.profile.presentation.generated.resources.Res
 import khazena.feature.profile.presentation.generated.resources.app_language
 import khazena.feature.profile.presentation.generated.resources.component_gallery
 import khazena.feature.profile.presentation.generated.resources.demo_data
+import khazena.feature.profile.presentation.generated.resources.notifications
 import khazena.feature.profile.presentation.generated.resources.profile_signed_out_action
 import khazena.feature.profile.presentation.generated.resources.profile_signed_out_badge
 import khazena.feature.profile.presentation.generated.resources.profile_signed_out_body
@@ -127,6 +131,7 @@ fun ProfileScreen(
                 value = state.language?.nativeName,
                 onClick = { onAction(ProfileAction.OnLanguageClick) },
             )
+            ToggleRow(stringResource(Res.string.notifications), state.notificationsEnabled) { onAction(ProfileAction.OnNotificationsToggle(it)) }
             if (isDebug) {
                 SettingsRow(stringResource(Res.string.demo_data), state.demoMode.name) { onAction(ProfileAction.OnDemoModeClick) }
                 SettingsRow(stringResource(Res.string.component_gallery), null) { onAction(ProfileAction.OnGalleryClick) }
@@ -178,6 +183,24 @@ private fun SettingsRow(title: String, value: String?, onClick: () -> Unit) {
         Text(title, style = KhazenaTheme.typography.labelLBold, color = colors.textPrimary, modifier = Modifier.weight(1f))
         if (value != null) Text(value, style = KhazenaTheme.typography.bodyM, color = colors.textSecondary)
         Icon(painterResource(KhazenaIcons.ArrowRight), null, Modifier.size(18.dp), tint = colors.iconMuted)
+    }
+}
+
+@Composable
+private fun ToggleRow(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val colors = KhazenaTheme.colors
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(KhazenaRadius.card)
+            .background(colors.surfaceCard)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, style = KhazenaTheme.typography.labelLBold, color = colors.textPrimary, modifier = Modifier.weight(1f))
+        KhazenaToggle(checked, onCheckedChange, Modifier.clearAndSetSemantics {})
     }
 }
 

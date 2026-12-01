@@ -35,6 +35,9 @@ import com.khazena.khazena.feature.onboarding.presentation.OnboardingGraphRoute
 import com.khazena.khazena.feature.onboarding.presentation.onboardingGraph
 import com.khazena.khazena.feature.review.presentation.WriteReviewRoute
 import com.khazena.khazena.feature.review.presentation.reviewGraph
+import com.khazena.khazena.feature.notifications.domain.NotificationTarget
+import com.khazena.khazena.feature.notifications.presentation.NotificationsRoute
+import com.khazena.khazena.feature.notifications.presentation.notificationsGraph
 import com.khazena.khazena.feature.scanme.presentation.ScanMeRoute
 import com.khazena.khazena.feature.scanme.presentation.scanMeGraph
 import com.khazena.khazena.feature.store.presentation.StoreDetailRoute
@@ -122,6 +125,7 @@ internal fun AppNavHost(
                 onOpenStore = { navController.navigateOnce(StoreDetailRoute(it)) },
                 onOpenVisit = { navController.navigateOnce(VisitReceiptRoute(it)) },
                 onOpenPayment = { navController.navigateOnce(PaymentReceiptRoute(it)) },
+                onOpenNotifications = { navController.navigateOnce(NotificationsRoute) },
             )
         }
         composable<BusinessRoute> { entry ->
@@ -162,6 +166,18 @@ internal fun AppNavHost(
             onBackToHome = { navController.popBackStack<CustomerRoute>(inclusive = false) },
         )
         scanMemberGraph(onBack = navController::navigateUpOnce)
+        notificationsGraph(
+            onBack = navController::navigateUpOnce,
+            onExplore = { navController.popBackStack<CustomerRoute>(inclusive = false) },
+            onOpenTarget = { target ->
+                when (target) {
+                    is NotificationTarget.RateVisit -> requireAccount { navController.navigateOnce(WriteReviewRoute(target.storeId)) }
+                    is NotificationTarget.VisitReceipt -> navController.navigateOnce(VisitReceiptRoute(target.visitId))
+                    is NotificationTarget.Store -> navController.navigateOnce(StoreDetailRoute(target.storeId))
+                    is NotificationTarget.PaymentReceipt -> navController.navigateOnce(PaymentReceiptRoute(target.paymentId))
+                }
+            },
+        )
         walletReceiptsGraph(
             onBack = navController::navigateUpOnce,
             onRateVisit = { storeId -> requireAccount { navController.navigateOnce(WriteReviewRoute(storeId)) } },
@@ -196,4 +212,4 @@ private fun SignInStub(onBack: () -> Unit) = Box {
 
 // Screens pushed over the customer tabs slide in iOS-style, and Home drifts underneath them.
 private fun NavDestination.isPushedOverTabs(): Boolean = isCategoryScreen() || hasRoute<StoreDetailRoute>() || hasRoute<WriteReviewRoute>() ||
-    hasRoute<VisitReceiptRoute>() || hasRoute<PaymentReceiptRoute>()
+    hasRoute<VisitReceiptRoute>() || hasRoute<PaymentReceiptRoute>() || hasRoute<NotificationsRoute>()

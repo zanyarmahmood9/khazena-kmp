@@ -19,7 +19,6 @@ internal fun homeImage(key: String): DrawableResource = demoPhoto(key) ?: CoreRe
 internal val previewFeed = HomeFeed(
     member = MemberSummary("Bandy", "BK", LocalizedText("پریمیەم", "Premium", "بريميوم"), LocalizedText("تشرینی ٢", "Nov", "نوفمبر"), 48_500, 12, 5),
     city = LocalizedText("سلێمانی", "Sulaymaniyah", "السليمانية"),
-    unreadNotifications = 3,
     categories = listOf(
         HomeCategory("food", LocalizedText("خواردن و کافێ", "Food & Cafes", "مطاعم ومقاهٍ"), "cat_food", 50),
         HomeCategory("markets", LocalizedText("مارکێت و بازاڕ", "Markets & Groceries", "أسواق وبقالة"), "cat_markets"),

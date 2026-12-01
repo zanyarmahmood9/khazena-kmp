@@ -5,7 +5,6 @@ import com.khazena.khazena.core.domain.LocalizedText
 data class HomeFeed(
     val member: MemberSummary,
     val city: LocalizedText,
-    val unreadNotifications: Int,
     val categories: List<HomeCategory>,
     val featuredOffer: FeaturedOffer?,
     val topDeals: List<TopDeal>,

@@ -12,4 +12,5 @@
     <string name="profile_signed_out_title">Sign in to see your profile.</string>
     <string name="profile_signed_out_body">Your membership, saved places and Scan Me code live here once you sign in.</string>
     <string name="profile_signed_out_action">Sign in</string>
+    <string name="notifications">Notifications</string>
 </resources>

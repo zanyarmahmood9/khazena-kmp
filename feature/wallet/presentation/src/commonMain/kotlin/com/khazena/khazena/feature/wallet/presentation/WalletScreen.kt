@@ -87,6 +87,7 @@ fun WalletRoot(
     onScanMe: () -> Unit,
     onOpenVisit: (String) -> Unit,
     onOpenPayment: (String) -> Unit,
+    onOpenNotifications: () -> Unit,
     viewModel: WalletViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -100,8 +101,9 @@ fun WalletRoot(
                 WalletAction.OnShowQrClick -> onScanMe()
                 is WalletAction.OnVisitClick -> onOpenVisit(action.id)
                 is WalletAction.OnPaymentClick -> onOpenPayment(action.id)
-                // shortcut: notifications (09) and membership plans (06) aren't built yet.
-                WalletAction.OnNotificationsClick, WalletAction.OnManagePlanClick, WalletAction.OnRenewClick ->
+                WalletAction.OnNotificationsClick -> onOpenNotifications()
+                // shortcut: membership plans (06) aren't built yet.
+                WalletAction.OnManagePlanClick, WalletAction.OnRenewClick ->
                     toast.show(UiText.Resource(CoreRes.string.coming_soon))
                 else -> Unit
             }

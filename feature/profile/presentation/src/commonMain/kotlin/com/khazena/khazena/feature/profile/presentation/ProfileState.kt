@@ -11,4 +11,5 @@ data class ProfileState(
     val pickedLanguage: AppLanguage? = null,
     val isLanguageSheetOpen: Boolean = false,
     val demoMode: DemoDataMode = DemoDataMode.Normal,
+    val notificationsEnabled: Boolean = true,
 )

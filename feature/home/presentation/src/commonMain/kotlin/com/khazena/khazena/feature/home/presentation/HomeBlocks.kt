@@ -26,6 +26,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -80,7 +82,7 @@ import khazena.core.presentation.generated.resources.Res as CoreRes
 // Texts whose Figma line height is "normal" use the font's own metrics (TextUnit.Unspecified), as Figma does.
 
 @Composable
-internal fun HomeHeader(feed: HomeFeed?, daypart: Daypart, onAction: (HomeAction) -> Unit) {
+internal fun HomeHeader(feed: HomeFeed?, daypart: Daypart, unread: Int, onAction: (HomeAction) -> Unit) {
     val colors = KhazenaTheme.colors
     val type = KhazenaTheme.typography
     Box(Modifier.fillMaxWidth()) {
@@ -95,7 +97,7 @@ internal fun HomeHeader(feed: HomeFeed?, daypart: Daypart, onAction: (HomeAction
                 contentDescription = stringResource(CoreRes.string.switch_to_business),
                 onClick = { onAction(HomeAction.OnSwitchAccountClick) },
             )
-            NotificationsButton(feed?.unreadNotifications ?: 0, Modifier.padding(top = 8.dp))
+            NotificationsButton(unread, Modifier.padding(top = 8.dp)) { onAction(HomeAction.OnNotificationsClick) }
         }
         if (feed != null) CityToken(feed.city.localized(), Modifier.padding(top = 64.dp))
         val question = stringResource(Res.string.home_greeting)
@@ -126,11 +128,22 @@ private fun greeting(daypart: Daypart, name: String): String = stringResource(
 )
 
 @Composable
-private fun NotificationsButton(unread: Int, modifier: Modifier = Modifier) {
+private fun NotificationsButton(unread: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val colors = KhazenaTheme.colors
     val label = stringResource(Res.string.home_notifications_unread, unread)
-    Box(modifier.size(56.dp).clearAndSetSemantics { contentDescription = label }) {
-        Box(Modifier.matchParentSize().clip(CircleShape).background(colors.surfaceCard), contentAlignment = Alignment.Center) {
+    Box(
+        modifier
+            .size(56.dp)
+            .clearAndSetSemantics {
+                contentDescription = label
+                role = Role.Button
+                onClick { onClick(); true }
+            },
+    ) {
+        Box(
+            Modifier.matchParentSize().clip(CircleShape).background(colors.surfaceCard).clickable(role = Role.Button, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
             Icon(painterResource(KhazenaIcons.Bell), null, Modifier.size(28.6.dp), tint = colors.textPrimary)
         }
         if (unread > 0) {

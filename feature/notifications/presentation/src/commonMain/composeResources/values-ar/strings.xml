@@ -1,0 +1,26 @@
+<resources>
+    <string name="notifications_title">الإشعارات.</string>
+    <string name="notifications_new">%1$d جديد</string>
+    <string name="notifications_back">رجوع</string>
+    <string name="notifications_mark_all">تحديد الكل كمقروء</string>
+    <string name="notifications_week_kicker">هذا الأسبوع</string>
+    <string name="notifications_week_saved">وفّرت %1$s.</string>
+    <string name="notifications_week_meta">%1$d زيارات · %2$d متاجر · كلها مؤكدة</string>
+    <string name="notifications_filter_all">الكل</string>
+    <string name="notifications_filter_savings">التوفير</string>
+    <string name="notifications_filter_visits">الزيارات</string>
+    <string name="notifications_filter_deals">العروض</string>
+    <string name="notifications_filter_membership">العضوية</string>
+    <string name="notifications_today">اليوم.</string>
+    <string name="notifications_this_week">هذا الأسبوع.</string>
+    <string name="notifications_earlier">سابقاً.</string>
+    <string name="notifications_unread">غير مقروء</string>
+    <string name="notifications_action_rate">قيّم زيارتك</string>
+    <string name="notifications_action_receipt">عرض الإيصال</string>
+    <string name="notifications_action_deal">عرض العرض</string>
+    <string name="notifications_caught_up_title">لا جديد لديك.</string>
+    <string name="notifications_caught_up_body">سنخبرك عندما توفّر، أو عند تأكيد زيارة، أو عندما يضيف مكان محفوظ عرضاً جديداً.</string>
+    <string name="notifications_explore">استكشف الأماكن</string>
+    <string name="notifications_none_here">لا شيء هنا بعد.</string>
+    <string name="notifications_push_off">الإشعارات متوقفة. يمكنك تشغيلها من الملف الشخصي.</string>
+</resources>
