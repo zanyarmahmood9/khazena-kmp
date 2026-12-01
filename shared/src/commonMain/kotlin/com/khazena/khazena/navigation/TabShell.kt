@@ -51,9 +51,13 @@ internal fun TabShell(
             restoreState = true
         }
     }
-    // The language switch rebuilds the tree; return to the tab the user was on.
+    // The language switch rebuilds the tree; return to the tab the user was on. Coming back from a pushed page the tab
+    // nav state is already restored, and re-selecting would rebuild the tab mid-transition.
     val restoredTab = remember { savedStateHandle.get<Int>(SELECTED_TAB) ?: 0 }
-    LaunchedEffect(Unit) { if (restoredTab != 0) selectTab(restoredTab) }
+    LaunchedEffect(Unit) {
+        val showing = tabNavController.currentDestination?.hasRoute(tabs[restoredTab].route::class) == true
+        if (restoredTab != 0 && !showing) selectTab(restoredTab)
+    }
     val entry by tabNavController.currentBackStackEntryAsState()
     val selected = tabs.indexOfFirst { tab -> entry?.destination?.hasRoute(tab.route::class) == true }.coerceAtLeast(0)
     LaunchedEffect(selected) { savedStateHandle[SELECTED_TAB] = selected }

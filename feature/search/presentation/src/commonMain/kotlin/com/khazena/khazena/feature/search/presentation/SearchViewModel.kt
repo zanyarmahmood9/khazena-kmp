@@ -76,8 +76,12 @@ class SearchViewModel(
 
     fun onAction(action: SearchAction) {
         when (action) {
-            is SearchAction.OnQueryChange -> savedStateHandle[QUERY_KEY] = action.query
+            is SearchAction.OnQueryChange -> {
+                if (query.value.isBlank()) clearResults()
+                savedStateHandle[QUERY_KEY] = action.query
+            }
             is SearchAction.OnSearchTerm -> {
+                if (action.term.trim() != query.value.trim()) clearResults()
                 savedStateHandle[QUERY_KEY] = action.term
                 remember(action.term)
             }
@@ -85,6 +89,7 @@ class SearchViewModel(
             is SearchAction.OnRemoveRecent -> viewModelScope.launch { recentSearches.remove(action.term) }
             SearchAction.OnClearRecent -> viewModelScope.launch { recentSearches.clear() }
             SearchAction.OnCancel -> {
+                clearResults()
                 savedStateHandle[QUERY_KEY] = ""
                 filters.value = SearchFilters()
             }
@@ -94,6 +99,11 @@ class SearchViewModel(
             SearchAction.OnRetry -> if (query.value.isBlank()) start.load() else attempt.update { it + 1 }
             is SearchAction.OnCategoryClick, SearchAction.OnSeeAllCategories -> Unit
         }
+    }
+
+    // A new search never shows the previous query's places while its own results load.
+    private fun clearResults() {
+        results.value = LoadState.Loading
     }
 
     private fun remember(term: String) {

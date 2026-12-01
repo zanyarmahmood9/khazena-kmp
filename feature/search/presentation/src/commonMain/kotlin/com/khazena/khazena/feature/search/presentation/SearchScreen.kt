@@ -1,6 +1,16 @@
 package com.khazena.khazena.feature.search.presentation
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import com.khazena.khazena.core.designsystem.KhazenaMotion
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.key
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -218,15 +228,29 @@ private fun StartContent(state: SearchState, onAction: (SearchAction) -> Unit) {
             .padding(top = 22.dp, bottom = TabBarClearance),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        if (state.recent.isNotEmpty()) {
-            SectionHeader(stringResource(Res.string.search_recent), stringResource(Res.string.search_clear_all)) { onAction(SearchAction.OnClearRecent) }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                state.recent.forEach { term ->
-                    RecentChip(term, onSearch = { onAction(SearchAction.OnSearchTerm(term)) }, onRemove = { onAction(SearchAction.OnRemoveRecent(term)) })
+        // Keeps the last terms on screen while the section folds away, so the page below glides up instead of jumping.
+        var shownRecent by remember { mutableStateOf(state.recent) }
+        if (state.recent.isNotEmpty()) shownRecent = state.recent
+        AnimatedVisibility(
+            visible = state.recent.isNotEmpty(),
+            enter = fadeIn(tween(KhazenaMotion.MEDIUM)) + expandVertically(tween(KhazenaMotion.LONG, easing = KhazenaMotion.EmphasizedDecelerate), expandFrom = Alignment.Top),
+            exit = fadeOut(tween(KhazenaMotion.MEDIUM)) + shrinkVertically(tween(KhazenaMotion.LONG, easing = FastOutSlowInEasing), shrinkTowards = Alignment.Top),
+        ) {
+            Column(Modifier.padding(bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                SectionHeader(stringResource(Res.string.search_recent), stringResource(Res.string.search_clear_all)) { onAction(SearchAction.OnClearRecent) }
+                FlowRow(
+                    Modifier.animateContentSize(tween(KhazenaMotion.MEDIUM, easing = FastOutSlowInEasing)),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    shownRecent.forEach { term ->
+                        key(term) {
+                            RecentChip(term, onSearch = { onAction(SearchAction.OnSearchTerm(term)) }, onRemove = { onAction(SearchAction.OnRemoveRecent(term)) })
+                        }
+                    }
                 }
+                Text(stringResource(Res.string.search_recent_note), style = type.bodyS.copy(fontSize = 11.sp), color = colors.textPlaceholder)
             }
-            Text(stringResource(Res.string.search_recent_note), style = type.bodyS.copy(fontSize = 11.sp), color = colors.textPlaceholder)
-            Spacer(Modifier.height(4.dp))
         }
         LoadStateContent(
             state = state.start.content,

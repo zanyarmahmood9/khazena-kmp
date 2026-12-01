@@ -106,4 +106,19 @@ class SearchViewModelTest {
         assertEquals("", viewModel.state.value.query)
         assertEquals(SearchFilters(), viewModel.state.value.filters)
     }
+
+    @Test
+    fun aNewSearchNeverShowsTheLastQuerysPlaces() = searchTest {
+        viewModel.onAction(SearchAction.OnSearchTerm("kebab"))
+        advanceTimeBy(400.milliseconds)
+        assertIs<LoadState.Data<SearchResults>>(viewModel.state.value.results)
+
+        viewModel.onAction(SearchAction.OnCancel)
+        viewModel.onAction(SearchAction.OnSearchTerm("shawarma"))
+
+        assertEquals(LoadState.Loading, viewModel.state.value.results)
+        advanceTimeBy(400.milliseconds)
+        assertEquals("shawarma", search.queries.last().first)
+        assertIs<LoadState.Data<SearchResults>>(viewModel.state.value.results)
+    }
 }
