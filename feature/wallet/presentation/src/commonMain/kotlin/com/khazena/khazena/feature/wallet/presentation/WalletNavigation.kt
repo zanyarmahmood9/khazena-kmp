@@ -17,6 +17,9 @@ data class VisitReceiptRoute(val visitId: String)
 @Serializable
 data class PaymentReceiptRoute(val paymentId: String)
 
+@Serializable
+data object OrderHistoryRoute
+
 /** The tab itself, inside the customer shell. */
 fun NavGraphBuilder.walletGraph(
     onScanMe: () -> Unit,
@@ -28,7 +31,13 @@ fun NavGraphBuilder.walletGraph(
 }
 
 /** The receipts, pushed over the tabs like the store page. */
-fun NavGraphBuilder.walletReceiptsGraph(onBack: () -> Unit, onRateVisit: (storeId: String) -> Unit) {
+fun NavGraphBuilder.walletReceiptsGraph(onBack: () -> Unit, onRateVisit: (storeId: String) -> Unit, onOpenVisit: (String) -> Unit) {
+    composable<OrderHistoryRoute>(
+        enterTransition = { pushEnter() },
+        exitTransition = { pushExit() },
+        popEnterTransition = { pushPopEnter() },
+        popExitTransition = { pushPopExit() },
+    ) { OrderHistoryRoot(onBack, onOpenVisit) }
     composable<VisitReceiptRoute>(
         enterTransition = { pushEnter() },
         exitTransition = { pushExit() },

@@ -6,6 +6,8 @@ import com.khazena.khazena.core.domain.LocalizedText
 import com.khazena.khazena.core.domain.Result
 import com.khazena.khazena.core.domain.demo.DemoDataSettings
 import com.khazena.khazena.feature.wallet.domain.MonthlySaving
+import com.khazena.khazena.feature.wallet.domain.OrderHistory
+import com.khazena.khazena.feature.wallet.domain.VisitCategory
 import com.khazena.khazena.feature.wallet.domain.PaymentReceipt
 import com.khazena.khazena.feature.wallet.domain.ReceiptLine
 import com.khazena.khazena.feature.wallet.domain.RenewalOffer
@@ -22,10 +24,16 @@ class FakeWalletRepository(private val demo: DemoDataSettings) : WalletRepositor
     override suspend fun getWallet(): Result<Wallet, DataError> = demo.demoResult(ExpiredWallet) { ActiveWallet }
 
     override suspend fun getVisit(id: String): Result<Visit, DataError> {
-        val visit = (ActiveWallet.recentVisits + ExpiredWallet.recentVisits).firstOrNull { it.id == id }
+        val visit = (ActiveWallet.recentVisits + ExpiredWallet.recentVisits + OlderVisits).firstOrNull { it.id == id }
             ?: return Result.Error(DataError.Network.NOT_FOUND)
         return demo.demoResult(visit) { visit }
     }
+
+    override suspend fun getOrderHistory(): Result<OrderHistory, DataError> =
+        demo.demoResult(OrderHistory(0, 0, 0, emptyList())) {
+            // Lifetime totals cover visits older than the list, as on the wallet.
+            OrderHistory(ActiveWallet.visitCount, ActiveWallet.totalSavedIqd, spentIqd = 508_000, visits = ActiveWallet.recentVisits + OlderVisits)
+        }
 
     override suspend fun getPayment(id: String): Result<PaymentReceipt, DataError> {
         val payment = Payments.firstOrNull { it.id == id } ?: return Result.Error(DataError.Network.NOT_FOUND)
@@ -41,9 +49,9 @@ private val SixMonth = t("٦ مانگ", "6-Month", "6 أشهر")
 private val Cash = t("نەقد", "Cash", "نقداً")
 private val Fib = t("FIB پارەدانی ڕاستەوخۆ", "FIB Direct Pay", "دفع FIB المباشر")
 
-private fun visits(dates: List<LocalizedText>) = listOf(
+private fun visits(whens: List<Pair<LocalDate, LocalizedText>>) = listOf(
     Visit(
-        "v_azmar", "azmar", t("ئازمەڕ گریل", "Azmar Grill", "أزمر غريل"), "photo_azmar", dates[0],
+        "v_azmar", "azmar", t("ئازمەڕ گریل", "Azmar Grill", "أزمر غريل"), "photo_azmar", whens[0].first, whens[0].second, Food, t("٤ دانە", "4 items", "4 أصناف"),
         t("شەقامی سالم، سلێمانی", "Salim St, Sulaymaniyah", "شارع سالم، السليمانية"), 30,
         listOf(
             line("١× پلێتی کەبابی مریشک", "1× Chicken Kebab Platter", "1× طبق كباب دجاج", 18_000),
@@ -54,7 +62,7 @@ private fun visits(dates: List<LocalizedText>) = listOf(
         Cash, "KZ-R-20261101-0417", "Hemn A.",
     ),
     Visit(
-        "v_lavender", "lavender", t("لاڤێندەر بیوتی", "Lavender Beauty", "لافندر بيوتي"), "photo_lavender", dates[1],
+        "v_lavender", "lavender", t("لاڤێندەر بیوتی", "Lavender Beauty", "لافندر بيوتي"), "photo_lavender", whens[1].first, whens[1].second, Beauty, t("قژ و نینۆک", "Hair & nails", "شعر وأظافر"),
         t("شەقامی سالم، سلێمانی", "Salim St, Sulaymaniyah", "شارع سالم، السليمانية"), 30,
         listOf(
             line("١× قژبڕین و شێوەدان", "1× Cut & blow-dry", "1× قص وتصفيف", 25_000),
@@ -63,7 +71,7 @@ private fun visits(dates: List<LocalizedText>) = listOf(
         Fib, "KZ-R-20261028-0233", "Shno K.",
     ),
     Visit(
-        "v_naz", "naz", t("ناز کافێ", "Naz Café", "ناز كافيه"), "photo_naz", dates[2],
+        "v_naz", "naz", t("ناز کافێ", "Naz Café", "ناز كافيه"), "photo_naz", whens[2].first, whens[2].second, Food, t("٣ دانە", "3 items", "3 أصناف"),
         t("شەقامی سالم، سلێمانی", "Salim St, Sulaymaniyah", "شارع سالم، السليمانية"), 10,
         listOf(
             line("٢× لاتێ", "2× Latte", "2× لاتيه", 9_000),
@@ -72,10 +80,35 @@ private fun visits(dates: List<LocalizedText>) = listOf(
         Cash, "KZ-R-20261026-0118", "Aram D.",
     ),
     Visit(
-        "v_goizha", "goizha", t("گۆیژە کار کەیر", "Goizha Car Care", "كويژة كار كير"), "photo_goizha", dates[3],
+        "v_goizha", "goizha", t("گۆیژە کار کەیر", "Goizha Car Care", "كويژة كار كير"), "photo_goizha", whens[3].first, whens[3].second, Automotive, t("شوشتنی تەواو", "Full wash", "غسيل كامل"),
         t("ڕاپەڕین، سلێمانی", "Raparin, Sulaymaniyah", "رابرين، السليمانية"), 20,
         listOf(line("١× شوشتنی تەواو", "1× Full wash & wax", "1× غسيل وتلميع كامل", 25_000)),
         Cash, "KZ-R-20261022-0091", "Karwan S.",
+    ),
+)
+
+private val Food = VisitCategory("food", t("خواردن و کافێ", "Food & Cafes", "مطاعم ومقاهٍ"))
+private val Beauty = VisitCategory("beauty", t("جوانی", "Beauty", "تجميل"))
+private val Automotive = VisitCategory("automotive", t("ئۆتۆمبێل", "Automotive", "سيارات"))
+private val Fitness = VisitCategory("fitness", t("وەرزش", "Fitness", "لياقة"))
+
+// Older visits that only show on Order history (Figma 05d).
+private val OlderVisits = listOf(
+    Visit(
+        "v_shirin", "shirin", t("شیرین هاولەر", "Sweet Hawler", "حلويات هولير"), "photo_shirin",
+        LocalDate(2026, 10, 15), t("١٥ تشرینی یەکەم · ٥:٢٠ی ئێوارە", "Oct 15 · 5:20 PM", "15 تشرين الأول · 5:20 م"),
+        Food, t("٢ دانە", "2 items", "صنفان"),
+        t("سەرچنار، سلێمانی", "Sarchinar, Sulaymaniyah", "سرچنار، السليمانية"), 20,
+        listOf(line("١× کێکی پەستە", "1× Pistachio cake", "1× كيكة فستق", 9_000), line("١× بەقلاوە", "1× Baklava box", "1× علبة بقلاوة", 6_000)),
+        Cash, "KZ-R-20261015-0302", "Dilan H.",
+    ),
+    Visit(
+        "v_iron", "iron", t("ئایرن جیم", "Iron Gym", "آيرن جيم"), "photo_iron",
+        LocalDate(2026, 10, 3), t("٣ تشرینی یەکەم · ٧:٠٠ی بەیانی", "Oct 3 · 7:00 AM", "3 تشرين الأول · 7:00 ص"),
+        Fitness, t("بەشداریی مانگانە", "Monthly pass", "اشتراك شهري"),
+        t("بەختیاری، سلێمانی", "Bakhtiari, Sulaymaniyah", "بختياري، السليمانية"), 6,
+        listOf(line("١× بەشداریی مانگانە", "1× Monthly pass", "1× اشتراك شهري", 50_000)),
+        Fib, "KZ-R-20261003-0044", "Rebin O.",
     ),
 )
 
@@ -115,10 +148,10 @@ private val ActiveWallet = Wallet(
     averageDiscountPercent = 24,
     recentVisits = visits(
         listOf(
-            t("ئەمڕۆ · ٢:١٤ی دوانیوەڕۆ", "Today · 2:14 PM", "اليوم · 2:14 م"),
-            t("٢٨ تشرینی یەکەم · ٦:٤٠ی ئێوارە", "Oct 28 · 6:40 PM", "28 تشرين الأول · 6:40 م"),
-            t("٢٦ تشرینی یەکەم · ١٠:٠٥ی بەیانی", "Oct 26 · 10:05 AM", "26 تشرين الأول · 10:05 ص"),
-            t("٢٢ تشرینی یەکەم · ٤:٣٠ی ئێوارە", "Oct 22 · 4:30 PM", "22 تشرين الأول · 4:30 م"),
+            LocalDate(2026, 11, 1) to t("ئەمڕۆ · ٢:١٤ی دوانیوەڕۆ", "Today · 2:14 PM", "اليوم · 2:14 م"),
+            LocalDate(2026, 10, 28) to t("٢٨ تشرینی یەکەم · ٦:٤٠ی ئێوارە", "Oct 28 · 6:40 PM", "28 تشرين الأول · 6:40 م"),
+            LocalDate(2026, 10, 26) to t("٢٦ تشرینی یەکەم · ١٠:٠٥ی بەیانی", "Oct 26 · 10:05 AM", "26 تشرين الأول · 10:05 ص"),
+            LocalDate(2026, 10, 22) to t("٢٢ تشرینی یەکەم · ٤:٣٠ی ئێوارە", "Oct 22 · 4:30 PM", "22 تشرين الأول · 4:30 م"),
         ),
     ),
     payments = Payments,
@@ -134,10 +167,10 @@ private val ExpiredWallet = ActiveWallet.copy(
     monthlySavings = Months.dropLast(1) + MonthlySaving(Months.last().month, 0),
     recentVisits = visits(
         listOf(
-            t("١٠ تشرینی یەکەم · ٢:١٤ی دوانیوەڕۆ", "Oct 10 · 2:14 PM", "10 تشرين الأول · 2:14 م"),
-            t("٦ تشرینی یەکەم · ٦:٤٠ی ئێوارە", "Oct 6 · 6:40 PM", "6 تشرين الأول · 6:40 م"),
-            t("٢ تشرینی یەکەم · ١٠:٠٥ی بەیانی", "Oct 2 · 10:05 AM", "2 تشرين الأول · 10:05 ص"),
-            t("٢٧ ئەیلوول · ٤:٣٠ی ئێوارە", "Sep 27 · 4:30 PM", "27 أيلول · 4:30 م"),
+            LocalDate(2026, 10, 10) to t("١٠ تشرینی یەکەم · ٢:١٤ی دوانیوەڕۆ", "Oct 10 · 2:14 PM", "10 تشرين الأول · 2:14 م"),
+            LocalDate(2026, 10, 6) to t("٦ تشرینی یەکەم · ٦:٤٠ی ئێوارە", "Oct 6 · 6:40 PM", "6 تشرين الأول · 6:40 م"),
+            LocalDate(2026, 10, 2) to t("٢ تشرینی یەکەم · ١٠:٠٥ی بەیانی", "Oct 2 · 10:05 AM", "2 تشرين الأول · 10:05 ص"),
+            LocalDate(2026, 9, 27) to t("٢٧ ئەیلوول · ٤:٣٠ی ئێوارە", "Sep 27 · 4:30 PM", "27 أيلول · 4:30 م"),
         ),
     ).map { it.copy(id = it.id + "_old") },
     payments = Payments.drop(1),

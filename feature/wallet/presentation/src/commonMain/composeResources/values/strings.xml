@@ -67,4 +67,13 @@
     <string name="receipt_share_visit">My %1$s receipt: paid %2$s and saved %3$s with Khazena.</string>
     <string name="receipt_share_payment">%1$s · %2$s · paid %3$s with Khazena.</string>
     <string name="wallet_expired_body">Your QR code is locked and merchants can’t apply your discounts. Renew to keep saving — your history and savings stay safe.</string>
+    <string name="order_title">Order history</string>
+    <string name="order_visits">Visits</string>
+    <string name="order_saved">IQD saved</string>
+    <string name="order_spent">IQD spent</string>
+    <string name="order_all">All</string>
+    <string name="order_month_saved">Saved %1$s</string>
+    <string name="order_empty_badge">No visits yet</string>
+    <string name="order_empty_title">Your visits show up here.</string>
+    <string name="order_empty_body">Scan your code at any Khazena place and every bill lands here with what you saved.</string>
 </resources>

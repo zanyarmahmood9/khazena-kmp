@@ -61,3 +61,32 @@ private val MonthNames = listOf(
 /** "12 Oct 2027", with the month named in the app language. */
 @Composable
 fun formatDate(date: LocalDate): String = "${date.day} ${MonthNames[date.month.ordinal].localized()} ${date.year}"
+
+private val FullMonthNames = listOf(
+    LocalizedText("کانوونی دووەم", "January", "كانون الثاني"),
+    LocalizedText("شوبات", "February", "شباط"),
+    LocalizedText("ئازار", "March", "آذار"),
+    LocalizedText("نیسان", "April", "نيسان"),
+    LocalizedText("ئایار", "May", "أيار"),
+    LocalizedText("حوزەیران", "June", "حزيران"),
+    LocalizedText("تەممووز", "July", "تموز"),
+    LocalizedText("ئاب", "August", "آب"),
+    LocalizedText("ئەیلوول", "September", "أيلول"),
+    LocalizedText("تشرینی یەکەم", "October", "تشرين الأول"),
+    LocalizedText("تشرینی دووەم", "November", "تشرين الثاني"),
+    LocalizedText("کانوونی یەکەم", "December", "كانون الأول"),
+)
+
+/** "November 2026", for month headings. */
+@Composable
+fun formatMonthYear(date: LocalDate): String = "${FullMonthNames[date.month.ordinal].localized()} ${date.year}"
+
+/** "Nov 1" in English, "1 تشرینی دووەم" in Kurdish and Arabic. */
+@Composable
+fun formatShortDate(date: LocalDate): String {
+    val month = MonthNames[date.month.ordinal].localized()
+    return when (LocalAppLocale.current) {
+        "ckb", "ar" -> "${date.day} $month"
+        else -> "$month ${date.day}"
+    }
+}

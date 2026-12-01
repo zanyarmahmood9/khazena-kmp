@@ -38,11 +38,18 @@ import com.khazena.khazena.feature.review.presentation.reviewGraph
 import com.khazena.khazena.feature.notifications.domain.NotificationTarget
 import com.khazena.khazena.feature.notifications.presentation.NotificationsRoute
 import com.khazena.khazena.feature.notifications.presentation.notificationsGraph
+import com.khazena.khazena.feature.profile.presentation.AccountDeletedRoute
+import com.khazena.khazena.feature.profile.presentation.DeleteAccountRoute
+import com.khazena.khazena.feature.profile.presentation.HelpRoute
+import com.khazena.khazena.feature.profile.presentation.InviteRoute
+import com.khazena.khazena.feature.profile.presentation.PersonalDetailsRoute
+import com.khazena.khazena.feature.profile.presentation.profileScreensGraph
 import com.khazena.khazena.feature.scanme.presentation.ScanMeRoute
 import com.khazena.khazena.feature.scanme.presentation.scanMeGraph
 import com.khazena.khazena.feature.store.presentation.StoreDetailRoute
 import com.khazena.khazena.feature.store.presentation.StoreReviewsRoute
 import com.khazena.khazena.feature.store.presentation.storeDetailGraph
+import com.khazena.khazena.feature.wallet.presentation.OrderHistoryRoute
 import com.khazena.khazena.feature.wallet.presentation.PaymentReceiptRoute
 import com.khazena.khazena.feature.wallet.presentation.VisitReceiptRoute
 import com.khazena.khazena.feature.wallet.presentation.walletReceiptsGraph
@@ -126,6 +133,11 @@ internal fun AppNavHost(
                 onOpenVisit = { navController.navigateOnce(VisitReceiptRoute(it)) },
                 onOpenPayment = { navController.navigateOnce(PaymentReceiptRoute(it)) },
                 onOpenNotifications = { navController.navigateOnce(NotificationsRoute) },
+                onOpenPersonalDetails = { navController.navigateOnce(PersonalDetailsRoute) },
+                onOpenDeleteAccount = { navController.navigateOnce(DeleteAccountRoute) },
+                onOpenOrderHistory = { navController.navigateOnce(OrderHistoryRoute) },
+                onOpenHelp = { navController.navigateOnce(HelpRoute) },
+                onOpenInvite = { navController.navigateOnce(InviteRoute) },
             )
         }
         composable<BusinessRoute> { entry ->
@@ -166,6 +178,14 @@ internal fun AppNavHost(
             onBackToHome = { navController.popBackStack<CustomerRoute>(inclusive = false) },
         )
         scanMemberGraph(onBack = navController::navigateUpOnce)
+        profileScreensGraph(
+            onBack = navController::navigateUpOnce,
+            onAccountDeleted = { firstName ->
+                navController.navigateOnce(AccountDeletedRoute(firstName)) { popUpTo<DeleteAccountRoute> { inclusive = true } }
+            },
+            onLoggedOut = { navController.popBackStack<CustomerRoute>(inclusive = false) },
+            onDone = { navController.popBackStack<CustomerRoute>(inclusive = false) },
+        )
         notificationsGraph(
             onBack = navController::navigateUpOnce,
             onExplore = { navController.popBackStack<CustomerRoute>(inclusive = false) },
@@ -181,6 +201,7 @@ internal fun AppNavHost(
         walletReceiptsGraph(
             onBack = navController::navigateUpOnce,
             onRateVisit = { storeId -> requireAccount { navController.navigateOnce(WriteReviewRoute(storeId)) } },
+            onOpenVisit = { navController.navigateOnce(VisitReceiptRoute(it)) },
         )
         composable<SignInRoute> { SignInStub(onBack = navController::navigateUpOnce) }
         if (isDebug) {
@@ -212,4 +233,6 @@ private fun SignInStub(onBack: () -> Unit) = Box {
 
 // Screens pushed over the customer tabs slide in iOS-style, and Home drifts underneath them.
 private fun NavDestination.isPushedOverTabs(): Boolean = isCategoryScreen() || hasRoute<StoreDetailRoute>() || hasRoute<WriteReviewRoute>() ||
-    hasRoute<VisitReceiptRoute>() || hasRoute<PaymentReceiptRoute>() || hasRoute<NotificationsRoute>()
+    hasRoute<VisitReceiptRoute>() || hasRoute<PaymentReceiptRoute>() || hasRoute<NotificationsRoute>() ||
+    hasRoute<PersonalDetailsRoute>() || hasRoute<DeleteAccountRoute>() || hasRoute<AccountDeletedRoute>() ||
+    hasRoute<OrderHistoryRoute>() || hasRoute<HelpRoute>() || hasRoute<InviteRoute>()

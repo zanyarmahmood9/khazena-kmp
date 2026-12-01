@@ -7,7 +7,9 @@ import com.khazena.khazena.core.domain.Result
 import com.khazena.khazena.core.presentation.state.LoadState
 import com.khazena.khazena.feature.wallet.domain.PaymentReceipt
 import com.khazena.khazena.feature.wallet.domain.ReceiptLine
+import com.khazena.khazena.feature.wallet.domain.OrderHistory
 import com.khazena.khazena.feature.wallet.domain.Visit
+import com.khazena.khazena.feature.wallet.domain.VisitCategory
 import com.khazena.khazena.feature.wallet.domain.Wallet
 import com.khazena.khazena.feature.wallet.domain.WalletMembership
 import com.khazena.khazena.feature.wallet.domain.WalletRepository
@@ -32,7 +34,7 @@ class WalletViewModelTest {
     private val text = LocalizedText("", "x", "")
 
     private val visit = Visit(
-        "v1", "azmar", text, "photo_azmar", text, text, 30,
+        "v1", "azmar", text, "photo_azmar", LocalDate(2026, 11, 1), text, VisitCategory("food", text), text, text, 30,
         listOf(ReceiptLine(text, 18_000), ReceiptLine(text, 12_000)), text, "R-1", "Hemn",
     )
 
@@ -47,6 +49,7 @@ class WalletViewModelTest {
             if (fail) Result.Error(DataError.Network.NO_INTERNET) else Result.Success(wallet)
         override suspend fun getVisit(id: String): Result<Visit, DataError> =
             if (id == visit.id) Result.Success(visit) else Result.Error(DataError.Network.NOT_FOUND)
+        override suspend fun getOrderHistory(): Result<OrderHistory, DataError> = Result.Success(OrderHistory(1, 9_000, 21_000, listOf(visit)))
         override suspend fun getPayment(id: String): Result<PaymentReceipt, DataError> = Result.Error(DataError.Network.NOT_FOUND)
     }
 
@@ -107,5 +110,23 @@ class WalletViewModelTest {
         assertEquals("2", planMultiple(150_000, 75_000))
         assertEquals("33.5k", compactIqd(33_500))
         assertEquals("21k", compactIqd(21_000))
+    }
+
+    @Test
+    fun historyGroupsByMonthAndFiltersByCategory() {
+        val food = VisitCategory("food", text)
+        val beauty = VisitCategory("beauty", text)
+        val history = OrderHistory(
+            3, 0, 0,
+            listOf(
+                visit.copy(id = "a", date = LocalDate(2026, 11, 1), category = food),
+                visit.copy(id = "b", date = LocalDate(2026, 10, 28), category = beauty),
+                visit.copy(id = "c", date = LocalDate(2026, 10, 2), category = food),
+            ),
+        )
+        assertEquals(listOf(food, beauty), history.categories)
+        assertEquals(listOf(listOf("a"), listOf("b", "c")), history.months(null).map { m -> m.visits.map { it.id } })
+        assertEquals(listOf(9_000L), history.months(null).take(1).map { it.savedIqd })
+        assertEquals(listOf(listOf("a"), listOf("c")), history.months("food").map { m -> m.visits.map { it.id } })
     }
 }

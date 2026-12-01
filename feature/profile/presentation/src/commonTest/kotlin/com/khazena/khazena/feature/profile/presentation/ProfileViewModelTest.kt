@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.test.setMain
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -44,13 +45,6 @@ class ProfileViewModelTest {
         }
     }
 
-    private class FakeProfileRepository : ProfileRepository {
-        var result: Result<UserProfile?, DataError> = Result.Success(
-            UserProfile("Bandy Kamal", "+964", LocalizedText("س", "Sulaymaniyah", "س"), null),
-        )
-        override suspend fun getProfile() = result
-    }
-
     private class FakeNotificationPreferences : NotificationPreferences {
         override val enabled = MutableStateFlow(true)
         override suspend fun setEnabled(enabled: Boolean) {
@@ -61,13 +55,14 @@ class ProfileViewModelTest {
     private val notifications = FakeNotificationPreferences()
     private val languages = FakeLanguageRepository(AppLanguage.EN)
     private val profiles = FakeProfileRepository()
+    private val session = FakeSession()
     private val demo = FakeDemoSettings()
     private lateinit var viewModel: ProfileViewModel
 
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        viewModel = ProfileViewModel(languages, profiles, demo, notifications)
+        viewModel = ProfileViewModel(languages, profiles, demo, notifications, session, FakeInvites()) { LocalDate(2026, 11, 1) }
     }
 
     @AfterTest
@@ -95,7 +90,7 @@ class ProfileViewModelTest {
         collectState()
         assertIs<LoadState.Error>(viewModel.state.value.profile.content)
 
-        profiles.result = Result.Success(UserProfile("Lana", "+964", LocalizedText("", "", ""), null))
+        profiles.result = Result.Success(testProfile())
         viewModel.onAction(ProfileAction.OnRetry)
         assertIs<LoadState.Data<UserProfile?>>(viewModel.state.value.profile.content)
     }
@@ -155,5 +150,17 @@ class ProfileViewModelTest {
 
         assertFalse(notifications.enabled.value)
         assertFalse(viewModel.state.value.notificationsEnabled)
+    }
+
+    @Test
+    fun logOutSignsOutAndReloadsIntoTheSignedOutState() = runTest {
+        collectState()
+        profiles.result = Result.Success(null)
+
+        viewModel.onAction(ProfileAction.OnLogOutClick)
+        profiles.changes.emit(Unit)
+
+        assertFalse(session.isSignedIn.value)
+        assertEquals(LoadState.Empty, viewModel.state.value.profile.content)
     }
 }

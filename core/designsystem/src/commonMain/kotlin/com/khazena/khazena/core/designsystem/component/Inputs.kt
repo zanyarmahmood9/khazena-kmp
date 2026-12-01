@@ -30,6 +30,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -122,6 +123,72 @@ fun KhazenaSearchField(
             }
         },
     )
+}
+
+private val TextFieldShape = RoundedCornerShape(16.dp)
+
+/**
+ * Labelled form field (Figma 05b). Read-only fields sit on the tile colour with a lock; [onClick] turns the field into
+ * a picker (no keyboard, caret-down trailing) such as the city select.
+ */
+@Composable
+fun KhazenaTextField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    readOnly: Boolean = false,
+    trailingText: String? = null,
+    onClick: (() -> Unit)? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+) {
+    val colors = KhazenaTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val ring = focused && !readOnly && onClick == null
+    val valueStyle = KhazenaTheme.typography.bodyM.copy(fontWeight = FontWeight.Medium, color = if (readOnly) colors.textSecondary else colors.textPrimary)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(label, style = KhazenaTheme.typography.labelSMedium.copy(fontWeight = FontWeight.SemiBold), color = colors.textPrimary)
+        val trailing: @Composable () -> Unit = {
+            if (trailingText != null) Text(trailingText, style = KhazenaTheme.typography.labelSMedium, color = colors.textSecondary, maxLines = 1)
+            if (readOnly) Icon(painterResource(KhazenaIcons.Lock), null, Modifier.size(14.dp), tint = colors.textSecondary)
+            if (onClick != null) Icon(painterResource(KhazenaIcons.CaretDown), null, Modifier.size(16.dp), tint = colors.textPrimary)
+        }
+        val box = Modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .clip(TextFieldShape)
+            .background(if (readOnly) colors.surfaceTile else colors.surfaceCard)
+            .border(if (ring) 1.5.dp else 1.dp, if (ring) colors.borderSelected else colors.borderDefault, TextFieldShape)
+        if (onClick != null) {
+            Row(
+                box.clickable(role = Role.DropdownList, onClick = onClick).padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(value, style = valueStyle, maxLines = 1, modifier = Modifier.weight(1f))
+                trailing()
+            }
+        } else {
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                modifier = Modifier.fillMaxWidth(),
+                readOnly = readOnly,
+                singleLine = true,
+                textStyle = valueStyle,
+                cursorBrush = SolidColor(colors.textPrimary),
+                keyboardOptions = keyboardOptions,
+                interactionSource = interaction,
+                decorationBox = { innerField ->
+                    Row(box.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { innerField() }
+                        trailing()
+                    }
+                },
+            )
+        }
+    }
 }
 
 // iOS-style segmented control: one selection pill slides (with a soft spring) to the tapped segment, mirrored in

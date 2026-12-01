@@ -58,6 +58,11 @@ internal fun CustomerShell(
     onOpenVisit: (String) -> Unit,
     onOpenPayment: (String) -> Unit,
     onOpenNotifications: () -> Unit,
+    onOpenPersonalDetails: () -> Unit,
+    onOpenDeleteAccount: () -> Unit,
+    onOpenOrderHistory: () -> Unit,
+    onOpenHelp: () -> Unit,
+    onOpenInvite: () -> Unit,
 ) = TabShell(
     tabs = customerTabs,
     savedStateHandle = savedStateHandle,
@@ -77,7 +82,17 @@ internal fun CustomerShell(
     )
     searchGraph(onOpenStore = onOpenStore, onOpenCategory = onOpenCategory, onOpenCategories = onOpenCategories)
     walletGraph(onScanMe = onScanMe, onOpenVisit = onOpenVisit, onOpenPayment = onOpenPayment, onOpenNotifications = onOpenNotifications)
-    profileGraph(onSignIn, onOpenGallery)
+    profileGraph(
+        onSignIn = onSignIn,
+        onOpenGallery = onOpenGallery,
+        onOpenPersonalDetails = onOpenPersonalDetails,
+        onOpenDeleteAccount = onOpenDeleteAccount,
+        onOpenWallet = { selectTab(customerTabs.indexOfFirst { it.route == WalletRoute }) },
+        onJoinAsMerchant = onSwitchToBusiness,
+        onOpenOrderHistory = onOpenOrderHistory,
+        onOpenHelp = onOpenHelp,
+        onOpenInvite = onOpenInvite,
+    )
 }
 
 @Composable

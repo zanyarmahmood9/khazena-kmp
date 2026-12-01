@@ -37,7 +37,11 @@ data class Visit(
     val storeId: String,
     val storeName: LocalizedText,
     val photoKey: String,
+    val date: LocalDate,
     val whenLabel: LocalizedText,
+    val category: VisitCategory,
+    /** "4 items", "Full wash": the short line under the store on Order history (Figma 05d). */
+    val summary: LocalizedText,
     val address: LocalizedText,
     val discountPercent: Int,
     val items: List<ReceiptLine>,
@@ -81,8 +85,14 @@ data class Wallet(
     val payments: List<PaymentReceipt>,
 )
 
+data class VisitCategory(val id: String, val name: LocalizedText)
+
+/** Everything on Order history (Figma 05d): lifetime totals and every visit, newest first. */
+data class OrderHistory(val visitCount: Int, val savedIqd: Long, val spentIqd: Long, val visits: List<Visit>)
+
 interface WalletRepository {
     suspend fun getWallet(): Result<Wallet, DataError>
     suspend fun getVisit(id: String): Result<Visit, DataError>
+    suspend fun getOrderHistory(): Result<OrderHistory, DataError>
     suspend fun getPayment(id: String): Result<PaymentReceipt, DataError>
 }

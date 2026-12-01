@@ -51,6 +51,9 @@ import com.khazena.khazena.core.designsystem.component.KhazenaSectionHeader
 import com.khazena.khazena.core.designsystem.component.KhazenaTag
 import com.khazena.khazena.core.designsystem.component.TagType
 import com.khazena.khazena.core.designsystem.revealOnAppear
+import khazena.core.presentation.generated.resources.loading
+import com.khazena.khazena.core.designsystem.component.KhazenaSkeleton
+import com.khazena.khazena.core.designsystem.component.KhazenaShimmer
 import com.khazena.khazena.core.domain.LocalizedText
 import com.khazena.khazena.core.presentation.ObserveAsEvents
 import com.khazena.khazena.core.presentation.UiText
@@ -136,6 +139,7 @@ fun WalletScreen(state: WalletState, toastState: MessageToastState, onAction: (W
             }
         },
         empty = {},
+        loading = { WalletSkeleton() },
     ) { wallet ->
         val expired = wallet.membership.daysLeft(state.today) < 0
         MembershipCard(wallet.membership, state.today, expired, Modifier.revealOnAppear(0))
@@ -258,6 +262,35 @@ private fun SavingsCard(wallet: Wallet, expired: Boolean, modifier: Modifier = M
                 stringResource(Res.string.wallet_avg_discount),
                 Modifier.weight(1.3f),
             )
+        }
+    }
+}
+
+// Same frame as the loaded wallet (card, actions, savings, recent visits) so content fades in without moving.
+@Composable
+private fun WalletSkeleton() {
+    val colors = KhazenaTheme.colors
+    KhazenaShimmer(stringResource(CoreRes.string.loading)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            KhazenaSkeleton(Modifier.fillMaxWidth().height(214.dp), KhazenaRadius.block)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                KhazenaSkeleton(Modifier.weight(1f).height(48.dp), KhazenaRadius.pill)
+                KhazenaSkeleton(Modifier.weight(1f).height(48.dp), KhazenaRadius.pill)
+            }
+            KhazenaSkeleton(Modifier.fillMaxWidth().height(261.dp), KhazenaRadius.block)
+            Spacer(Modifier.height(4.dp))
+            KhazenaSkeleton(Modifier.size(width = 140.dp, height = 22.dp))
+            Column(Modifier.fillMaxWidth().clip(KhazenaRadius.block).background(colors.surfaceCard).padding(horizontal = 18.dp, vertical = 6.dp)) {
+                repeat(4) {
+                    Row(Modifier.fillMaxWidth().height(66.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        KhazenaSkeleton(Modifier.size(44.dp), KhazenaRadius.sm)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            KhazenaSkeleton(Modifier.size(width = 110.dp, height = 13.dp))
+                            KhazenaSkeleton(Modifier.size(width = 150.dp, height = 11.dp))
+                        }
+                    }
+                }
+            }
         }
     }
 }

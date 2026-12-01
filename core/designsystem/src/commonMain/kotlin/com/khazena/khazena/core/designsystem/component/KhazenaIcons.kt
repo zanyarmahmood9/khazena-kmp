@@ -76,6 +76,36 @@ import khazena.core.designsystem.generated.resources.ic_crown
 import khazena.core.designsystem.generated.resources.ic_info
 import khazena.core.designsystem.generated.resources.ic_sun
 import khazena.core.designsystem.generated.resources.ic_pencil
+import khazena.core.designsystem.generated.resources.ic_b_user
+import khazena.core.designsystem.generated.resources.ic_b_receipt
+import khazena.core.designsystem.generated.resources.ic_b_heart
+import khazena.core.designsystem.generated.resources.ic_b_credit_card
+import khazena.core.designsystem.generated.resources.ic_b_gift
+import khazena.core.designsystem.generated.resources.ic_b_globe
+import khazena.core.designsystem.generated.resources.ic_b_map_pin
+import khazena.core.designsystem.generated.resources.ic_b_bell
+import khazena.core.designsystem.generated.resources.ic_b_chat_circle
+import khazena.core.designsystem.generated.resources.ic_b_file
+import khazena.core.designsystem.generated.resources.ic_b_storefront
+import khazena.core.designsystem.generated.resources.ic_b_caret_right
+import khazena.core.designsystem.generated.resources.ic_b_pause_circle
+import khazena.core.designsystem.generated.resources.ic_b_star
+import khazena.core.designsystem.generated.resources.ic_b_warning
+import khazena.core.designsystem.generated.resources.ic_b_tag
+import khazena.core.designsystem.generated.resources.ic_b_scan
+import khazena.core.designsystem.generated.resources.ic_b_flag
+import khazena.core.designsystem.generated.resources.ic_b_phone
+import khazena.core.designsystem.generated.resources.ic_b_envelope
+import khazena.core.designsystem.generated.resources.ic_b_plus
+import khazena.core.designsystem.generated.resources.ic_b_copy
+import khazena.core.designsystem.generated.resources.ic_b_info
+import khazena.core.designsystem.generated.resources.ic_b_caret_down
+import khazena.core.designsystem.generated.resources.ic_hand_waving
+import khazena.core.designsystem.generated.resources.ic_users_three
+import khazena.core.designsystem.generated.resources.ic_camera
+import khazena.core.designsystem.generated.resources.ic_trash
+import khazena.core.designsystem.generated.resources.ic_sign_out
+import khazena.core.designsystem.generated.resources.ic_question
 import khazena.core.designsystem.generated.resources.ic_star_line
 import khazena.core.designsystem.generated.resources.ic_x
 import khazena.core.designsystem.generated.resources.kmark_header
@@ -152,6 +182,37 @@ object KhazenaIcons {
     // Visit confirmed (07b).
     val StarLine = Res.drawable.ic_star_line
     val Pencil = Res.drawable.ic_pencil
+    // Profile (05): Phosphor bold, drawn at 18dp in 36dp tiles.
+    val UserBold = Res.drawable.ic_b_user
+    val ReceiptBold = Res.drawable.ic_b_receipt
+    val HeartBold = Res.drawable.ic_b_heart
+    val CreditCardBold = Res.drawable.ic_b_credit_card
+    val GiftBold = Res.drawable.ic_b_gift
+    val GlobeBold = Res.drawable.ic_b_globe
+    val MapPinBold = Res.drawable.ic_b_map_pin
+    val BellBold = Res.drawable.ic_b_bell
+    val ChatCircleBold = Res.drawable.ic_b_chat_circle
+    val FileBold = Res.drawable.ic_b_file
+    val StorefrontBold = Res.drawable.ic_b_storefront
+    val CaretRightBold = Res.drawable.ic_b_caret_right
+    val PauseCircleBold = Res.drawable.ic_b_pause_circle
+    val StarBold = Res.drawable.ic_b_star
+    val WarningBold = Res.drawable.ic_b_warning
+    val TagBold = Res.drawable.ic_b_tag
+    val ScanBold = Res.drawable.ic_b_scan
+    val FlagBold = Res.drawable.ic_b_flag
+    val PhoneBold = Res.drawable.ic_b_phone
+    val EnvelopeBold = Res.drawable.ic_b_envelope
+    val PlusBold = Res.drawable.ic_b_plus
+    val CopyBold = Res.drawable.ic_b_copy
+    val InfoBold = Res.drawable.ic_b_info
+    val CaretDownBold = Res.drawable.ic_b_caret_down
+    val Question = Res.drawable.ic_question
+    val SignOut = Res.drawable.ic_sign_out
+    val Trash = Res.drawable.ic_trash
+    val Camera = Res.drawable.ic_camera
+    val UsersThree = Res.drawable.ic_users_three
+    val HandWaving = Res.drawable.ic_hand_waving
 }
 
 object KhazenaLogo {

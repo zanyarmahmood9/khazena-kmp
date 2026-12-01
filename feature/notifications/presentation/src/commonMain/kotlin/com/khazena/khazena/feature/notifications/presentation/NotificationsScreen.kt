@@ -51,6 +51,10 @@ import com.khazena.khazena.core.designsystem.component.KhazenaTag
 import com.khazena.khazena.core.designsystem.component.KhazenaTopBar
 import com.khazena.khazena.core.designsystem.component.TagType
 import com.khazena.khazena.core.designsystem.revealOnAppear
+import khazena.core.presentation.generated.resources.loading
+import khazena.core.presentation.generated.resources.Res as CoreRes
+import com.khazena.khazena.core.designsystem.component.KhazenaSkeleton
+import com.khazena.khazena.core.designsystem.component.KhazenaShimmer
 import com.khazena.khazena.core.designsystem.textClickable
 import com.khazena.khazena.core.presentation.ObserveAsEvents
 import com.khazena.khazena.core.presentation.formatIqd
@@ -136,6 +140,7 @@ fun NotificationsScreen(state: NotificationsState, toastState: MessageToastState
             if (!state.pushEnabled) KhazenaInfoBanner(stringResource(Res.string.notifications_push_off))
         },
         empty = { CaughtUp { onAction(NotificationsAction.OnExploreClick) } },
+        loading = { NotificationsSkeleton() },
     ) { data ->
         data.weekly?.let { WeeklyCard(it, Modifier.revealOnAppear(0)) }
         FilterRow(state.filter, Modifier.revealOnAppear(1)) { onAction(NotificationsAction.OnFilterClick(it)) }
@@ -163,6 +168,36 @@ fun NotificationsScreen(state: NotificationsState, toastState: MessageToastState
                     items.forEach { item ->
                         NotificationCard(item, Modifier.revealOnAppear(index++)) {
                             onAction(NotificationsAction.OnNotificationClick(item.id, item.target))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Same frame as the feed (weekly card, chips, a group of cards) so it fades in without moving.
+@Composable
+private fun NotificationsSkeleton() {
+    val colors = KhazenaTheme.colors
+    KhazenaShimmer(stringResource(CoreRes.string.loading)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            KhazenaSkeleton(Modifier.fillMaxWidth().height(124.dp), KhazenaRadius.block)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(56, 82, 70, 66).forEach { KhazenaSkeleton(Modifier.size(width = it.dp, height = 36.dp), KhazenaRadius.pill) }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                KhazenaSkeleton(Modifier.padding(top = 4.dp).size(width = 80.dp, height = 22.dp))
+                repeat(3) {
+                    Row(
+                        Modifier.fillMaxWidth().clip(KhazenaRadius.card).background(colors.surfaceCard).padding(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        KhazenaSkeleton(Modifier.size(44.dp), KhazenaRadius.sm)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            KhazenaSkeleton(Modifier.fillMaxWidth(0.7f).height(14.dp))
+                            KhazenaSkeleton(Modifier.fillMaxWidth().height(11.dp))
+                            KhazenaSkeleton(Modifier.fillMaxWidth(0.5f).height(11.dp))
                         }
                     }
                 }

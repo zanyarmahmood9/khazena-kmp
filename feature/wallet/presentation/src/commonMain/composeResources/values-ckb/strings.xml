@@ -67,4 +67,13 @@
     <string name="receipt_share_visit">پسوولەی %1$s: %2$s م دا و %3$s م پاشەکەوت کرد لەگەڵ خەزێنە.</string>
     <string name="receipt_share_payment">%1$s · %2$s · %3$s درا لەگەڵ خەزێنە.</string>
     <string name="wallet_expired_body">کۆدی QR ەکەت قفڵ کراوە و بازرگانەکان ناتوانن داشکاندنەکانت جێبەجێ بکەن. نوێی بکەرەوە بۆ ئەوەی هەر پاشەکەوت بکەیت — مێژوو و پاشەکەوتەکانت پارێزراون.</string>
+    <string name="order_title">مێژووی داواکارییەکان</string>
+    <string name="order_visits">سەردان</string>
+    <string name="order_saved">دینار پاشەکەوت</string>
+    <string name="order_spent">دینار خەرجکراو</string>
+    <string name="order_all">هەموو</string>
+    <string name="order_month_saved">%1$s پاشەکەوت</string>
+    <string name="order_empty_badge">هێشتا سەردان نییە</string>
+    <string name="order_empty_title">سەردانەکانت لێرە دەردەکەون.</string>
+    <string name="order_empty_body">کۆدەکەت لە هەر شوێنێکی خەزێنە سکان بکە و هەموو پسوولەیەک لەگەڵ پاشەکەوتەکەی لێرە دەبێت.</string>
 </resources>

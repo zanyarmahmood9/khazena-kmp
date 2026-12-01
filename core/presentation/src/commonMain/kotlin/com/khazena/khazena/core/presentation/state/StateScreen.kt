@@ -1,5 +1,9 @@
 package com.khazena.khazena.core.presentation.state
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.khazena.khazena.core.designsystem.KhazenaMotion
 import com.khazena.khazena.core.designsystem.KhazenaSpacing
 import com.khazena.khazena.core.designsystem.KhazenaTheme
 import com.khazena.khazena.core.designsystem.component.KhazenaSkeletonList
@@ -65,7 +70,14 @@ fun <T> StateScreen(
                     LoadStateContent(state.content, onRetry, empty, Modifier.fillMaxWidth(), loading) { data ->
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { content(data) }
                     }
-                    footer()
+                    // Held back while loading so it doesn't sit under the skeleton and then jump when content lands.
+                    AnimatedVisibility(
+                        visible = state.content !is LoadState.Loading,
+                        enter = fadeIn(tween(KhazenaMotion.MEDIUM, delayMillis = KhazenaMotion.SHORT)),
+                        exit = fadeOut(tween(KhazenaMotion.SHORT)),
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(20.dp)) { footer() }
+                    }
                 }
             }
         }

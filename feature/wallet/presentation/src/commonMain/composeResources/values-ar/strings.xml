@@ -67,4 +67,13 @@
     <string name="receipt_share_visit">إيصال %1$s: دفعت %2$s ووفّرت %3$s مع خزينة.</string>
     <string name="receipt_share_payment">%1$s · %2$s · دُفع %3$s مع خزينة.</string>
     <string name="wallet_expired_body">رمز QR الخاص بك مقفل ولا يمكن للتجار تطبيق خصوماتك. جدّد لتواصل التوفير — سجلك ومدخراتك محفوظة.</string>
+    <string name="order_title">سجل الطلبات</string>
+    <string name="order_visits">زيارات</string>
+    <string name="order_saved">دينار موفّر</string>
+    <string name="order_spent">دينار مدفوع</string>
+    <string name="order_all">الكل</string>
+    <string name="order_month_saved">وفّرت %1$s</string>
+    <string name="order_empty_badge">لا زيارات بعد</string>
+    <string name="order_empty_title">تظهر زياراتك هنا.</string>
+    <string name="order_empty_body">امسح رمزك في أي مكان في خزينة وستظهر كل فاتورة هنا مع ما وفّرته.</string>
 </resources>
