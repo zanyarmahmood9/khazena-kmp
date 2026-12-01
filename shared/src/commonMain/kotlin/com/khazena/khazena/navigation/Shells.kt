@@ -90,6 +90,7 @@ internal fun CustomerShell(
         onOpenPayment = onOpenPayment,
         onOpenNotifications = onOpenNotifications,
         onOpenPlans = onOpenPlans,
+        onOpenOrderHistory = onOpenOrderHistory,
     )
     profileGraph(
         onSignIn = onSignIn,

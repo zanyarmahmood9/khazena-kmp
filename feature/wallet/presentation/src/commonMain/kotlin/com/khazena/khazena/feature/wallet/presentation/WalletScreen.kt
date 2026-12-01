@@ -1,5 +1,34 @@
 package com.khazena.khazena.feature.wallet.presentation
 
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import com.khazena.khazena.core.designsystem.pressScale
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -90,6 +119,7 @@ fun WalletRoot(
     onOpenPayment: (String) -> Unit,
     onOpenNotifications: () -> Unit,
     onOpenPlans: () -> Unit,
+    onOpenOrderHistory: () -> Unit,
     viewModel: WalletViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -105,6 +135,7 @@ fun WalletRoot(
                 is WalletAction.OnPaymentClick -> onOpenPayment(action.id)
                 WalletAction.OnNotificationsClick -> onOpenNotifications()
                 WalletAction.OnManagePlanClick, WalletAction.OnRenewClick -> onOpenPlans()
+                WalletAction.OnSeeAllVisitsClick -> onOpenOrderHistory()
                 else -> Unit
             }
             viewModel.onAction(action)
@@ -154,7 +185,6 @@ fun WalletScreen(state: WalletState, toastState: MessageToastState, onAction: (W
                     stringResource(Res.string.wallet_show_qr),
                     { onAction(WalletAction.OnShowQrClick) },
                     Modifier.weight(1f),
-                    variant = ButtonVariant.Dark,
                     size = ButtonSize.Block,
                     icon = KhazenaIcons.QrCodeLine,
                     paddingX = 12.dp,
@@ -165,13 +195,19 @@ fun WalletScreen(state: WalletState, toastState: MessageToastState, onAction: (W
                     Modifier.weight(1f),
                     variant = ButtonVariant.Secondary,
                     size = ButtonSize.Block,
+                    icon = KhazenaIcons.ArrowsClockwise,
                     paddingX = 12.dp,
                 )
             }
         }
         SavingsCard(wallet, expired, Modifier.revealOnAppear(2))
         Spacer(Modifier.height(4.dp))
-        KhazenaSectionHeader(stringResource(Res.string.wallet_recent_visits), Modifier.revealOnAppear(3))
+        KhazenaSectionHeader(
+            stringResource(Res.string.wallet_recent_visits),
+            Modifier.revealOnAppear(3),
+            linkLabel = stringResource(Res.string.wallet_see_all),
+            onLinkClick = { onAction(WalletAction.OnSeeAllVisitsClick) },
+        )
         ListCard(Modifier.revealOnAppear(4)) {
             wallet.recentVisits.forEachIndexed { index, visit ->
                 if (index > 0) RowDivider()
@@ -183,7 +219,8 @@ fun WalletScreen(state: WalletState, toastState: MessageToastState, onAction: (W
         ListCard(Modifier.revealOnAppear(6)) {
             wallet.payments.forEachIndexed { index, payment ->
                 if (index > 0) RowDivider()
-                PaymentRow(payment) { onAction(WalletAction.OnPaymentClick(payment.id)) }
+                // The payment for the plan running now gets the lavender tile; older ones sit on beige (Figma 04a).
+                PaymentRow(payment, current = index == 0) { onAction(WalletAction.OnPaymentClick(payment.id)) }
             }
         }
         SecureNote(Modifier.revealOnAppear(7))
@@ -210,6 +247,7 @@ private fun MembershipCard(membership: WalletMembership, today: LocalDate, expir
             pluralStringResource(Res.plurals.wallet_days_left, daysLeft, daysLeft)
         },
         locked = expired,
+        memberId = stringResource(Res.string.wallet_member_id, membership.memberId),
         modifier = modifier,
     )
 }
@@ -242,7 +280,16 @@ private fun SavingsCard(wallet: Wallet, expired: Boolean, modifier: Modifier = M
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(Res.string.wallet_total_saved), style = type.labelXSMedium, color = colors.textSecondary)
-                Text(formatIqd(wallet.totalSavedIqd), style = type.headingH2Tight, color = colors.textPrimary, maxLines = 1)
+                // Figma: the amount at 28, "IQD" after it at 15 in the secondary colour.
+                Text(
+                    buildAnnotatedString {
+                        append(formatGrouped(wallet.totalSavedIqd))
+                        withStyle(SpanStyle(fontSize = 15.sp, color = colors.textSecondary)) { append(" IQD") }
+                    },
+                    style = type.headingH2Tight,
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                )
             }
             if (expired) {
                 KhazenaTag(stringResource(Res.string.wallet_lifetime), type = TagType.Highlight)
@@ -305,57 +352,123 @@ internal fun compactIqd(iqd: Long): String {
     return if (tenths % 10 == 0L) "${tenths / 10}k" else "${tenths / 10}.${tenths % 10}k"
 }
 
+// Figma 04a: past months in lavender, the best month in violet, and the picked month (the current one at first) in ink
+// with its amount above it. Tapping another month moves the ink and the amount there; tapping it again goes back.
 @Composable
 private fun MonthlyBars(months: List<MonthlySaving>, highlight: Boolean) {
-    val colors = KhazenaTheme.colors
-    val type = KhazenaTheme.typography
-    val max = (months.maxOfOrNull { it.savedIqd } ?: 0L).coerceAtLeast(1L)
+    val current = if (highlight) months.lastIndex else -1
     val best = if (highlight) months.indices.maxByOrNull { months[it].savedIqd } ?: -1 else -1
-    val parts = months.map { "${it.month.localized()} ${formatIqd(it.savedIqd)}" }
-    val description = parts.joinToString()
+    var selected by rememberSaveable(months.size, highlight) { mutableIntStateOf(current) }
+    val min = months.minOfOrNull { it.savedIqd } ?: 0L
+    val span = ((months.maxOfOrNull { it.savedIqd } ?: 0L) - min).coerceAtLeast(1L)
     Row(
-        Modifier.fillMaxWidth().height(89.dp).clearAndSetSemantics { contentDescription = description },
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.fillMaxWidth().height(BarMax + 40.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.Bottom,
     ) {
         months.forEachIndexed { index, month ->
-            val grow = remember { Animatable(0f) }
-            LaunchedEffect(month.savedIqd) {
-                delay((index * KhazenaMotion.STAGGER).milliseconds)
-                grow.animateTo(month.savedIqd.toFloat() / max, tween(KhazenaMotion.LONG + 150, easing = KhazenaMotion.EmphasizedDecelerate))
+            val fraction = (month.savedIqd - min).toFloat() / span
+            val tone = when {
+                index == selected -> BarTone.Picked
+                index == best -> BarTone.Best
+                else -> BarTone.Other
             }
-            Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        if (index == best) {
-                            Text(
-                                compactIqd(month.savedIqd),
-                                style = type.labelXSMedium,
-                                color = colors.textOnDark,
-                                maxLines = 1,
-                                modifier = Modifier.padding(bottom = 4.dp).clip(KhazenaRadius.pill).background(colors.blockInk)
-                                    .padding(horizontal = 6.dp, vertical = 2.dp),
-                            )
-                        }
-                        Box(
-                            Modifier
-                                .fillMaxWidth()
-                                .height(48.dp * grow.value.coerceAtLeast(0.04f))
-                                .clip(KhazenaRadius.xs)
-                                .background(if (index == best) colors.blockViolet else colors.surfaceTile),
-                        )
-                    }
+            MonthBar(month, index, fraction, tone, Modifier.weight(1f)) {
+                selected = if (selected == index) current else index
+            }
+        }
+    }
+}
+
+private enum class BarTone { Other, Best, Picked }
+
+// The lowest month stands 24dp and the highest 70dp, as in Figma.
+private val BarMin = 24.dp
+private val BarMax = 70.dp
+
+// Figma's #CFC4FF: the brand violet at about a third over the white card.
+private val Lavender @Composable get() = KhazenaTheme.colors.blockViolet.copy(alpha = 0.32f)
+
+@Composable
+private fun MonthBar(month: MonthlySaving, index: Int, fraction: Float, tone: BarTone, modifier: Modifier, onClick: () -> Unit) {
+    val colors = KhazenaTheme.colors
+    val type = KhazenaTheme.typography
+    val haptics = LocalHapticFeedback.current
+    val interaction = remember { MutableInteractionSource() }
+    val picked = tone == BarTone.Picked
+    val grow = remember { Animatable(0f) }
+    LaunchedEffect(fraction) {
+        delay((index * KhazenaMotion.STAGGER).milliseconds)
+        grow.animateTo(fraction, tween(KhazenaMotion.LONG + 150, easing = KhazenaMotion.EmphasizedDecelerate))
+    }
+    val barColor by animateColorAsState(
+        when (tone) {
+            BarTone.Picked -> colors.blockInk
+            BarTone.Best -> colors.blockViolet
+            BarTone.Other -> Lavender
+        },
+        tween(KhazenaMotion.MEDIUM),
+        label = "bar",
+    )
+    val labelColor by animateColorAsState(if (picked) colors.textPrimary else colors.textSecondary, tween(KhazenaMotion.MEDIUM), label = "bar-label")
+    // The picked bar springs up a few dp so the move reads as a soft lift.
+    val lift by animateDpAsState(if (picked) 4.dp else 0.dp, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow), label = "bar-lift")
+    val description = "${month.month.localized()} ${formatIqd(month.savedIqd)}"
+    Column(
+        modifier
+            .fillMaxHeight()
+            .pressScale(interaction, pressedScale = 0.92f)
+            .selectable(selected = picked, interactionSource = interaction, indication = null, role = Role.Tab) {
+                haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                onClick()
+            }
+            .clearAndSetSemantics {
+                contentDescription = description
+                selected = picked
+                role = Role.Tab
+                onClick { onClick(); true }
+            },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                AnimatedVisibility(
+                    visible = picked,
+                    enter = fadeIn(tween(KhazenaMotion.MEDIUM)) +
+                        scaleIn(spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow), initialScale = 0.6f, transformOrigin = TransformOrigin(0.5f, 1f)) +
+                        slideInVertically(tween(KhazenaMotion.MEDIUM, easing = KhazenaMotion.EmphasizedDecelerate)) { it / 2 },
+                    exit = fadeOut(tween(KhazenaMotion.SHORT)) + scaleOut(tween(KhazenaMotion.SHORT), targetScale = 0.8f, transformOrigin = TransformOrigin(0.5f, 1f)),
+                ) {
+                    Text(
+                        compactIqd(month.savedIqd),
+                        style = type.labelXSMedium.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold, lineHeight = 13.sp),
+                        color = colors.textOnDark,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier
+                            .padding(bottom = 4.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(colors.blockInk)
+                            .padding(horizontal = 6.dp, vertical = 3.dp),
+                    )
                 }
-                Text(
-                    month.month.localized(),
-                    style = type.labelXSMedium,
-                    color = if (index == best) colors.textPrimary else colors.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Clip,
-                    modifier = Modifier.padding(top = 6.dp),
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(BarMin + (BarMax - BarMin) * grow.value + lift)
+                        .clip(KhazenaRadius.xs)
+                        .background(barColor),
                 )
             }
         }
+        Text(
+            month.month.localized(),
+            style = type.labelXSMedium.copy(fontSize = 11.sp, fontWeight = if (picked) FontWeight.SemiBold else FontWeight.Normal),
+            color = labelColor,
+            maxLines = 1,
+            overflow = TextOverflow.Clip,
+            modifier = Modifier.padding(top = 6.dp),
+        )
     }
 }
 
@@ -420,7 +533,7 @@ private fun VisitRow(visit: Visit, index: Int, onClick: () -> Unit) {
 }
 
 @Composable
-private fun PaymentRow(payment: PaymentReceipt, onClick: () -> Unit) {
+private fun PaymentRow(payment: PaymentReceipt, current: Boolean, onClick: () -> Unit) {
     val colors = KhazenaTheme.colors
     val type = KhazenaTheme.typography
     Row(
@@ -428,8 +541,11 @@ private fun PaymentRow(payment: PaymentReceipt, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(44.dp).clip(KhazenaRadius.sm).background(colors.blockSun), contentAlignment = Alignment.Center) {
-            Icon(painterResource(KhazenaIcons.Receipt), null, Modifier.size(20.dp), tint = colors.textPrimary)
+        Box(
+            Modifier.size(44.dp).clip(KhazenaRadius.sm).background(if (current) Lavender else colors.surfaceTile),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(KhazenaIcons.FileBold), null, Modifier.size(18.dp), tint = colors.textPrimary)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(payment.title.localized(), style = type.labelMSemiBold, color = colors.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -443,13 +559,9 @@ private fun PaymentRow(payment: PaymentReceipt, onClick: () -> Unit) {
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(formatIqd(payment.chargedIqd), style = type.labelMSemiBold, color = colors.textPrimary, maxLines = 1)
-            Row(
-                Modifier.clip(KhazenaRadius.pill).background(colors.surfaceBackground).padding(horizontal = 8.dp, vertical = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(painterResource(KhazenaIcons.Export), null, Modifier.size(12.dp), tint = colors.textPrimary)
-                Text(stringResource(Res.string.wallet_pdf), style = type.monoTagS, color = colors.textPrimary)
+            Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(KhazenaIcons.DownloadSimpleBold), null, Modifier.size(11.dp), tint = colors.textSecondary)
+                Text(stringResource(Res.string.wallet_pdf), style = type.monoTagS, color = colors.textSecondary)
             }
         }
     }

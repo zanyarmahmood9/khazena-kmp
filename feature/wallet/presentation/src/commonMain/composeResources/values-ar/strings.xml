@@ -76,4 +76,5 @@
     <string name="order_empty_badge">لا زيارات بعد</string>
     <string name="order_empty_title">تظهر زياراتك هنا.</string>
     <string name="order_empty_body">امسح رمزك في أي مكان في خزينة وستظهر كل فاتورة هنا مع ما وفّرته.</string>
+    <string name="wallet_see_all">عرض الكل</string>
 </resources>

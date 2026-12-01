@@ -27,8 +27,9 @@ fun NavGraphBuilder.walletGraph(
     onOpenPayment: (String) -> Unit,
     onOpenNotifications: () -> Unit,
     onOpenPlans: () -> Unit,
+    onOpenOrderHistory: () -> Unit,
 ) {
-    composable<WalletRoute> { WalletRoot(onScanMe, onOpenVisit, onOpenPayment, onOpenNotifications, onOpenPlans) }
+    composable<WalletRoute> { WalletRoot(onScanMe, onOpenVisit, onOpenPayment, onOpenNotifications, onOpenPlans, onOpenOrderHistory) }
 }
 
 /** The receipts, pushed over the tabs like the store page. */

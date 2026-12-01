@@ -82,6 +82,7 @@ fun KhazenaMembershipCard(
     progress: Float? = null,
     progressLabel: String? = null,
     locked: Boolean = false,
+    memberId: String? = null,
 ) {
     val colors = KhazenaTheme.colors
     val content = if (active) colors.textOnViolet else colors.textOnDark
@@ -115,6 +116,7 @@ fun KhazenaMembershipCard(
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(memberLabel.uppercase(), style = KhazenaTheme.typography.monoKicker, color = content)
                 Text(memberName, style = KhazenaTheme.typography.headingH4, color = content, maxLines = 1)
+                memberId?.let { Text(it, style = KhazenaTheme.typography.monoKicker, color = content.copy(alpha = 0.72f), maxLines = 1) }
             }
             Spacer(Modifier.weight(1f))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.Bottom) {

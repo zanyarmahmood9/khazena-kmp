@@ -76,4 +76,5 @@
     <string name="order_empty_badge">No visits yet</string>
     <string name="order_empty_title">Your visits show up here.</string>
     <string name="order_empty_body">Scan your code at any Khazena place and every bill lands here with what you saved.</string>
+    <string name="wallet_see_all">See all</string>
 </resources>

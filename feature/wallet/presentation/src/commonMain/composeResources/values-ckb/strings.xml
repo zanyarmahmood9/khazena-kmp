@@ -76,4 +76,5 @@
     <string name="order_empty_badge">هێشتا سەردان نییە</string>
     <string name="order_empty_title">سەردانەکانت لێرە دەردەکەون.</string>
     <string name="order_empty_body">کۆدەکەت لە هەر شوێنێکی خەزێنە سکان بکە و هەموو پسوولەیەک لەگەڵ پاشەکەوتەکەی لێرە دەبێت.</string>
+    <string name="wallet_see_all">هەمووی ببینە</string>
 </resources>
