@@ -48,6 +48,10 @@ gradlePlugin {
             id = "com.khazena.convention.kmp.data"
             implementationClass = "KmpDataConventionPlugin"
         }
+        register("cmpCamera") {
+            id = "com.khazena.convention.cmp.camera"
+            implementationClass = "CmpCameraConventionPlugin"
+        }
         register("cmpFeature") {
             id = "com.khazena.convention.cmp.feature"
             implementationClass = "CmpFeatureConventionPlugin"

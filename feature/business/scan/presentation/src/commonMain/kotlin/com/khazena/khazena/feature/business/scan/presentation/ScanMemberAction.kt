@@ -4,4 +4,5 @@ sealed interface ScanMemberAction {
     data object OnRetry : ScanMemberAction
     data object OnRefresh : ScanMemberAction
     data object OnBackClick : ScanMemberAction
+    data class OnCodeScanned(val code: String) : ScanMemberAction
 }

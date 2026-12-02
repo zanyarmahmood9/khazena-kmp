@@ -1,1 +1,2 @@
 "NSLocationWhenInUseUsageDescription" = "Khazena uses your location to show member deals and places near you.";
+"NSCameraUsageDescription" = "Khazena uses the camera to scan members’ live codes at your store.";

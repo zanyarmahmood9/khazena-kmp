@@ -1,1 +1,2 @@
 "NSLocationWhenInUseUsageDescription" = "يستخدم خزينة موقعك لعرض عروض الأعضاء والأماكن القريبة منك.";
+"NSCameraUsageDescription" = "يستخدم خزينة الكاميرا لمسح الرموز الحية للأعضاء في متجرك.";

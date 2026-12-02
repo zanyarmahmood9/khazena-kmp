@@ -34,6 +34,7 @@ import com.khazena.khazena.core.designsystem.component.KhazenaStateCard
 import com.khazena.khazena.core.designsystem.component.StateTone
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -97,19 +98,14 @@ fun ScanMemberScreen(state: ScanMemberState, toastState: MessageToastState, onAc
             }
 
             Box(
-                Modifier.fillMaxWidth().height(220.dp).background(KhazenaTheme.colors.blockInk, KhazenaRadius.hero),
+                Modifier.fillMaxWidth().height(220.dp).clip(KhazenaRadius.hero).background(KhazenaTheme.colors.blockInk),
                 contentAlignment = Alignment.Center,
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Icon(painterResource(KhazenaIcons.Scan), null, Modifier.size(56.dp), tint = KhazenaTheme.colors.blockSun)
-                    Text(
-                        stringResource(Res.string.scan_member_camera_hint),
-                        style = KhazenaTheme.typography.bodyS,
-                        color = KhazenaTheme.colors.textOnDark,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 32.dp),
-                    )
-                }
+                QrScanner(
+                    onScanned = { onAction(ScanMemberAction.OnCodeScanned(it)) },
+                    fallback = { ScannerFallback() },
+                    modifier = Modifier.matchParentSize(),
+                )
             }
             KhazenaSectionHeader(stringResource(Res.string.scan_member_recent))
         },
@@ -132,6 +128,20 @@ fun ScanMemberScreen(state: ScanMemberState, toastState: MessageToastState, onAc
                 modifier = Modifier.revealOnAppear(index),
             )
         }
+    }
+}
+
+@Composable
+private fun ScannerFallback() {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Icon(painterResource(KhazenaIcons.Scan), null, Modifier.size(56.dp), tint = KhazenaTheme.colors.blockSun)
+        Text(
+            stringResource(Res.string.scan_member_camera_hint),
+            style = KhazenaTheme.typography.bodyS,
+            color = KhazenaTheme.colors.textOnDark,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 32.dp),
+        )
     }
 }
 

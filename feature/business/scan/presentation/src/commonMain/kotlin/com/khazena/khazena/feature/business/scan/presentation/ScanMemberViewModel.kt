@@ -35,6 +35,8 @@ class ScanMemberViewModel(repository: ScanMemberRepository) : ViewModel() {
             ScanMemberAction.OnRetry -> loader.load()
             ScanMemberAction.OnRefresh -> loader.refresh()
             ScanMemberAction.OnBackClick -> Unit
+            // shortcut: the scan result flow waits for the B02 Figma frames; the scanner only delivers codes so far.
+            is ScanMemberAction.OnCodeScanned -> Unit
         }
     }
 }
