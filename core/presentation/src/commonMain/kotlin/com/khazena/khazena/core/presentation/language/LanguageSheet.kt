@@ -1,9 +1,5 @@
-package com.khazena.khazena.feature.profile.presentation
+package com.khazena.khazena.core.presentation.language
 
-import androidx.compose.material3.Icon
-import androidx.compose.ui.unit.sp
-import com.khazena.khazena.core.designsystem.component.KhazenaIcons
-import org.jetbrains.compose.resources.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -28,50 +25,46 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.khazena.khazena.core.designsystem.KhazenaRadius
 import com.khazena.khazena.core.designsystem.KhazenaTheme
 import com.khazena.khazena.core.designsystem.component.KhazenaBottomSheet
 import com.khazena.khazena.core.designsystem.component.KhazenaButton
+import com.khazena.khazena.core.designsystem.component.KhazenaIcons
 import com.khazena.khazena.core.designsystem.component.KhazenaRadio
 import com.khazena.khazena.core.designsystem.component.KhazenaSheetTitle
 import com.khazena.khazena.core.domain.language.AppLanguage
+import khazena.core.presentation.generated.resources.Res
+import khazena.core.presentation.generated.resources.app_language
+import khazena.core.presentation.generated.resources.apply
 import khazena.core.presentation.generated.resources.close
-import khazena.feature.profile.presentation.generated.resources.Res
-import khazena.feature.profile.presentation.generated.resources.app_language
-import khazena.feature.profile.presentation.generated.resources.apply
-import khazena.feature.profile.presentation.generated.resources.language_ar_description
-import khazena.feature.profile.presentation.generated.resources.language_ckb_description
-import khazena.feature.profile.presentation.generated.resources.language_direction_note
-import khazena.feature.profile.presentation.generated.resources.language_en_description
-import khazena.feature.profile.presentation.generated.resources.language_sheet_subtitle
+import khazena.core.presentation.generated.resources.language_ar_description
+import khazena.core.presentation.generated.resources.language_ckb_description
+import khazena.core.presentation.generated.resources.language_direction_note
+import khazena.core.presentation.generated.resources.language_en_description
+import khazena.core.presentation.generated.resources.language_sheet_subtitle
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import khazena.core.presentation.generated.resources.Res as CoreRes
 
+/** App language (Figma 05c). Picking only marks a row; Apply commits it. */
 @Composable
-internal fun LanguageSheet(state: ProfileState, onAction: (ProfileAction) -> Unit) {
-    KhazenaBottomSheet(onDismiss = { onAction(ProfileAction.OnDismissLanguageSheet) }) {
-        LanguageSheetContent(state) { action ->
-            when (action) {
-                ProfileAction.OnDismissLanguageSheet, ProfileAction.OnApplyLanguage -> hide { onAction(action) }
-                else -> onAction(action)
-            }
-        }
+fun LanguageSheet(picked: AppLanguage?, onPick: (AppLanguage) -> Unit, onApply: () -> Unit, onDismiss: () -> Unit) {
+    KhazenaBottomSheet(onDismiss = onDismiss) {
+        LanguageSheetContent(picked, onPick, onApply = { hide(onApply) }, onClose = { hide(onDismiss) })
     }
 }
 
 @Composable
-private fun ColumnScope.LanguageSheetContent(state: ProfileState, onAction: (ProfileAction) -> Unit) {
+private fun ColumnScope.LanguageSheetContent(picked: AppLanguage?, onPick: (AppLanguage) -> Unit, onApply: () -> Unit, onClose: () -> Unit) {
     KhazenaSheetTitle(
         title = stringResource(Res.string.app_language),
-        closeLabel = stringResource(CoreRes.string.close),
-        onClose = { onAction(ProfileAction.OnDismissLanguageSheet) },
+        closeLabel = stringResource(Res.string.close),
+        onClose = onClose,
         subtitle = stringResource(Res.string.language_sheet_subtitle),
     )
     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         AppLanguage.entries.forEach { language ->
-            LanguageOption(language, selected = language == state.pickedLanguage) {
-                onAction(ProfileAction.OnPickLanguage(language))
-            }
+            LanguageOption(language, selected = language == picked) { onPick(language) }
         }
     }
     // Figma 05c: a quiet beige note with an inline info glyph, not the sun-tile banner.
@@ -88,9 +81,9 @@ private fun ColumnScope.LanguageSheetContent(state: ProfileState, onAction: (Pro
     }
     KhazenaButton(
         text = stringResource(Res.string.apply),
-        onClick = { onAction(ProfileAction.OnApplyLanguage) },
+        onClick = onApply,
         modifier = Modifier.fillMaxWidth(),
-        enabled = state.pickedLanguage != null,
+        enabled = picked != null,
     )
 }
 
@@ -143,7 +136,14 @@ private fun LanguageOption(language: AppLanguage, selected: Boolean, onClick: ()
     }
 }
 
-private val AppLanguage.badge: String
+val AppLanguage.nativeName: String
+    get() = when (this) {
+        AppLanguage.CKB -> "کوردی"
+        AppLanguage.AR -> "العربية"
+        AppLanguage.EN -> "English"
+    }
+
+val AppLanguage.badge: String
     get() = when (this) {
         AppLanguage.CKB -> "KU"
         AppLanguage.AR -> "AR"
@@ -166,6 +166,6 @@ private fun LanguageSheetPreview() = KhazenaTheme {
         Modifier.background(KhazenaTheme.colors.surfaceBackground).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        LanguageSheetContent(ProfileState(language = AppLanguage.EN, pickedLanguage = AppLanguage.EN), {})
+        LanguageSheetContent(AppLanguage.EN, {}, {}, {})
     }
 }

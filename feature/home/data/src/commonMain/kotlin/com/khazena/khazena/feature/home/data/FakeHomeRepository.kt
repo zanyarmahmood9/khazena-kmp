@@ -4,10 +4,10 @@ import com.khazena.khazena.core.data.demo.demoResult
 import com.khazena.khazena.core.domain.DataError
 import com.khazena.khazena.core.domain.LocalizedText
 import com.khazena.khazena.core.domain.Result
+import com.khazena.khazena.core.domain.city.CityRepository
 import com.khazena.khazena.core.domain.demo.DemoDataSettings
 import com.khazena.khazena.feature.home.domain.CategoryDetail
 import com.khazena.khazena.feature.home.domain.CategoryDirectory
-import com.khazena.khazena.feature.home.domain.CityChoice
 import com.khazena.khazena.feature.home.domain.FeaturedOffer
 import com.khazena.khazena.feature.home.domain.HomeCategory
 import com.khazena.khazena.feature.home.domain.HomeFeed
@@ -17,20 +17,16 @@ import com.khazena.khazena.feature.home.domain.NearbyPlace
 import com.khazena.khazena.feature.home.domain.TopDeal
 
 // shortcut: every city shows the Sulaymaniyah demo places under its own name. Supabase: filter places by city_id.
-class FakeHomeRepository(private val demo: DemoDataSettings) : HomeRepository {
-    private var cityId = Cities.first().id
-    private val city get() = Cities.first { it.id == cityId }.name
+class FakeHomeRepository(private val demo: DemoDataSettings, private val cities: CityRepository) : HomeRepository {
 
-    override suspend fun getHomeFeed(): Result<HomeFeed, DataError> = demo.demoResult(EmptyFeed.copy(city = city)) { DemoFeed.copy(city = city) }
+    override suspend fun getHomeFeed(): Result<HomeFeed, DataError> {
+        val city = cities.currentCity()
+        return demo.demoResult(EmptyFeed.copy(city = city)) { DemoFeed.copy(city = city) }
+    }
 
-    override suspend fun getCategories(): Result<CategoryDirectory, DataError> =
-        demo.demoResult(CategoryDirectory(city, emptyList())) { DemoDirectory.copy(city = city) }
-
-    override suspend fun getCities(): Result<List<CityChoice>, DataError> =
-        demo.demoResult(emptyList()) { Cities.map { it.copy(isSelected = it.id == cityId) } }
-
-    override suspend fun selectCity(id: String) {
-        if (Cities.any { it.id == id }) cityId = id
+    override suspend fun getCategories(): Result<CategoryDirectory, DataError> {
+        val city = cities.currentCity()
+        return demo.demoResult(CategoryDirectory(city, emptyList())) { DemoDirectory.copy(city = city) }
     }
 
     override suspend fun getCategory(id: String): Result<CategoryDetail, DataError> {
@@ -50,16 +46,6 @@ private val Member = MemberSummary(
 )
 
 private val City = LocalizedText(ckb = "سلێمانی", en = "Sulaymaniyah", ar = "السليمانية")
-
-private val Cities = listOf(
-    CityChoice("sulaymaniyah", City, 420, false),
-    CityChoice("erbil", LocalizedText("هەولێر", "Erbil", "أربيل"), 380, false),
-    CityChoice("duhok", LocalizedText("دهۆک", "Duhok", "دهوك"), 150, false),
-    CityChoice("baghdad", LocalizedText("بەغدا", "Baghdad", "بغداد"), 210, false),
-    CityChoice("kirkuk", LocalizedText("کەرکووک", "Kirkuk", "كركوك"), 90, false),
-    CityChoice("halabja", LocalizedText("هەڵەبجە", "Halabja", "حلبجة"), 40, false),
-    CityChoice("basra", LocalizedText("بەسرە", "Basra", "البصرة"), 70, false),
-)
 
 private val EmptyFeed = HomeFeed(Member, City, emptyList(), null, emptyList(), emptyList())
 

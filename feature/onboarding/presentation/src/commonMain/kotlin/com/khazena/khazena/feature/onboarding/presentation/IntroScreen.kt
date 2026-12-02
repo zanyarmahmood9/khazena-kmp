@@ -73,8 +73,11 @@ import com.khazena.khazena.core.designsystem.component.KhazenaIcons
 import com.khazena.khazena.core.designsystem.component.KhazenaLogo
 import com.khazena.khazena.core.designsystem.component.KhazenaTag
 import com.khazena.khazena.core.designsystem.component.TagType
+import com.khazena.khazena.core.domain.language.AppLanguage
 import com.khazena.khazena.core.presentation.ObserveAsEvents
+import com.khazena.khazena.core.presentation.city.CitySheet
 import com.khazena.khazena.core.presentation.formatDiscount
+import com.khazena.khazena.core.presentation.language.LanguageSheet
 import com.khazena.khazena.core.presentation.permission.rememberLocationPermission
 import com.khazena.khazena.feature.onboarding.presentation.intro.IntroAction
 import com.khazena.khazena.feature.onboarding.presentation.intro.IntroEvent
@@ -146,12 +149,13 @@ internal fun IntroRoot(onFinished: () -> Unit, viewModel: IntroViewModel = koinV
     IntroScreen(
         state = state,
         onAction = viewModel::onAction,
-        onAllowLocation = { location.request { viewModel.onAction(IntroAction.OnNextClick) } },
+        onAllowLocation = { location.request { viewModel.onAction(IntroAction.OnLocationAnswered(it)) } },
+        onUseLocation = { location.request { viewModel.onAction(IntroAction.OnUseLocationAnswered(it)) } },
     )
 }
 
 @Composable
-internal fun IntroScreen(state: IntroState, onAction: (IntroAction) -> Unit, onAllowLocation: () -> Unit) {
+internal fun IntroScreen(state: IntroState, onAction: (IntroAction) -> Unit, onAllowLocation: () -> Unit, onUseLocation: () -> Unit) {
     val pagerState = rememberPagerState(initialPage = state.page) { state.pageCount }
     LaunchedEffect(state.page) {
         if (pagerState.currentPage != state.page) {
@@ -179,6 +183,8 @@ internal fun IntroScreen(state: IntroState, onAction: (IntroAction) -> Unit, onA
             step = pagerState.currentPage,
             onSkip = { onAction(IntroAction.OnSkipClick) },
             skipLabel = if (locationPage) Res.string.not_now else Res.string.skip,
+            language = state.language,
+            onLanguageClick = { onAction(IntroAction.OnLanguageClick) },
         )
         HorizontalPager(
             pagerState,
@@ -192,6 +198,22 @@ internal fun IntroScreen(state: IntroState, onAction: (IntroAction) -> Unit, onA
             onClick = { if (locationPage) onAllowLocation() else onAction(IntroAction.OnNextClick) },
             modifier = Modifier.fillMaxWidth().padding(KhazenaSpacing.screenMargin),
             icon = if (locationPage) KhazenaIcons.Crosshair else KhazenaIcons.ArrowRight,
+        )
+    }
+    if (state.isLanguageSheetOpen) {
+        LanguageSheet(
+            picked = state.pickedLanguage,
+            onPick = { onAction(IntroAction.OnPickLanguage(it)) },
+            onApply = { onAction(IntroAction.OnApplyLanguage) },
+            onDismiss = { onAction(IntroAction.OnDismissLanguageSheet) },
+        )
+    }
+    state.cities?.let {
+        CitySheet(
+            cities = it,
+            onPick = { id -> onAction(IntroAction.OnCityPick(id)) },
+            onUseLocation = onUseLocation,
+            onDismiss = { onAction(IntroAction.OnCitySheetDismiss) },
         )
     }
 }
@@ -481,4 +503,4 @@ private fun PlaceChip(dot: Color, name: StringResource, meters: Int) {
 
 @Preview(widthDp = 390, heightDp = 844)
 @Composable
-private fun IntroPreview() = KhazenaTheme { IntroScreen(IntroState(), onAction = {}, onAllowLocation = {}) }
+private fun IntroPreview() = KhazenaTheme { IntroScreen(IntroState(language = AppLanguage.EN), onAction = {}, onAllowLocation = {}, onUseLocation = {}) }

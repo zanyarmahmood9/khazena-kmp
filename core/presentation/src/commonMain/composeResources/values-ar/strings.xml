@@ -40,4 +40,19 @@
     <string name="share_more">المزيد</string>
     <string name="cancel">إلغاء</string>
     <string name="link_copied">تم نسخ الرابط</string>
+    <string name="app_language">لغة التطبيق</string>
+    <string name="language_sheet_subtitle">اختر اللغة التي يتحدث بها خزينة معك</string>
+    <string name="language_ckb_description">الكردية · السورانية</string>
+    <string name="language_ar_description">العربية</string>
+    <string name="language_en_description">الإنجليزية</string>
+    <string name="language_direction_note">تحوّل الكردية والعربية التطبيق بالكامل إلى الاتجاه من اليمين إلى اليسار. تظهر أسماء المتاجر والقوائم باللغة التي تختارها عندما يوفّرها التاجر.</string>
+    <string name="apply">تطبيق</string>
+    <string name="city_kicker">مدينتك</string>
+    <string name="city_title">أين توفّر؟</string>
+    <string name="city_body">سنعرض الأماكن والعروض في المدينة التي تختارها.</string>
+    <plurals name="city_places">
+        <item quantity="one">مكان واحد</item>
+        <item quantity="other">%1$d مكان</item>
+    </plurals>
+    <string name="city_use_location">استخدم موقعي الحالي</string>
 </resources>

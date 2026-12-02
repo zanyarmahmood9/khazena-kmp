@@ -73,12 +73,4 @@
     <string name="category_search_cancel">إلغاء</string>
     <string name="category_search_clear">مسح البحث</string>
     <string name="category_no_match">لا توجد أماكن تطابق «%1$s».</string>
-    <string name="city_kicker">مدينتك</string>
-    <string name="city_title">أين توفّر؟</string>
-    <string name="city_body">سنعرض الأماكن والعروض في المدينة التي تختارها.</string>
-    <plurals name="city_places">
-        <item quantity="one">مكان واحد</item>
-        <item quantity="other">%1$d مكان</item>
-    </plurals>
-    <string name="city_use_location">استخدم موقعي الحالي</string>
 </resources>

@@ -68,12 +68,4 @@ They join free.</string>
     <string name="category_search_cancel">Cancel</string>
     <string name="category_search_clear">Clear search</string>
     <string name="category_no_match">No places match “%1$s”.</string>
-    <string name="city_kicker">Your city</string>
-    <string name="city_title">Where are you saving?</string>
-    <string name="city_body">We’ll show places and deals in the city you pick.</string>
-    <plurals name="city_places">
-        <item quantity="one">%1$d place</item>
-        <item quantity="other">%1$d places</item>
-    </plurals>
-    <string name="city_use_location">Use my current location</string>
 </resources>

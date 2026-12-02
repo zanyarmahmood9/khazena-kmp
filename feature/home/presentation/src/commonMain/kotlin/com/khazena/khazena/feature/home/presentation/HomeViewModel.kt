@@ -2,11 +2,12 @@ package com.khazena.khazena.feature.home.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.khazena.khazena.core.domain.city.CityChoice
+import com.khazena.khazena.core.domain.city.CityRepository
 import com.khazena.khazena.core.domain.notifications.UnreadNotifications
 import com.khazena.khazena.core.presentation.state.ContentLoader
 import com.khazena.khazena.core.presentation.state.LoadState
 import com.khazena.khazena.core.presentation.state.toLoadState
-import com.khazena.khazena.feature.home.domain.CityChoice
 import com.khazena.khazena.feature.home.domain.HomeRepository
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
@@ -23,7 +24,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
 class HomeViewModel(
-    private val repository: HomeRepository,
+    repository: HomeRepository,
+    private val cityRepository: CityRepository,
     unread: UnreadNotifications,
     private val hourOfDay: () -> Int = { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).hour },
 ) : ViewModel() {
@@ -52,24 +54,21 @@ class HomeViewModel(
             HomeAction.OnRefresh -> feed.refresh()
             HomeAction.OnCityClick -> {
                 cities.value = LoadState.Loading
-                viewModelScope.launch { cities.value = repository.getCities().toLoadState { it.isEmpty() } }
+                viewModelScope.launch { cities.value = cityRepository.getCities().toLoadState { it.isEmpty() } }
             }
-            is HomeAction.OnCityPick -> pickCity(action.id)
-            // shortcut: no reverse geocoding yet, so "current location" means the launch city.
-            HomeAction.OnUseLocationClick -> pickCity(DEFAULT_CITY_ID)
+            is HomeAction.OnCityPick -> pickCity { cityRepository.selectCity(action.id) }
+            HomeAction.OnUseLocationClick -> pickCity { cityRepository.selectCurrentLocationCity() }
             HomeAction.OnCitySheetDismiss -> cities.value = null
             else -> Unit
         }
     }
 
-    private fun pickCity(id: String) {
+    private fun pickCity(select: suspend () -> Unit) {
         cities.value = null
         viewModelScope.launch {
-            repository.selectCity(id)
+            select()
             feed.refresh()
         }
     }
 }
-
-private const val DEFAULT_CITY_ID = "sulaymaniyah"
 

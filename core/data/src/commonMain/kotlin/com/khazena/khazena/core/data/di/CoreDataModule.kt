@@ -1,6 +1,7 @@
 package com.khazena.khazena.core.data.di
 
 import com.khazena.khazena.core.data.appstatus.FakeAppStatusRepository
+import com.khazena.khazena.core.data.city.DataStoreCityRepository
 import com.khazena.khazena.core.data.demo.DemoMembershipLedger
 import com.khazena.khazena.core.data.demo.DemoReviewLedger
 import com.khazena.khazena.core.data.demo.InMemoryDemoDataSettings
@@ -10,6 +11,7 @@ import com.khazena.khazena.core.data.onboarding.DataStoreOnboardingRepository
 import com.khazena.khazena.core.data.saved.InMemorySavedPlaces
 import com.khazena.khazena.core.data.session.LocalSessionRepository
 import com.khazena.khazena.core.domain.appstatus.AppStatusRepository
+import com.khazena.khazena.core.domain.city.CityRepository
 import com.khazena.khazena.core.domain.demo.DemoDataSettings
 import com.khazena.khazena.core.domain.language.LanguageRepository
 import com.khazena.khazena.core.domain.notifications.NotificationPreferences
@@ -34,4 +36,5 @@ val coreDataModule = module {
     single<LanguageRepository> { DataStoreLanguageRepository(get(), get(named(SYSTEM_LANGUAGE))) }
     singleOf(::DataStoreOnboardingRepository) bind OnboardingRepository::class
     singleOf(::DataStoreNotificationPreferences) bind NotificationPreferences::class
+    singleOf(::DataStoreCityRepository) bind CityRepository::class
 }

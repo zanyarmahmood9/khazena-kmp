@@ -1,5 +1,21 @@
 package com.khazena.khazena.feature.onboarding.presentation
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.khazena.khazena.core.designsystem.component.KhazenaIcons
+import com.khazena.khazena.core.domain.language.AppLanguage
+import com.khazena.khazena.core.presentation.language.badge
+import com.khazena.khazena.core.presentation.language.nativeName
+import khazena.core.presentation.generated.resources.app_language
+import khazena.core.presentation.generated.resources.Res as CoreRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
@@ -39,7 +55,13 @@ import org.jetbrains.compose.resources.stringResource
 internal const val ONBOARDING_STEPS = 3
 
 @Composable
-internal fun OnboardingTopBar(step: Int, onSkip: (() -> Unit)?, skipLabel: StringResource = Res.string.skip) {
+internal fun OnboardingTopBar(
+    step: Int,
+    onSkip: (() -> Unit)?,
+    skipLabel: StringResource = Res.string.skip,
+    language: AppLanguage? = null,
+    onLanguageClick: (() -> Unit)? = null,
+) {
     val colors = KhazenaTheme.colors
     CapFontScale(TOP_BAR_MAX_FONT_SCALE) {
         Box(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = KhazenaSpacing.screenMargin)) {
@@ -61,14 +83,38 @@ internal fun OnboardingTopBar(step: Int, onSkip: (() -> Unit)?, skipLabel: Strin
                 Image(painterResource(KhazenaLogo.MarkOnPaper), null, Modifier.width(16.dp).height(18.dp))
                 KhazenaWordmark(KhazenaTheme.typography.wordmarkS, colors.textPrimary)
             }
-            if (onSkip != null) {
-                Text(
-                    stringResource(skipLabel),
-                    style = KhazenaTheme.typography.labelMSemiBold.copy(textDecoration = TextDecoration.Underline),
-                    color = colors.textPrimary,
-                    modifier = Modifier.align(Alignment.CenterEnd).padding(8.dp).textClickable(onClick = onSkip),
-                )
+            Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
+                if (language != null && onLanguageClick != null) LanguagePill(language, onLanguageClick)
+                if (onSkip != null) {
+                    Text(
+                        stringResource(skipLabel),
+                        style = KhazenaTheme.typography.labelMSemiBold.copy(textDecoration = TextDecoration.Underline),
+                        color = colors.textPrimary,
+                        modifier = Modifier.padding(8.dp).textClickable(onClick = onSkip),
+                    )
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun LanguagePill(language: AppLanguage, onClick: () -> Unit) {
+    val colors = KhazenaTheme.colors
+    val label = stringResource(CoreRes.string.app_language)
+    Row(
+        Modifier
+            .clip(KhazenaRadius.pill)
+            .background(colors.surfaceCard)
+            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
+            .semantics { contentDescription = "$label: ${language.nativeName}" }
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(KhazenaIcons.GlobeBold), null, Modifier.size(14.dp), tint = colors.textPrimary)
+        AnimatedContent(language.badge, transitionSpec = { fadeIn() togetherWith fadeOut() }) {
+            Text(it, style = KhazenaTheme.typography.monoTag, color = colors.textPrimary)
         }
     }
 }

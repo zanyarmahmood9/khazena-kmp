@@ -51,6 +51,7 @@ import khazena.core.designsystem.generated.resources.ic_magnifying_glass_fill
 import khazena.core.designsystem.generated.resources.ic_magnifying_glass_regular
 import khazena.core.designsystem.generated.resources.ic_map_pin
 import khazena.core.designsystem.generated.resources.ic_map_pin_line
+import khazena.core.designsystem.generated.resources.ic_map_pin_marker
 import khazena.core.designsystem.generated.resources.ic_navigation
 import khazena.core.designsystem.generated.resources.ic_phone
 import khazena.core.designsystem.generated.resources.ic_qr_code
@@ -120,6 +121,7 @@ import khazena.core.designsystem.generated.resources.ic_sign_out
 import khazena.core.designsystem.generated.resources.ic_question
 import khazena.core.designsystem.generated.resources.ic_star_line
 import khazena.core.designsystem.generated.resources.ic_x
+import khazena.core.designsystem.generated.resources.ic_x_line
 import khazena.core.designsystem.generated.resources.kmark_header
 import khazena.core.designsystem.generated.resources.kmark_on_ember
 import khazena.core.designsystem.generated.resources.kmark_on_ink
@@ -152,6 +154,7 @@ object KhazenaIcons {
     val CheckLine = Res.drawable.ic_check_line
     val Tag = Res.drawable.ic_tag
     val MapPinLine = Res.drawable.ic_map_pin_line
+    val MapPinMarker = Res.drawable.ic_map_pin_marker
     val Navigation = Res.drawable.ic_navigation
     val Copy = Res.drawable.ic_copy
     val Phone = Res.drawable.ic_phone
@@ -172,6 +175,7 @@ object KhazenaIcons {
     val Clock = Res.drawable.ic_clock
     val Check = Res.drawable.ic_check
     val X = Res.drawable.ic_x
+    val XLine = Res.drawable.ic_x_line
     val HeartFill = Res.drawable.ic_heart_fill
     val HeartLine = Res.drawable.ic_heart_line
     val ChatLine = Res.drawable.ic_chat_line

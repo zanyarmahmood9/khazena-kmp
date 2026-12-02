@@ -55,6 +55,8 @@ import com.khazena.khazena.core.designsystem.component.KhazenaTag
 import com.khazena.khazena.core.designsystem.component.KhazenaToggle
 import com.khazena.khazena.core.designsystem.component.TagType
 import com.khazena.khazena.core.designsystem.revealOnAppear
+import com.khazena.khazena.core.presentation.language.LanguageSheet
+import com.khazena.khazena.core.presentation.language.nativeName
 import com.khazena.khazena.core.domain.LocalizedText
 import com.khazena.khazena.core.presentation.ObserveAsEvents
 import com.khazena.khazena.core.presentation.UiText
@@ -201,7 +203,12 @@ fun ProfileScreen(
         if (profile != null) SignedInContent(profile, state, onAction)
     }
     if (state.isLanguageSheetOpen) {
-        LanguageSheet(state, onAction)
+        LanguageSheet(
+            picked = state.pickedLanguage,
+            onPick = { onAction(ProfileAction.OnPickLanguage(it)) },
+            onApply = { onAction(ProfileAction.OnApplyLanguage) },
+            onDismiss = { onAction(ProfileAction.OnDismissLanguageSheet) },
+        )
     }
 }
 
@@ -556,13 +563,6 @@ private fun OnlineBadge(label: String) {
         Text(label.uppercase(), style = KhazenaTheme.typography.monoKicker, color = colors.textPrimary, maxLines = 1)
     }
 }
-
-internal val com.khazena.khazena.core.domain.language.AppLanguage.nativeName: String
-    get() = when (this) {
-        com.khazena.khazena.core.domain.language.AppLanguage.CKB -> "کوردی"
-        com.khazena.khazena.core.domain.language.AppLanguage.AR -> "العربية"
-        com.khazena.khazena.core.domain.language.AppLanguage.EN -> "English"
-    }
 
 private val previewProfile = UserProfile(
     details = PersonalDetails(

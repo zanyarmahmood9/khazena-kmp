@@ -2,7 +2,7 @@ package com.khazena.khazena.feature.home.presentation
 
 import com.khazena.khazena.core.presentation.state.ContentState
 import com.khazena.khazena.core.presentation.state.LoadState
-import com.khazena.khazena.feature.home.domain.CityChoice
+import com.khazena.khazena.core.domain.city.CityChoice
 import com.khazena.khazena.feature.home.domain.HomeFeed
 
 enum class Daypart { Morning, Afternoon, Evening }

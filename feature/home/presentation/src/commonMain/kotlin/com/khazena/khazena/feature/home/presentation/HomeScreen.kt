@@ -38,6 +38,7 @@ import com.khazena.khazena.core.designsystem.component.StateTone
 import com.khazena.khazena.core.designsystem.revealOnAppear
 import com.khazena.khazena.core.presentation.ObserveAsEvents
 import com.khazena.khazena.core.presentation.formatDistance
+import com.khazena.khazena.core.presentation.city.CitySheet
 import com.khazena.khazena.core.presentation.localized
 import com.khazena.khazena.core.presentation.permission.AskLocationOnce
 import com.khazena.khazena.core.presentation.permission.LocationPermissionStatus
@@ -132,7 +133,14 @@ fun HomeScreen(state: HomeState, toastState: MessageToastState, locationOn: Bool
             )
         },
     ) { data -> HomeContent(data, locationOn, onAction) }
-    state.cities?.let { CitySheet(it, onAction) }
+    state.cities?.let {
+        CitySheet(
+            cities = it,
+            onPick = { id -> onAction(HomeAction.OnCityPick(id)) },
+            onUseLocation = { onAction(HomeAction.OnUseLocationClick) },
+            onDismiss = { onAction(HomeAction.OnCitySheetDismiss) },
+        )
+    }
 }
 
 // Vertical rhythm from Figma (02 Home · Customer): 30dp above each section header, 8dp below it.

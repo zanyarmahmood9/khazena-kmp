@@ -40,4 +40,19 @@
     <string name="share_more">زیاتر</string>
     <string name="cancel">هەڵوەشاندنەوە</string>
     <string name="link_copied">لینکەکە کۆپی کرا</string>
+    <string name="app_language">زمانی ئەپ</string>
+    <string name="language_sheet_subtitle">هەڵبژێرە خەزێنە بە چ زمانێک قسەت لەگەڵ بکات</string>
+    <string name="language_ckb_description">کوردی · سۆرانی</string>
+    <string name="language_ar_description">عەرەبی</string>
+    <string name="language_en_description">ئینگلیزی</string>
+    <string name="language_direction_note">کوردی و عەرەبی هەموو ئەپەکە دەکەنە ڕاست بۆ چەپ. ناوی فرۆشگاکان و مێنووەکان بەو زمانە پیشان دەدرێن کە هەڵیدەبژێریت، ئەگەر بازرگانەکە دابینی کردبێت.</string>
+    <string name="apply">جێبەجێکردن</string>
+    <string name="city_kicker">شارەکەت</string>
+    <string name="city_title">لە کوێ پاشەکەوت دەکەیت؟</string>
+    <string name="city_body">شوێن و ئۆفەرەکانی ئەو شارە پیشان دەدەین کە هەڵیدەبژێریت.</string>
+    <plurals name="city_places">
+        <item quantity="one">%1$d شوێن</item>
+        <item quantity="other">%1$d شوێن</item>
+    </plurals>
+    <string name="city_use_location">شوێنی ئێستام بەکاربهێنە</string>
 </resources>
