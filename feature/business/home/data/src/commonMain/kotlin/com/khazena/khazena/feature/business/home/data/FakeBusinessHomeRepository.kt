@@ -36,6 +36,7 @@ class FakeBusinessHomeRepository(
             storeName = store.name,
             photoKey = "photo_azmar",
             stage = stage,
+            closesAt = "11 PM",
             hours = LocalizedText("شەممە تا پێنجشەممە، ١١ی بەیانی تا ١١ی شەو", "Sat to Thu, 11 AM to 11 PM", "السبت إلى الخميس، ١١ ص إلى ١١ م"),
             setupDone = if (live) SetupStep.entries.toSet() else setOf(SetupStep.StoreDetails, SetupStep.OpeningHours, SetupStep.MemberOffer),
             today = if (live) BusinessToday(18, 312_000, 93_600, 6, 4.8) else BusinessToday(0, 0, 0, 0, null),

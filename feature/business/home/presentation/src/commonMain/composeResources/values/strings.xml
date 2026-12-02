@@ -6,7 +6,7 @@
     <string name="business_home_ready">Ready to scan?</string>
     <string name="business_home_notifications_unread">Notifications, %1$d unread</string>
     <string name="business_home_in_review">In review</string>
-    <string name="business_home_change_city">Change city, %1$s</string>
+    <string name="business_home_open_until">Open · until %1$s</string>
     <string name="business_home_search_hint">Search members, visits, offers…</string>
     <string name="business_home_review_kicker">Khazena Business · In review</string>
     <string name="business_home_review_title">We’re reviewing %1$s.</string>

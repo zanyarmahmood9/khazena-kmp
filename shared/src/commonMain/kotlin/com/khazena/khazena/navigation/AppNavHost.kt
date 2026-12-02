@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
@@ -138,8 +140,17 @@ internal fun AppNavHost(
             },
             onSignIn = { navController.navigateOnce(SignInRoute) },
         )
+        // Switching sides is instant: the account ring already animates the change, and a cross-fade
+        // between the two shells lets the window background flash through.
         composable<CustomerRoute>(
-            exitTransition = { if (targetState.destination.isPushedOverTabs()) pushExit() else null },
+            enterTransition = { if (initialState.destination.hasRoute<BusinessRoute>()) EnterTransition.None else null },
+            exitTransition = {
+                when {
+                    targetState.destination.hasRoute<BusinessRoute>() -> ExitTransition.None
+                    targetState.destination.isPushedOverTabs() -> pushExit()
+                    else -> null
+                }
+            },
             popEnterTransition = { if (initialState.destination.isPushedOverTabs()) pushPopEnter() else null },
         ) { entry ->
             CustomerShell(
@@ -173,7 +184,10 @@ internal fun AppNavHost(
                 onDemoAppStatus = if (isDebug) appStatus::showNextDemoStatus else null,
             )
         }
-        composable<BusinessRoute> { entry ->
+        composable<BusinessRoute>(
+            enterTransition = { if (initialState.destination.hasRoute<CustomerRoute>()) EnterTransition.None else null },
+            exitTransition = { if (targetState.destination.hasRoute<CustomerRoute>()) ExitTransition.None else null },
+        ) { entry ->
             BusinessShell(
                 savedStateHandle = entry.savedStateHandle,
                 onScanMember = { navController.navigateOnce(ScanMemberRoute) },

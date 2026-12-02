@@ -6,7 +6,7 @@
     <string name="business_home_ready">ئامادەیت بۆ سکان؟</string>
     <string name="business_home_notifications_unread">ئاگادارکردنەوەکان، %1$d نەخوێندراوە</string>
     <string name="business_home_in_review">لە پێداچوونەوەدایە</string>
-    <string name="business_home_change_city">گۆڕینی شار، %1$s</string>
+    <string name="business_home_open_until">کراوەیە · تا %1$s</string>
     <string name="business_home_search_hint">گەڕان بۆ ئەندام، سەردان، ئۆفەر…</string>
     <string name="business_home_review_kicker">خەزێنە بزنس · لە پێداچوونەوەدایە</string>
     <string name="business_home_review_title">پێداچوونەوە بە %1$s دەکەین.</string>

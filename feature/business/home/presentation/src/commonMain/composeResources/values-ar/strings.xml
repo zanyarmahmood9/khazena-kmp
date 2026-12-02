@@ -6,7 +6,7 @@
     <string name="business_home_ready">جاهز للمسح؟</string>
     <string name="business_home_notifications_unread">الإشعارات، %1$d غير مقروءة</string>
     <string name="business_home_in_review">قيد المراجعة</string>
-    <string name="business_home_change_city">تغيير المدينة، %1$s</string>
+    <string name="business_home_open_until">مفتوح · حتى %1$s</string>
     <string name="business_home_search_hint">ابحث عن أعضاء، زيارات، عروض…</string>
     <string name="business_home_review_kicker">خزينة للأعمال · قيد المراجعة</string>
     <string name="business_home_review_title">نراجع %1$s الآن.</string>

@@ -31,6 +31,7 @@ data class BusinessHome(
     val storeName: LocalizedText,
     val photoKey: String,
     val stage: MerchantStage,
+    val closesAt: String,
     val hours: LocalizedText,
     val setupDone: Set<SetupStep>,
     val today: BusinessToday,

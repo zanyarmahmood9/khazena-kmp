@@ -3,8 +3,6 @@ package com.khazena.khazena.feature.business.home.presentation
 import com.khazena.khazena.core.domain.DataError
 import com.khazena.khazena.core.domain.LocalizedText
 import com.khazena.khazena.core.domain.Result
-import com.khazena.khazena.core.domain.city.CityChoice
-import com.khazena.khazena.core.domain.city.CityRepository
 import com.khazena.khazena.core.domain.merchant.MerchantRepository
 import com.khazena.khazena.core.domain.merchant.MerchantStage
 import com.khazena.khazena.core.domain.notifications.UnreadNotifications
@@ -47,6 +45,7 @@ class BusinessHomeViewModelTest {
                 storeName = LocalizedText("", "Azmar Grill", ""),
                 photoKey = "",
                 stage = merchant.stage.value,
+                closesAt = "11 PM",
                 hours = LocalizedText("", "", ""),
                 setupDone = emptySet(),
                 today = BusinessToday(0, 0, 0, 0, null),
@@ -63,21 +62,12 @@ class BusinessHomeViewModelTest {
         )
     }
 
-    private val cities = object : CityRepository {
-        var current = LocalizedText("", "Sulaymaniyah", "")
-        override suspend fun currentCity() = current
-        override suspend fun getCities(): Result<List<CityChoice>, DataError> =
-            Result.Success(listOf(CityChoice("erbil", LocalizedText("", "Erbil", ""), 10, false)))
-        override suspend fun selectCity(id: String) { current = LocalizedText("", "Erbil", "") }
-        override suspend fun selectCurrentLocationCity() = Unit
-    }
-
     private val unread = object : UnreadNotifications {
         override val unreadCount = flowOf(3)
     }
 
     // Thursday 2 Dec 2027, 9 AM.
-    private fun TestScope.viewModel() = BusinessHomeViewModel(repository, merchant, cities, unread, now = { LocalDateTime(2027, 12, 2, 9, 0) }).also { vm ->
+    private fun TestScope.viewModel() = BusinessHomeViewModel(repository, merchant, unread, now = { LocalDateTime(2027, 12, 2, 9, 0) }).also { vm ->
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
     }
 
@@ -105,17 +95,6 @@ class BusinessHomeViewModelTest {
         assertEquals(MerchantStage.InReview, viewModel.stage())
         viewModel.onAction(BusinessHomeAction.OnDemoStageClick)
         assertEquals(MerchantStage.FirstDay, viewModel.stage())
-    }
-
-    @Test
-    fun cityShowsAndPickingClosesSheetAndUpdatesIt() = runTest {
-        val viewModel = viewModel()
-        assertEquals("Sulaymaniyah", viewModel.state.value.city?.en)
-        viewModel.onAction(BusinessHomeAction.OnCityClick)
-        assertEquals(1, (viewModel.state.value.cities as LoadState.Data).value.size)
-        viewModel.onAction(BusinessHomeAction.OnCityPick("erbil"))
-        assertEquals(null, viewModel.state.value.cities)
-        assertEquals("Erbil", viewModel.state.value.city?.en)
     }
 
     @Test

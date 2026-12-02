@@ -1,5 +1,6 @@
 package com.khazena.khazena.core.designsystem.component
 
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -42,6 +43,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -102,13 +106,12 @@ fun KhazenaAccountSwitch(
 
 // Figma's account ring: the active side's arc is ink with cream lettering, the other is white with grey.
 // Letters sit on the arc band's centre line, 13.5° apart, upright towards the centre.
-// Personal shows the member's initials on violet; Business shows the storefront on ember.
+// Personal shows a person on violet; Business shows the storefront on ember.
 // A tap sends the ink arc round the ring clockwise like a snake (head leads, tail catches up),
 // letters turn cream as it passes, and the app switches once it has settled.
 @Composable
 fun KhazenaAccountRing(
     mode: AccountMode,
-    initials: String,
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -119,14 +122,21 @@ fun KhazenaAccountRing(
     val progress = remember(mode) { Animatable(1f) }
     val scope = rememberCoroutineScope()
     val latestOnClick by rememberUpdatedState(onClick)
+    val haptics = LocalHapticFeedback.current
     suspend fun slideTo(side: AccountMode) {
         from = to
         to = side
+        // A light tick as the snake passes halfway and the centre icon swaps.
+        scope.launch {
+            delay(RingSlideMillis.milliseconds / 2)
+            haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+        }
         progress.snapTo(0f)
         progress.animateTo(1f, tween(RingSlideMillis, easing = LinearEasing))
     }
     val flip = rememberThrottledClick(onClick = {
         if (to == mode && !progress.isRunning) {
+            haptics.performHapticFeedback(if (mode == AccountMode.Personal) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
             scope.launch {
                 slideTo(if (mode == AccountMode.Personal) AccountMode.Business else AccountMode.Personal)
                 latestOnClick()
@@ -138,6 +148,10 @@ fun KhazenaAccountRing(
     })
     val textMeasurer = rememberTextMeasurer()
     val letterStyle = KhazenaTheme.typography.monoTagS.copy(fontSize = 8.sp, letterSpacing = 0.sp, lineHeight = 8.sp)
+    // 14 distinct letters outgrow the measurer's small cache, so measure them once rather than every frame.
+    val glyphs = remember(textMeasurer, letterStyle) {
+        (RING_PERSONAL + RING_BUSINESS).toSet().associateWith { textMeasurer.measure(it.toString(), letterStyle) }
+    }
     val interaction = remember { MutableInteractionSource() }
     Box(
         modifier
@@ -173,7 +187,7 @@ fun KhazenaAccountRing(
                 // Same angle convention as drawArc: 0° at 3 o'clock, clockwise.
                 val angle = if (top) 270f + degrees else 90f + degrees
                 val onInk = ((angle - tail) % 360f + 360f) % 360f <= head - tail
-                val glyph = textMeasurer.measure(char.toString(), letterStyle)
+                val glyph = glyphs.getValue(char)
                 rotate(degrees, pivot = anchor) {
                     drawText(glyph, if (onInk) colors.textOnDark else colors.textSecondary, topLeft = anchor - Offset(glyph.size.width / 2f, glyph.size.height / 2f))
                 }
@@ -181,23 +195,29 @@ fun KhazenaAccountRing(
             word(RING_PERSONAL, top = true)
             word(RING_BUSINESS, top = false)
         }
-        // The centre swaps at the snake's midpoint, dipping slightly as it does.
-        val p = progress.value
-        val centreSide = if (from == to || p >= 0.5f) to else from
-        val personal = centreSide == AccountMode.Personal
-        val dip = if (from == to) 1f else 1f - 0.12f * sin(PI.toFloat() * p)
+        // The centre swaps at the snake's midpoint, dipping slightly as it does. Only the swap itself
+        // recomposes; the dip and colour blend are read in the layer/draw phase, frame by frame.
+        val personal by remember(mode) { derivedStateOf { (if (from == to || progress.value >= 0.5f) to else from) == AccountMode.Personal } }
+        val violet = colors.blockViolet
+        val ember = colors.actionPrimary
         Box(
             Modifier
                 .align(Alignment.Center)
                 .size(38.dp)
-                .graphicsLayer { scaleX = dip; scaleY = dip }
-                .background(lerp(if (from == AccountMode.Personal) colors.blockViolet else colors.actionPrimary, if (to == AccountMode.Personal) colors.blockViolet else colors.actionPrimary, p), CircleShape),
+                .graphicsLayer {
+                    val dip = if (from == to) 1f else 1f - 0.12f * sin(PI.toFloat() * progress.value)
+                    scaleX = dip
+                    scaleY = dip
+                }
+                .drawBehind {
+                    val fromColor = if (from == AccountMode.Personal) violet else ember
+                    val toColor = if (to == AccountMode.Personal) violet else ember
+                    drawCircle(lerp(fromColor, toColor, progress.value))
+                },
             contentAlignment = Alignment.Center,
         ) {
-            if (personal && initials.isBlank()) {
+            if (personal) {
                 Icon(painterResource(KhazenaIcons.User), null, Modifier.size(20.dp), tint = colors.textOnViolet)
-            } else if (personal) {
-                Text(initials, style = KhazenaTheme.typography.labelSMedium.copy(fontWeight = FontWeight.SemiBold), color = colors.textOnViolet, maxLines = 1)
             } else {
                 Icon(painterResource(KhazenaIcons.Storefront), null, Modifier.size(20.dp), tint = colors.actionOnPrimary)
             }
@@ -277,8 +297,8 @@ fun KhazenaPlaceholder(title: String, message: String, modifier: Modifier = Modi
 @Preview(name = "Account ring", widthDp = 200)
 @Composable
 private fun AccountRingPreview() = PreviewSurface {
-    KhazenaAccountRing(AccountMode.Personal, "BK", "Switch to business", {})
-    KhazenaAccountRing(AccountMode.Business, "BK", "Switch to personal", {})
+    KhazenaAccountRing(AccountMode.Personal, "Switch to business", {})
+    KhazenaAccountRing(AccountMode.Business, "Switch to personal", {})
 }
 
 @Preview(name = "Home header", widthDp = 390)

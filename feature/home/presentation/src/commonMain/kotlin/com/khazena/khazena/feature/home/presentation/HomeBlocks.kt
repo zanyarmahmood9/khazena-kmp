@@ -96,7 +96,6 @@ internal fun HomeHeader(feed: HomeFeed?, daypart: Daypart, unread: Int, onAction
         Row(Modifier.align(Alignment.TopEnd).offset(y = (-8).dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             KhazenaAccountRing(
                 mode = AccountMode.Personal,
-                initials = feed?.member?.initials.orEmpty(),
                 contentDescription = stringResource(CoreRes.string.switch_to_business),
                 onClick = { onAction(HomeAction.OnSwitchAccountClick) },
             )
