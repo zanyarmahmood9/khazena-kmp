@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.khazena.khazena.core.designsystem.KhazenaMotion
+import com.khazena.khazena.core.designsystem.KhazenaLoadingSlot
 import com.khazena.khazena.core.designsystem.KhazenaRadius
 import com.khazena.khazena.core.designsystem.KhazenaTheme
 import com.khazena.khazena.core.designsystem.component.AccountMode
@@ -59,6 +60,9 @@ import com.khazena.khazena.core.designsystem.component.KhazenaIcons
 import com.khazena.khazena.core.designsystem.component.KhazenaLogo
 import com.khazena.khazena.core.designsystem.component.KhazenaNotificationsButton
 import com.khazena.khazena.core.designsystem.component.KhazenaSearchField
+import com.khazena.khazena.core.designsystem.component.KhazenaShimmer
+import com.khazena.khazena.core.designsystem.component.KhazenaSkeletonText
+import com.khazena.khazena.core.designsystem.component.KhazenaSkeleton
 import com.khazena.khazena.core.designsystem.component.KhazenaSectionHeader
 import com.khazena.khazena.core.designsystem.component.KhazenaWordmark
 import com.khazena.khazena.core.designsystem.revealOnAppear
@@ -156,6 +160,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.roundToInt
 import khazena.core.presentation.generated.resources.Res as CoreRes
+import khazena.core.presentation.generated.resources.loading
 
 @Composable
 fun BusinessHomeRoot(
@@ -208,6 +213,7 @@ fun BusinessHomeScreen(
         onRetry = { onAction(BusinessHomeAction.OnRetry) },
         toastState = toastState,
         header = { BusinessHeader(home, state, canSwitchDemoStage, onAction) },
+        loading = { BusinessHomeSkeleton(state.stage) },
         empty = {},
     ) { data ->
         val day = Weekdays[state.weekday]
@@ -297,6 +303,52 @@ private fun LiveContent(home: BusinessHome, day: Weekday, onAction: (BusinessHom
     }
 }
 
+// Mirrors the top of each stage's page (card heights, gaps, section headers) so data lands in place.
+@Composable
+private fun BusinessHomeSkeleton(stage: MerchantStage) {
+    KhazenaShimmer(stringResource(CoreRes.string.loading)) {
+        Column(Modifier.fillMaxWidth()) {
+            if (stage == MerchantStage.InReview) {
+                KhazenaSkeleton(Modifier.fillMaxWidth().height(252.dp), KhazenaRadius.block)
+                Spacer(Modifier.height(SectionGap))
+                SetupSkeleton()
+                return@Column
+            }
+            KhazenaSkeleton(Modifier.fillMaxWidth().height(196.dp), KhazenaRadius.block)
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth().height(86.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                repeat(3) { KhazenaSkeleton(Modifier.weight(1f).height(77.dp), RoundedCornerShape(20.dp)) }
+            }
+            if (stage == MerchantStage.FirstDay) {
+                Spacer(Modifier.height(SectionGap))
+                SetupSkeleton()
+            } else {
+                Spacer(Modifier.height(LinkedSectionGap))
+                Row(Modifier.fillMaxWidth().height(30.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    KhazenaSkeleton(Modifier.size(width = 190.dp, height = 22.dp))
+                    KhazenaSkeleton(Modifier.size(width = 36.dp, height = 14.dp))
+                }
+                Spacer(Modifier.height(LinkedTitleGap))
+                KhazenaSkeleton(Modifier.fillMaxWidth().height(236.dp), KhazenaRadius.block)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SetupSkeleton() {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        KhazenaSkeleton(Modifier.size(width = 200.dp, height = 22.dp))
+        KhazenaSkeleton(Modifier.size(width = 56.dp, height = 12.dp))
+    }
+    Spacer(Modifier.height(18.dp))
+    KhazenaSkeleton(Modifier.fillMaxWidth().height(8.dp), RoundedCornerShape(4.dp))
+    Spacer(Modifier.height(12.dp))
+    KhazenaSkeletonText(KhazenaTheme.typography.bodyM.copy(fontSize = 14.sp, lineHeight = 1.4.em), listOf(300.dp, 220.dp))
+    Spacer(Modifier.height(14.dp))
+    KhazenaSkeleton(Modifier.fillMaxWidth().height(260.dp), RoundedCornerShape(20.dp))
+}
+
 // Figma spaces blocks 32 apart; titles sit 14 above plain blocks, and the 30dp linked header 8 above its block.
 private val SectionGap = 32.dp
 private val TitleGap = 14.dp
@@ -325,25 +377,28 @@ private fun BusinessHeader(home: BusinessHome?, state: BusinessHomeState, canSwi
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
-        if (home != null) {
+        // While loading, placeholders hold the status line and greeting rows; the real ones cross-fade in on the same spot.
+        KhazenaLoadingSlot(
+            value = home,
+            placeholder = { KhazenaSkeleton(Modifier.size(width = 210.dp, height = 22.dp), KhazenaRadius.pill) },
+            modifier = Modifier.padding(top = 61.dp),
+        ) {
             StoreStatus(
-                home,
+                it,
                 Weekdays[state.weekday].full.localized(),
-                Modifier.padding(top = 61.dp).then(
-                    // Debug builds: long-press the status to step through B01a, B01b and B01.
-                    if (canSwitchDemoStage) Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { onAction(BusinessHomeAction.OnDemoStageClick) }) } else Modifier,
-                ),
+                // Debug builds: long-press the status to step through B01a, B01b and B01.
+                if (canSwitchDemoStage) Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { onAction(BusinessHomeAction.OnDemoStageClick) }) } else Modifier,
             )
         }
         Column(Modifier.padding(top = 92.dp)) {
             val name = home?.storeName?.localized()
-            val line = stringResource(if (home?.stage == MerchantStage.InReview) Res.string.business_home_almost_there else Res.string.business_home_ready)
-            Text(
-                if (name == null) line else "${greeting(state.daypart, name)}\n$line",
-                style = type.headingH1,
-                color = colors.textPrimary,
-                modifier = Modifier.semantics { heading() },
-            )
+            val line = stringResource(if (state.stage == MerchantStage.InReview) Res.string.business_home_almost_there else Res.string.business_home_ready)
+            Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
+                KhazenaLoadingSlot(name, placeholder = { KhazenaSkeletonText(type.headingH1, listOf(250.dp)) }) {
+                    Text(greeting(state.daypart, it), style = type.headingH1, color = colors.textPrimary)
+                }
+                Text(line, style = type.headingH1, color = colors.textPrimary)
+            }
             Spacer(Modifier.height(19.4.dp))
             // shortcut: business search has no screen yet; wire it when B03/B04 add one.
             KhazenaSearchField(stringResource(Res.string.business_home_search_hint), { onAction(BusinessHomeAction.OnSearchClick) })

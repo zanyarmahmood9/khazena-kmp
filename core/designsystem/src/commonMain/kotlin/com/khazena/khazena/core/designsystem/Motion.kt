@@ -1,5 +1,8 @@
 package com.khazena.khazena.core.designsystem
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.ContentTransform
@@ -110,4 +113,22 @@ fun <S> AnimatedContentTransitionScope<S>.slideByIndex(from: Int, to: Int, rtl: 
     return (slideInHorizontally(slide) { if (fromEnd) it / 3 else -it / 3 } + fadeIn(tween(KhazenaMotion.MEDIUM))) togetherWith
         (slideOutHorizontally(slide) { if (fromEnd) -it / 3 else it / 3 } + fadeOut(tween(KhazenaMotion.SHORT))) using
         SizeTransform(clip = false)
+}
+
+/** A header slot that holds [placeholder] until [value] loads, then soft-cross-fades to [content] in the same spot. */
+@Composable
+fun <T : Any> KhazenaLoadingSlot(
+    value: T?,
+    placeholder: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable (T) -> Unit,
+) {
+    AnimatedContent(
+        targetState = value,
+        modifier = modifier,
+        contentKey = { it != null },
+        contentAlignment = Alignment.TopStart,
+        transitionSpec = { softReveal() },
+        label = "loading-slot",
+    ) { loaded -> if (loaded == null) placeholder() else content(loaded) }
 }

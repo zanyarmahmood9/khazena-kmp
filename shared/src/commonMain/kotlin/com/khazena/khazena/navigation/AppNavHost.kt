@@ -10,6 +10,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.animation.EnterTransition
+import com.khazena.khazena.core.designsystem.KhazenaMotion
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
 import androidx.compose.animation.ExitTransition
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -140,13 +144,13 @@ internal fun AppNavHost(
             },
             onSignIn = { navController.navigateOnce(SignInRoute) },
         )
-        // Switching sides is instant: the account ring already animates the change, and a cross-fade
-        // between the two shells lets the window background flash through.
+        // Switching sides: the new shell fades in over the old one, which stays fully opaque underneath until
+        // the fade ends, so the window background never flashes through and the shared header looks still.
         composable<CustomerRoute>(
-            enterTransition = { if (initialState.destination.hasRoute<BusinessRoute>()) EnterTransition.None else null },
+            enterTransition = { if (initialState.destination.hasRoute<BusinessRoute>()) sideSwitchEnter() else null },
             exitTransition = {
                 when {
-                    targetState.destination.hasRoute<BusinessRoute>() -> ExitTransition.None
+                    targetState.destination.hasRoute<BusinessRoute>() -> sideSwitchExit()
                     targetState.destination.isPushedOverTabs() -> pushExit()
                     else -> null
                 }
@@ -185,8 +189,8 @@ internal fun AppNavHost(
             )
         }
         composable<BusinessRoute>(
-            enterTransition = { if (initialState.destination.hasRoute<CustomerRoute>()) EnterTransition.None else null },
-            exitTransition = { if (targetState.destination.hasRoute<CustomerRoute>()) ExitTransition.None else null },
+            enterTransition = { if (initialState.destination.hasRoute<CustomerRoute>()) sideSwitchEnter() else null },
+            exitTransition = { if (targetState.destination.hasRoute<CustomerRoute>()) sideSwitchExit() else null },
         ) { entry ->
             BusinessShell(
                 savedStateHandle = entry.savedStateHandle,
@@ -331,6 +335,13 @@ private fun storeLink(): String =
     if (getPlatform().name.startsWith("Android")) "https://play.google.com/store/apps/details?id=com.khazena.khazena" else "https://apps.apple.com/app/khazena"
 
 // Screens pushed over the customer tabs slide in iOS-style, and Home drifts underneath them.
+private fun sideSwitchEnter(): EnterTransition = fadeIn(tween(SIDE_SWITCH_MILLIS, easing = KhazenaMotion.EmphasizedDecelerate))
+
+// Held opaque for the whole fade, then dropped in one frame once the new side covers it.
+private fun sideSwitchExit(): ExitTransition = fadeOut(tween(durationMillis = 1, delayMillis = SIDE_SWITCH_MILLIS))
+
+private const val SIDE_SWITCH_MILLIS = 380
+
 private fun NavDestination.isPushedOverTabs(): Boolean = isCategoryScreen() || hasRoute<StoreDetailRoute>() || hasRoute<WriteReviewRoute>() ||
     hasRoute<VisitReceiptRoute>() || hasRoute<PaymentReceiptRoute>() || hasRoute<NotificationsRoute>() ||
     hasRoute<PersonalDetailsRoute>() || hasRoute<DeleteAccountRoute>() || hasRoute<AccountDeletedRoute>() ||

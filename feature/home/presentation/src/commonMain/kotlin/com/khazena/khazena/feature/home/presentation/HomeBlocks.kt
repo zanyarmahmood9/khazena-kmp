@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.khazena.khazena.core.designsystem.KhazenaLoadingSlot
 import com.khazena.khazena.core.designsystem.KhazenaRadius
 import com.khazena.khazena.core.designsystem.KhazenaTheme
 import com.khazena.khazena.core.designsystem.component.AccountMode
@@ -49,6 +50,8 @@ import com.khazena.khazena.core.designsystem.component.KhazenaIcons
 import com.khazena.khazena.core.designsystem.component.KhazenaNotificationsButton
 import com.khazena.khazena.core.designsystem.component.KhazenaCityToken
 import com.khazena.khazena.core.designsystem.component.KhazenaSearchField
+import com.khazena.khazena.core.designsystem.component.KhazenaSkeletonText
+import com.khazena.khazena.core.designsystem.component.KhazenaSkeleton
 import com.khazena.khazena.core.designsystem.component.KhazenaLogo
 import com.khazena.khazena.core.designsystem.component.KhazenaWordmark
 import com.khazena.khazena.core.presentation.formatIqd
@@ -106,21 +109,23 @@ internal fun HomeHeader(feed: HomeFeed?, daypart: Daypart, unread: Int, onAction
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
-        if (feed != null) {
-            val city = feed.city.localized()
-            KhazenaCityToken(city, stringResource(Res.string.home_change_city, city), { onAction(HomeAction.OnCityClick) }, Modifier.padding(top = 64.dp))
-        }
+        // While loading, placeholders hold the city and greeting rows; the real ones cross-fade in on the same spot.
+        KhazenaLoadingSlot(
+            value = feed?.city?.localized(),
+            placeholder = { KhazenaSkeleton(Modifier.size(width = 132.dp, height = 21.dp), KhazenaRadius.pill) },
+            modifier = Modifier.padding(top = 64.dp),
+        ) { city -> KhazenaCityToken(city, stringResource(Res.string.home_change_city, city), { onAction(HomeAction.OnCityClick) }) }
         val question = stringResource(Res.string.home_greeting)
         val name = feed?.member?.firstName
         // The search field follows the greeting (178dp in Figma), so a longer greeting
         // in Arabic/Kurdish pushes it down instead of hiding under it.
         Column(Modifier.padding(top = 89.dp)) {
-            Text(
-                if (name == null) question else "${greeting(daypart, name)}\n$question",
-                style = type.headingH1,
-                color = colors.textPrimary,
-                modifier = Modifier.semantics { heading() },
-            )
+            Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
+                KhazenaLoadingSlot(name, placeholder = { KhazenaSkeletonText(type.headingH1, listOf(220.dp)) }) {
+                    Text(greeting(daypart, it), style = type.headingH1, color = colors.textPrimary)
+                }
+                Text(question, style = type.headingH1, color = colors.textPrimary)
+            }
             Spacer(Modifier.height(17.4.dp))
             KhazenaSearchField(stringResource(Res.string.home_search_hint), { onAction(HomeAction.OnSearchClick) })
         }

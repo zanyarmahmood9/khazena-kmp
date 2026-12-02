@@ -50,7 +50,7 @@ class BusinessHomeViewModel(
 
     private fun stateOf(): BusinessHomeState {
         val time = now()
-        return BusinessHomeState(daypart = daypartAt(time.hour), weekday = time.dayOfWeek.ordinal)
+        return BusinessHomeState(daypart = daypartAt(time.hour), weekday = time.dayOfWeek.ordinal, stage = merchant.stage.value)
     }
 
     fun onAction(action: BusinessHomeAction) {
