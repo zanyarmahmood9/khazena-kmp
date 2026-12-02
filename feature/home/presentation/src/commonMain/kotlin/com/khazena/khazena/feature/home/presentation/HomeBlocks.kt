@@ -46,6 +46,8 @@ import com.khazena.khazena.core.designsystem.component.ButtonVariant
 import com.khazena.khazena.core.designsystem.component.KhazenaAccountRing
 import com.khazena.khazena.core.designsystem.component.KhazenaButton
 import com.khazena.khazena.core.designsystem.component.KhazenaIcons
+import com.khazena.khazena.core.designsystem.component.KhazenaNotificationsButton
+import com.khazena.khazena.core.designsystem.component.KhazenaSearchField
 import com.khazena.khazena.core.designsystem.component.KhazenaLogo
 import com.khazena.khazena.core.designsystem.component.KhazenaWordmark
 import com.khazena.khazena.core.presentation.formatIqd
@@ -97,7 +99,12 @@ internal fun HomeHeader(feed: HomeFeed?, daypart: Daypart, unread: Int, onAction
                 contentDescription = stringResource(CoreRes.string.switch_to_business),
                 onClick = { onAction(HomeAction.OnSwitchAccountClick) },
             )
-            NotificationsButton(unread, Modifier.padding(top = 8.dp)) { onAction(HomeAction.OnNotificationsClick) }
+            KhazenaNotificationsButton(
+                unread = unread,
+                label = stringResource(Res.string.home_notifications_unread, unread),
+                onClick = { onAction(HomeAction.OnNotificationsClick) },
+                modifier = Modifier.padding(top = 8.dp),
+            )
         }
         if (feed != null) CityToken(feed.city.localized(), Modifier.padding(top = 64.dp)) { onAction(HomeAction.OnCityClick) }
         val question = stringResource(Res.string.home_greeting)
@@ -112,7 +119,7 @@ internal fun HomeHeader(feed: HomeFeed?, daypart: Daypart, unread: Int, onAction
                 modifier = Modifier.semantics { heading() },
             )
             Spacer(Modifier.height(17.4.dp))
-            SearchField({ onAction(HomeAction.OnSearchClick) })
+            KhazenaSearchField(stringResource(Res.string.home_search_hint), { onAction(HomeAction.OnSearchClick) })
         }
     }
 }
@@ -126,45 +133,6 @@ private fun greeting(daypart: Daypart, name: String): String = stringResource(
     },
     name,
 )
-
-@Composable
-private fun NotificationsButton(unread: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val colors = KhazenaTheme.colors
-    val label = stringResource(Res.string.home_notifications_unread, unread)
-    Box(
-        modifier
-            .size(56.dp)
-            .clearAndSetSemantics {
-                contentDescription = label
-                role = Role.Button
-                onClick { onClick(); true }
-            },
-    ) {
-        Box(
-            Modifier.matchParentSize().clip(CircleShape).background(colors.surfaceCard).clickable(role = Role.Button, onClick = onClick),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(painterResource(KhazenaIcons.Bell), null, Modifier.size(28.6.dp), tint = colors.textPrimary)
-        }
-        if (unread > 0) {
-            Box(
-                Modifier
-                    .offset(x = 38.dp, y = (-4).dp)
-                    .size(22.dp)
-                    .clip(CircleShape)
-                    .background(colors.actionPrimary)
-                    .border(2.5.dp, colors.surfaceBackground, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    unread.coerceAtMost(9).toString(),
-                    style = KhazenaTheme.typography.monoTagS.copy(fontSize = 12.sp, letterSpacing = 0.sp, lineHeight = TextUnit.Unspecified),
-                    color = colors.textPrimary,
-                )
-            }
-        }
-    }
-}
 
 @Composable
 private fun CityToken(city: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
@@ -184,33 +152,6 @@ private fun CityToken(city: String, modifier: Modifier = Modifier, onClick: () -
         Box(Modifier.size(15.dp).background(colors.actionPrimary, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
             Image(painterResource(KhazenaIcons.CaretDownSmall), null, Modifier.size(9.dp))
         }
-    }
-}
-
-@Composable
-private fun SearchField(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = KhazenaTheme.colors
-    val shape = RoundedCornerShape(18.dp)
-    Row(
-        modifier
-            .fillMaxWidth()
-            .height(52.dp)
-            .clip(shape)
-            .background(colors.surfaceCard)
-            .border(1.dp, colors.borderDefault, shape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(start = 17.dp, end = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(painterResource(KhazenaIcons.MagnifyingGlass), null, Modifier.size(20.dp), tint = colors.textPrimary)
-        Text(
-            stringResource(Res.string.home_search_hint),
-            style = KhazenaTheme.typography.bodyM.copy(lineHeight = 19.sp),
-            color = colors.textSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 

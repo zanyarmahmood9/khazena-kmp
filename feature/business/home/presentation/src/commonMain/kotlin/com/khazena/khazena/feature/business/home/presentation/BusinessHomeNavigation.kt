@@ -7,6 +7,16 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object BusinessHomeRoute
 
-fun NavGraphBuilder.businessHomeGraph(onSwitchAccount: () -> Unit, onScanMember: () -> Unit) {
-    composable<BusinessHomeRoute> { BusinessHomeRoot(onSwitchAccount, onScanMember) }
+fun NavGraphBuilder.businessHomeGraph(
+    onSwitchAccount: () -> Unit,
+    onScanMember: () -> Unit,
+    onOpenNotifications: () -> Unit,
+    onOpenServices: () -> Unit,
+    onOpenReports: () -> Unit,
+    onOpenStore: () -> Unit,
+    canSwitchDemoStage: Boolean,
+) {
+    composable<BusinessHomeRoute> {
+        BusinessHomeRoot(onSwitchAccount, onScanMember, onOpenNotifications, onOpenServices, onOpenReports, onOpenStore, canSwitchDemoStage)
+    }
 }

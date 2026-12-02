@@ -1,5 +1,6 @@
 package com.khazena.khazena.core.designsystem.component
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -128,8 +129,10 @@ fun KhazenaTabBar(
     actionLabel: String,
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
+    actionEnabled: Boolean = true,
 ) {
     val colors = KhazenaTheme.colors
+    val actionBackground by animateColorAsState(if (actionEnabled) colors.actionPrimary else colors.borderDefault, label = "tab-action")
     val paper = colors.surfaceBackground
     Row(
         modifier
@@ -183,11 +186,16 @@ fun KhazenaTabBar(
             Modifier
                 .size(62.dp)
                 .clip(KhazenaRadius.pill)
-                .background(colors.actionPrimary)
-                .clickable(role = Role.Button, onClick = onAction),
+                .background(actionBackground)
+                .clickable(enabled = actionEnabled, role = Role.Button, onClick = onAction),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(actionIcon), actionLabel, Modifier.size(26.dp), tint = colors.actionOnPrimary)
+            Icon(
+                painterResource(actionIcon),
+                actionLabel,
+                Modifier.size(26.dp),
+                tint = if (actionEnabled) colors.actionOnPrimary else colors.textSecondary,
+            )
         }
     }
 }

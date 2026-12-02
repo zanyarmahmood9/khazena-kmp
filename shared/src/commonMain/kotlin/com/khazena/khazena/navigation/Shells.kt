@@ -1,5 +1,10 @@
 package com.khazena.khazena.navigation
 
+import org.koin.compose.koinInject
+import com.khazena.khazena.core.domain.merchant.MerchantStage
+import com.khazena.khazena.core.domain.merchant.MerchantRepository
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.SavedStateHandle
 import com.khazena.khazena.core.designsystem.component.KhazenaIcons
@@ -112,15 +117,30 @@ internal fun BusinessShell(
     savedStateHandle: SavedStateHandle,
     onScanMember: () -> Unit,
     onSwitchToPersonal: () -> Unit,
-) = TabShell(
-    tabs = businessTabs,
-    savedStateHandle = savedStateHandle,
-    actionIcon = KhazenaIcons.Scan,
-    actionLabel = stringResource(Res.string.tab_scan_member),
-    onAction = onScanMember,
+    onOpenNotifications: () -> Unit,
+    canSwitchDemoStage: Boolean,
 ) {
-    businessHomeGraph(onSwitchAccount = onSwitchToPersonal, onScanMember = onScanMember)
-    servicesGraph()
-    reportsGraph()
-    storeGraph()
+    val stage by koinInject<MerchantRepository>().stage.collectAsState()
+    TabShell(
+        tabs = businessTabs,
+        savedStateHandle = savedStateHandle,
+        actionIcon = KhazenaIcons.Scan,
+        actionLabel = stringResource(Res.string.tab_scan_member),
+        onAction = onScanMember,
+        // Members can't be scanned until the store is approved (B01a).
+        actionEnabled = stage != MerchantStage.InReview,
+    ) { selectTab ->
+        businessHomeGraph(
+            onSwitchAccount = onSwitchToPersonal,
+            onScanMember = onScanMember,
+            onOpenNotifications = onOpenNotifications,
+            onOpenServices = { selectTab(businessTabs.indexOfFirst { it.route == ServicesRoute }) },
+            onOpenReports = { selectTab(businessTabs.indexOfFirst { it.route == ReportsRoute }) },
+            onOpenStore = { selectTab(businessTabs.indexOfFirst { it.route == StoreRoute }) },
+            canSwitchDemoStage = canSwitchDemoStage,
+        )
+        servicesGraph()
+        reportsGraph()
+        storeGraph()
+    }
 }

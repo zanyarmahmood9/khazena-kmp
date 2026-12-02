@@ -41,6 +41,7 @@ internal fun TabShell(
     actionIcon: DrawableResource,
     actionLabel: String,
     onAction: () -> Unit,
+    actionEnabled: Boolean = true,
     graph: NavGraphBuilder.(selectTab: (Int) -> Unit) -> Unit,
 ) {
     val tabNavController = rememberNavController()
@@ -77,6 +78,7 @@ internal fun TabShell(
             actionIcon = actionIcon,
             actionLabel = actionLabel,
             onAction = onAction,
+            actionEnabled = actionEnabled,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
     }

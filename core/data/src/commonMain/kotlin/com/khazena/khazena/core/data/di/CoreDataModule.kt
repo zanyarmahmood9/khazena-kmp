@@ -6,6 +6,7 @@ import com.khazena.khazena.core.data.demo.DemoMembershipLedger
 import com.khazena.khazena.core.data.demo.DemoReviewLedger
 import com.khazena.khazena.core.data.demo.InMemoryDemoDataSettings
 import com.khazena.khazena.core.data.language.DataStoreLanguageRepository
+import com.khazena.khazena.core.data.merchant.FakeMerchantRepository
 import com.khazena.khazena.core.data.notifications.DataStoreNotificationPreferences
 import com.khazena.khazena.core.data.onboarding.DataStoreOnboardingRepository
 import com.khazena.khazena.core.data.saved.InMemorySavedPlaces
@@ -14,6 +15,7 @@ import com.khazena.khazena.core.domain.appstatus.AppStatusRepository
 import com.khazena.khazena.core.domain.city.CityRepository
 import com.khazena.khazena.core.domain.demo.DemoDataSettings
 import com.khazena.khazena.core.domain.language.LanguageRepository
+import com.khazena.khazena.core.domain.merchant.MerchantRepository
 import com.khazena.khazena.core.domain.notifications.NotificationPreferences
 import com.khazena.khazena.core.domain.onboarding.OnboardingRepository
 import com.khazena.khazena.core.domain.saved.SavedPlaces
@@ -37,4 +39,5 @@ val coreDataModule = module {
     singleOf(::DataStoreOnboardingRepository) bind OnboardingRepository::class
     singleOf(::DataStoreNotificationPreferences) bind NotificationPreferences::class
     singleOf(::DataStoreCityRepository) bind CityRepository::class
+    singleOf(::FakeMerchantRepository) bind MerchantRepository::class
 }

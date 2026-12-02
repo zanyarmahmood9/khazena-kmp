@@ -181,6 +181,8 @@ internal fun AppNavHost(
                     onSideEntered(AppSide.Customer)
                     navController.navigateOnce(CustomerRoute) { popUpTo<BusinessRoute> { inclusive = true } }
                 },
+                onOpenNotifications = { navController.navigateOnce(NotificationsRoute) },
+                canSwitchDemoStage = isDebug,
             )
         }
         scanMeGraph(
