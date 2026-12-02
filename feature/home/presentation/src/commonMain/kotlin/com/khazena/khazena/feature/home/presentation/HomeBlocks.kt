@@ -47,6 +47,7 @@ import com.khazena.khazena.core.designsystem.component.KhazenaAccountRing
 import com.khazena.khazena.core.designsystem.component.KhazenaButton
 import com.khazena.khazena.core.designsystem.component.KhazenaIcons
 import com.khazena.khazena.core.designsystem.component.KhazenaNotificationsButton
+import com.khazena.khazena.core.designsystem.component.KhazenaCityToken
 import com.khazena.khazena.core.designsystem.component.KhazenaSearchField
 import com.khazena.khazena.core.designsystem.component.KhazenaLogo
 import com.khazena.khazena.core.designsystem.component.KhazenaWordmark
@@ -106,7 +107,10 @@ internal fun HomeHeader(feed: HomeFeed?, daypart: Daypart, unread: Int, onAction
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
-        if (feed != null) CityToken(feed.city.localized(), Modifier.padding(top = 64.dp)) { onAction(HomeAction.OnCityClick) }
+        if (feed != null) {
+            val city = feed.city.localized()
+            KhazenaCityToken(city, stringResource(Res.string.home_change_city, city), { onAction(HomeAction.OnCityClick) }, Modifier.padding(top = 64.dp))
+        }
         val question = stringResource(Res.string.home_greeting)
         val name = feed?.member?.firstName
         // The search field follows the greeting (178dp in Figma), so a longer greeting
@@ -133,27 +137,6 @@ private fun greeting(daypart: Daypart, name: String): String = stringResource(
     },
     name,
 )
-
-@Composable
-private fun CityToken(city: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val colors = KhazenaTheme.colors
-    val label = stringResource(Res.string.home_change_city, city)
-    Row(
-        modifier
-            .clip(KhazenaRadius.pill)
-            .background(colors.surfaceBackground)
-            .clickable(role = Role.Button, onClick = onClick)
-            .clearAndSetSemantics { contentDescription = label }
-            .padding(end = 3.dp, top = 3.dp, bottom = 3.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(city.uppercase(), style = KhazenaTheme.typography.monoKicker.copy(lineHeight = TextUnit.Unspecified), color = colors.textPrimary, maxLines = 1)
-        Box(Modifier.size(15.dp).background(colors.actionPrimary, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
-            Image(painterResource(KhazenaIcons.CaretDownSmall), null, Modifier.size(9.dp))
-        }
-    }
-}
 
 @Composable
 internal fun MembershipCard(member: MemberSummary, onAction: (HomeAction) -> Unit, modifier: Modifier = Modifier) {

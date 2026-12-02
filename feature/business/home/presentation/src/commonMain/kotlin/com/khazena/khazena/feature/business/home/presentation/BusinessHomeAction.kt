@@ -12,4 +12,8 @@ sealed interface BusinessHomeAction {
     data object OnOpenReportsClick : BusinessHomeAction
     data object OnOpenStoreClick : BusinessHomeAction
     data object OnDemoStageClick : BusinessHomeAction
+    data object OnCityClick : BusinessHomeAction
+    data class OnCityPick(val id: String) : BusinessHomeAction
+    data object OnUseLocationClick : BusinessHomeAction
+    data object OnCitySheetDismiss : BusinessHomeAction
 }

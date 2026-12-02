@@ -28,6 +28,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.Image
+import com.khazena.khazena.core.designsystem.KhazenaRadius
 import com.khazena.khazena.core.designsystem.KhazenaTheme
 import org.jetbrains.compose.resources.painterResource
 
@@ -95,5 +97,26 @@ fun KhazenaSearchField(hint: String, onClick: () -> Unit, modifier: Modifier = M
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+    }
+}
+
+/** The city kicker with its ember caret under both Home headers; [label] is the spoken "change city" action. */
+@Composable
+fun KhazenaCityToken(city: String, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = KhazenaTheme.colors
+    Row(
+        modifier
+            .clip(KhazenaRadius.pill)
+            .background(colors.surfaceBackground)
+            .clickable(role = Role.Button, onClick = onClick)
+            .clearAndSetSemantics { contentDescription = label }
+            .padding(end = 3.dp, top = 3.dp, bottom = 3.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(city.uppercase(), style = KhazenaTheme.typography.monoKicker.copy(lineHeight = TextUnit.Unspecified), color = colors.textPrimary, maxLines = 1)
+        Box(Modifier.size(15.dp).background(colors.actionPrimary, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+            Image(painterResource(KhazenaIcons.CaretDownSmall), null, Modifier.size(9.dp))
+        }
     }
 }

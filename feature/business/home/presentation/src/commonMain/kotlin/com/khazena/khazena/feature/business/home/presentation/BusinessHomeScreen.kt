@@ -58,6 +58,7 @@ import com.khazena.khazena.core.designsystem.component.KhazenaButton
 import com.khazena.khazena.core.designsystem.component.KhazenaIcons
 import com.khazena.khazena.core.designsystem.component.KhazenaLogo
 import com.khazena.khazena.core.designsystem.component.KhazenaNotificationsButton
+import com.khazena.khazena.core.designsystem.component.KhazenaCityToken
 import com.khazena.khazena.core.designsystem.component.KhazenaSearchField
 import com.khazena.khazena.core.designsystem.component.KhazenaSectionHeader
 import com.khazena.khazena.core.designsystem.component.KhazenaWordmark
@@ -65,6 +66,7 @@ import com.khazena.khazena.core.designsystem.revealOnAppear
 import com.khazena.khazena.core.domain.LocalizedText
 import com.khazena.khazena.core.domain.merchant.MerchantStage
 import com.khazena.khazena.core.presentation.ObserveAsEvents
+import com.khazena.khazena.core.presentation.city.CitySheet
 import com.khazena.khazena.core.presentation.demoPhoto
 import com.khazena.khazena.core.presentation.formatGrouped
 import com.khazena.khazena.core.presentation.formatIqd
@@ -95,6 +97,7 @@ import khazena.feature.business.home.presentation.generated.resources.business_h
 import khazena.feature.business.home.presentation.generated.resources.business_home_greeting_evening
 import khazena.feature.business.home.presentation.generated.resources.business_home_greeting_morning
 import khazena.feature.business.home.presentation.generated.resources.business_home_in_review
+import khazena.feature.business.home.presentation.generated.resources.business_home_change_city
 import khazena.feature.business.home.presentation.generated.resources.business_home_live
 import khazena.feature.business.home.presentation.generated.resources.business_home_no_visits_body
 import khazena.feature.business.home.presentation.generated.resources.business_home_no_visits_title
@@ -103,7 +106,6 @@ import khazena.feature.business.home.presentation.generated.resources.business_h
 import khazena.feature.business.home.presentation.generated.resources.business_home_offer_live_note
 import khazena.feature.business.home.presentation.generated.resources.business_home_offer_seen
 import khazena.feature.business.home.presentation.generated.resources.business_home_offer_title
-import khazena.feature.business.home.presentation.generated.resources.business_home_open_until
 import khazena.feature.business.home.presentation.generated.resources.business_home_post_deal
 import khazena.feature.business.home.presentation.generated.resources.business_home_preview
 import khazena.feature.business.home.presentation.generated.resources.business_home_price_reports
@@ -219,6 +221,14 @@ fun BusinessHomeScreen(
             }
         }
     }
+    state.cities?.let {
+        CitySheet(
+            cities = it,
+            onPick = { id -> onAction(BusinessHomeAction.OnCityPick(id)) },
+            onUseLocation = { onAction(BusinessHomeAction.OnUseLocationClick) },
+            onDismiss = { onAction(BusinessHomeAction.OnCitySheetDismiss) },
+        )
+    }
 }
 
 @Composable
@@ -326,26 +336,23 @@ private fun BusinessHeader(home: BusinessHome?, state: BusinessHomeState, canSwi
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
-        if (home != null) {
-            StoreStatus(
-                home,
-                Weekdays[state.weekday].full.localized(),
-                Modifier.padding(top = 61.dp).then(
-                    // Debug builds: long-press the status to step through B01a, B01b and B01.
-                    if (canSwitchDemoStage) Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { onAction(BusinessHomeAction.OnDemoStageClick) }) } else Modifier,
-                ),
-            )
+        state.city?.let {
+            val city = it.localized()
+            KhazenaCityToken(city, stringResource(Res.string.business_home_change_city, city), { onAction(BusinessHomeAction.OnCityClick) }, Modifier.padding(top = 64.dp))
         }
-        Column(Modifier.padding(top = 92.dp)) {
+        Column(Modifier.padding(top = 89.dp)) {
             val name = home?.storeName?.localized()
             val line = stringResource(if (home?.stage == MerchantStage.InReview) Res.string.business_home_almost_there else Res.string.business_home_ready)
             Text(
                 if (name == null) line else "${greeting(state.daypart, name)}\n$line",
                 style = type.headingH1,
                 color = colors.textPrimary,
-                modifier = Modifier.semantics { heading() },
+                modifier = Modifier.semantics { heading() }.then(
+                    // Debug builds: long-press the greeting to step through B01a, B01b and B01.
+                    if (canSwitchDemoStage) Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { onAction(BusinessHomeAction.OnDemoStageClick) }) } else Modifier,
+                ),
             )
-            Spacer(Modifier.height(19.4.dp))
+            Spacer(Modifier.height(17.4.dp))
             // shortcut: business search has no screen yet; wire it when B03/B04 add one.
             KhazenaSearchField(stringResource(Res.string.business_home_search_hint), { onAction(BusinessHomeAction.OnSearchClick) })
         }
@@ -361,29 +368,6 @@ private fun greeting(daypart: Daypart, name: String): String = stringResource(
     },
     name,
 )
-
-@Composable
-private fun StoreStatus(home: BusinessHome, day: String, modifier: Modifier = Modifier) {
-    val colors = KhazenaTheme.colors
-    val kicker = KhazenaTheme.typography.monoKicker.copy(lineHeight = TextUnit.Unspecified)
-    val inReview = home.stage == MerchantStage.InReview
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("${day.uppercase()} ·", style = kicker, color = colors.textSecondary, maxLines = 1)
-        Row(
-            Modifier.height(22.dp).clip(KhazenaRadius.pill).background(colors.surfaceCard).padding(start = 8.dp, end = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.size(6.dp).background(if (inReview) colors.blockSun else colors.statusLive, CircleShape))
-            Text(
-                (if (inReview) stringResource(Res.string.business_home_in_review) else stringResource(Res.string.business_home_open_until, home.closesAt)).uppercase(),
-                style = kicker,
-                color = colors.textPrimary,
-                maxLines = 1,
-            )
-        }
-    }
-}
 
 @Composable
 private fun ReviewCard(storeName: String, modifier: Modifier = Modifier) {
@@ -937,7 +921,6 @@ private val previewHome = BusinessHome(
     storeName = LocalizedText("ئازمەڕ گریل", "Azmar Grill", "أزمر غريل"),
     photoKey = "photo_azmar",
     stage = MerchantStage.Live,
-    closesAt = "11 PM",
     hours = LocalizedText("", "Sat to Thu, 11 AM to 11 PM", ""),
     setupDone = SetupStep.entries.toSet(),
     today = BusinessToday(18, 312_000, 93_600, 6, 4.8),
