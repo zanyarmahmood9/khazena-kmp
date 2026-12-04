@@ -1,0 +1,37 @@
+<resources>
+    <string name="account_kicker">Account needed</string>
+    <string name="account_title">Create an account to continue.</string>
+    <string name="account_body">Sign in to save your favourite places and get your Scan Me code. It takes a few seconds.</string>
+    <string name="sign_in_apple">Sign in with Apple</string>
+    <string name="sign_in_google">Continue with Google</string>
+    <string name="account_terms">By continuing you agree to the Terms of Service and Privacy Policy.</string>
+    <string name="sign_in">Sign in</string>
+    <string name="update_required_kicker">Update required</string>
+    <string name="update_required_title">Time for a quick update.</string>
+    <string name="update_required_body">This version of Khazena isn’t supported anymore. Update to keep scanning and saving. It takes less than a minute.</string>
+    <string name="update_required_note">Your membership and savings stay exactly as they are</string>
+    <string name="update_optional_kicker">New version · %1$s</string>
+    <string name="update_optional_title">A better Khazena is ready.</string>
+    <string name="update_now">Update now</string>
+    <string name="update_later">Later</string>
+    <string name="update_benefit_scan">Faster scanning</string>
+    <string name="update_benefit_scan_body">Your code shows up instantly at the counter</string>
+    <string name="update_benefit_offers">Clearer member offers</string>
+    <string name="update_benefit_offers_body">See exactly what each place gives you</string>
+    <string name="update_benefit_safer">Safer codes</string>
+    <string name="update_benefit_safer_body">New security that keeps your savings yours</string>
+    <string name="maintenance_kicker">Under maintenance</string>
+    <string name="maintenance_title">We’re tuning things up.</string>
+    <string name="maintenance_back_at">Khazena is down for a short, planned update. We’ll be back around %1$s, usually sooner.</string>
+    <string name="maintenance_safe">Everything of yours is safe</string>
+    <string name="maintenance_membership">Membership</string>
+    <string name="maintenance_receipts">Receipts</string>
+    <string name="maintenance_savings">Savings</string>
+    <string name="maintenance_try_again">Try again</string>
+    <string name="maintenance_updates">Updates on Instagram · @khazena.app</string>
+    <string name="maintenance_soon">Be back soon</string>
+    <string name="error_kicker">Something went wrong</string>
+    <string name="error_title">That didn’t go as planned.</string>
+    <string name="error_body">We couldn’t load this right now. It’s on our side, not yours. Give it another try in a moment.</string>
+    <string name="error_go_home">Go to Home</string>
+</resources>

@@ -1,0 +1,38 @@
+<!-- DRAFT: needs native review -->
+<resources>
+    <string name="account_kicker">الحساب مطلوب</string>
+    <string name="account_title">أنشئ حسابًا للمتابعة.</string>
+    <string name="account_body">سجّل الدخول لحفظ أماكنك المفضلة والحصول على رمز «امسح رمزي». يستغرق الأمر ثوانٍ فقط.</string>
+    <string name="sign_in_apple">تسجيل الدخول باستخدام Apple</string>
+    <string name="sign_in_google">المتابعة باستخدام Google</string>
+    <string name="account_terms">بالمتابعة، فإنك توافق على شروط الخدمة وسياسة الخصوصية.</string>
+    <string name="sign_in">تسجيل الدخول</string>
+    <string name="update_required_kicker">التحديث مطلوب</string>
+    <string name="update_required_title">حان وقت تحديث سريع.</string>
+    <string name="update_required_body">هذا الإصدار من خزينة لم يعد مدعوماً. حدّث التطبيق لتواصل المسح والتوفير. يستغرق أقل من دقيقة.</string>
+    <string name="update_required_note">عضويتك ومدخراتك تبقى كما هي تماماً</string>
+    <string name="update_optional_kicker">إصدار جديد · %1$s</string>
+    <string name="update_optional_title">خزينة أفضل جاهزة.</string>
+    <string name="update_now">حدّث الآن</string>
+    <string name="update_later">لاحقاً</string>
+    <string name="update_benefit_scan">مسح أسرع</string>
+    <string name="update_benefit_scan_body">يظهر رمزك فوراً عند الكاشير</string>
+    <string name="update_benefit_offers">عروض أوضح للأعضاء</string>
+    <string name="update_benefit_offers_body">اعرف بالضبط ما يقدمه لك كل مكان</string>
+    <string name="update_benefit_safer">رموز أكثر أماناً</string>
+    <string name="update_benefit_safer_body">حماية جديدة تحفظ مدخراتك لك</string>
+    <string name="maintenance_kicker">تحت الصيانة</string>
+    <string name="maintenance_title">نقوم ببعض التحسينات.</string>
+    <string name="maintenance_back_at">خزينة متوقفة لتحديث قصير ومخطط. سنعود حوالي %1$s، وغالباً قبل ذلك.</string>
+    <string name="maintenance_safe">كل ما يخصك بأمان</string>
+    <string name="maintenance_membership">العضوية</string>
+    <string name="maintenance_receipts">الإيصالات</string>
+    <string name="maintenance_savings">المدخرات</string>
+    <string name="maintenance_try_again">حاول مجدداً</string>
+    <string name="maintenance_updates">التحديثات على إنستغرام · @khazena.app</string>
+    <string name="maintenance_soon">سنعود قريباً</string>
+    <string name="error_kicker">حدث خطأ ما</string>
+    <string name="error_title">لم يجرِ الأمر كما خططنا.</string>
+    <string name="error_body">تعذّر تحميل هذا الآن. المشكلة من جهتنا لا من جهتك. حاول مرة أخرى بعد قليل.</string>
+    <string name="error_go_home">الذهاب إلى الرئيسية</string>
+</resources>

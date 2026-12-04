@@ -1,0 +1,37 @@
+<resources>
+    <string name="scanme_title">Scan Me</string>
+    <string name="scanme_brightness">Brightness 100%</string>
+    <string name="scanme_expires_in">Expires in</string>
+    <string name="scanme_expired">Expired</string>
+    <plurals name="scanme_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="scanme_plan_expired">%1$s · Expired</string>
+    <string name="scanme_qr_description">Your member QR code</string>
+    <string name="scanme_code">Code</string>
+    <string name="scanme_generating">Generating new code…</string>
+    <string name="scanme_tip_live">Show this live code to the cashier. Screenshots won’t work — the code and border keep changing.</string>
+    <string name="scanme_tip_scanned">Keep this screen open. Your receipt lands in Wallet as soon as the cashier creates it.</string>
+    <string name="scanme_verified">Verified</string>
+    <string name="scanme_inactive">Inactive</string>
+    <string name="scanme_scanned_by">Scanned by %1$s</string>
+    <string name="scanme_discount_verified">Discount verified · %1$d% off</string>
+    <string name="scanme_scanned_body">The cashier is adding your bill. Your receipt will show up here.</string>
+    <string name="scanme_qr_locked">QR locked</string>
+    <string name="scanme_expired_title">Your membership has expired</string>
+    <string name="scanme_expired_body">Merchants can’t apply discounts until you renew. Your history is safe.</string>
+    <string name="scanme_renew">Renew Membership</string>
+    <string name="scanme_renew_offer">%1$s from %2$s · %3$d% off</string>
+    <string name="scanme_visit_title">Visit confirmed!</string>
+    <string name="scanme_visit_body">%1$s confirmed your bill. Your review now counts as a verified visit.</string>
+    <string name="scanme_visit_paid">IQD paid</string>
+    <string name="scanme_visit_saved">IQD saved</string>
+    <string name="scanme_visit_percent">%1$d%</string>
+    <string name="scanme_visit_discount">Discount</string>
+    <string name="scanme_visit_tap_to_rate">Tap to rate</string>
+    <string name="scanme_visit_star">Rate %1$d out of 5</string>
+    <string name="scanme_visit_write_review">Write a review</string>
+    <string name="scanme_visit_later">Maybe later</string>
+    <string name="scanme_visit_footnote">You can review this visit for 7 days from Wallet › Recent visits.</string>
+</resources>

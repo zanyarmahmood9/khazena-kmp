@@ -1,0 +1,33 @@
+<resources>
+    <string name="search_title">گەڕان</string>
+    <string name="search_placeholder">گەڕان بۆ چێشتخانە، دوکان، خزمەتگوزاری…</string>
+    <string name="search_clear">سڕینەوەی گەڕان</string>
+    <string name="search_cancel">هەڵوەشاندنەوە</string>
+    <string name="search_recent">گەڕانە نوێیەکان</string>
+    <string name="search_clear_all">سڕینەوەی هەموو</string>
+    <string name="search_recent_note">تەنها لەسەر ئەم مۆبایلە هەڵدەگیرێت</string>
+    <string name="search_remove_recent">لابردنی %1$s</string>
+    <string name="search_trending">باو لە %1$s</string>
+    <string name="search_trend_meta">تا %%1$d داشکاندن · %2$d شوێن</string>
+    <string name="search_categories">بینینی پۆلەکان</string>
+    <string name="search_see_all">هەمووی</string>
+    <string name="search_filter_open">ئێستا کراوەیە</string>
+    <string name="search_filter_distance">دووری</string>
+    <string name="search_filter_rating">هەڵسەنگاندن ٤+</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d ئەنجام بۆ «%2$s»</item>
+        <item quantity="other">%1$d ئەنجام بۆ «%2$s»</item>
+    </plurals>
+    <string name="search_sort_discount">زۆرترین داشکاندن</string>
+    <string name="search_sort_nearest">نزیکترین سەرەتا</string>
+    <string name="search_top_match">باشترین ئەنجام</string>
+    <string name="search_exact_match">ناوەکە ڕێک دەگونجێت</string>
+    <string name="search_more_results">ئەنجامی زیاتر</string>
+    <string name="search_more_by_discount">· زۆرترین داشکاندن سەرەتا</string>
+    <string name="search_more_by_distance">· نزیکترین سەرەتا</string>
+    <string name="search_save">%%1$d پاشەکەوت</string>
+    <string name="search_empty_badge">هیچ نییە</string>
+    <string name="search_empty_title">هیچ ئەنجامێک بۆ «%1$s» نییە.</string>
+    <string name="search_empty_body">شوێن یان خزمەتگوزارییەک بەو ناوە لە %1$s نەدۆزرایەوە. ڕێنووسەکە بپشکنە، وشەیەکی تر تاقی بکەرەوە یان بە پۆل بگەڕێ.</string>
+    <string name="search_try">ئەمانە تاقی بکەرەوە</string>
+</resources>
