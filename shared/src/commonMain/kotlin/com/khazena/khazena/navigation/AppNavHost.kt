@@ -36,6 +36,11 @@ import com.khazena.khazena.feature.business.scan.presentation.scanMemberGraph
 import com.khazena.khazena.feature.business.services.presentation.ServiceCategoriesRoute
 import com.khazena.khazena.feature.business.services.presentation.ServiceEditorRoute
 import com.khazena.khazena.feature.business.services.presentation.isServiceScreen
+import com.khazena.khazena.feature.business.profile.presentation.BusinessClosedRoute
+import com.khazena.khazena.feature.business.profile.presentation.CloseBusinessRoute
+import com.khazena.khazena.feature.business.profile.presentation.StorePhotosRoute
+import com.khazena.khazena.feature.business.profile.presentation.isStoreScreen
+import com.khazena.khazena.feature.business.profile.presentation.storeScreensGraph
 import com.khazena.khazena.feature.business.services.presentation.serviceScreensGraph
 import com.khazena.khazena.feature.chooseside.presentation.ChooseSideRoute
 import com.khazena.khazena.feature.chooseside.presentation.chooseSideGraph
@@ -199,11 +204,14 @@ internal fun AppNavHost(
             exitTransition = {
                 when {
                     targetState.destination.hasRoute<CustomerRoute>() -> sideSwitchExit()
-                    targetState.destination.isServiceScreen() -> pushExit()
+                    targetState.destination.isServiceScreen() || targetState.destination.isStoreScreen() || targetState.destination.hasRoute<HelpRoute>() -> pushExit()
                     else -> null
                 }
             },
-            popEnterTransition = { if (initialState.destination.isServiceScreen()) pushPopEnter() else null },
+            popEnterTransition = {
+                val from = initialState.destination
+                if (from.isServiceScreen() || from.isStoreScreen() || from.hasRoute<HelpRoute>()) pushPopEnter() else null
+            },
         ) { entry ->
             BusinessShell(
                 savedStateHandle = entry.savedStateHandle,
@@ -217,9 +225,20 @@ internal fun AppNavHost(
                 onAddService = { navController.navigateOnce(ServiceEditorRoute()) },
                 onEditService = { navController.navigateOnce(ServiceEditorRoute(it)) },
                 onManageCategories = { navController.navigateOnce(ServiceCategoriesRoute) },
+                onOpenStoreScreen = { navController.navigateOnce(it) },
+                onOpenHelp = { navController.navigateOnce(HelpRoute) },
                 canSwitchDemoStage = isDebug,
             )
         }
+        storeScreensGraph(
+            onBack = navController::navigateUpOnce,
+            onOpenPhotos = { navController.navigateOnce(StorePhotosRoute) },
+            onClosed = { navController.navigateOnce(BusinessClosedRoute) { popUpTo<CloseBusinessRoute> { inclusive = true } } },
+            onGoToPersonal = {
+                onSideEntered(AppSide.Customer)
+                navController.navigateOnce(CustomerRoute) { popUpTo<BusinessRoute> { inclusive = true } }
+            },
+        )
         serviceScreensGraph(
             onBack = navController::navigateUpOnce,
             onManageCategories = { navController.navigateOnce(ServiceCategoriesRoute) },

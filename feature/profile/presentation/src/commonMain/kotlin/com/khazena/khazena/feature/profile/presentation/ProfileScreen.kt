@@ -1,5 +1,14 @@
 package com.khazena.khazena.feature.profile.presentation
 
+import com.khazena.khazena.core.designsystem.component.KhazenaSettingsGroup
+import com.khazena.khazena.core.designsystem.component.KhazenaSettingsCard
+import com.khazena.khazena.core.designsystem.component.KhazenaSettingsDivider
+import com.khazena.khazena.core.designsystem.component.KhazenaSettingsRow
+import com.khazena.khazena.core.designsystem.component.KhazenaSessionRow
+import com.khazena.khazena.core.designsystem.component.KhazenaSettingsToggleRow
+import com.khazena.khazena.core.designsystem.component.KhazenaRowBadge
+import com.khazena.khazena.core.designsystem.component.KhazenaOnlineBadge
+import com.khazena.khazena.core.designsystem.component.KhazenaSettingsDefaults
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -172,23 +181,23 @@ fun ProfileScreen(
                     actionLabel = stringResource(Res.string.profile_signed_out_action),
                     onAction = { onAction(ProfileAction.OnSignInClick) },
                 )
-                Group(stringResource(Res.string.group_preferences)) { PreferenceRows(state, null, onAction) }
+                KhazenaSettingsGroup(stringResource(Res.string.group_preferences)) { PreferenceRows(state, null, onAction) }
             }
         },
         footer = {
             if (isDebug) {
-                Card {
-                    SettingsRow(KhazenaIcons.Info, stringResource(Res.string.demo_data), state.demoMode.name) { onAction(ProfileAction.OnDemoModeClick) }
-                    RowDivider()
-                    SettingsRow(
+                KhazenaSettingsCard {
+                    KhazenaSettingsRow(KhazenaIcons.Info, stringResource(Res.string.demo_data), state.demoMode.name) { onAction(ProfileAction.OnDemoModeClick) }
+                    KhazenaSettingsDivider()
+                    KhazenaSettingsRow(
                         KhazenaIcons.UserBold,
                         stringResource(Res.string.demo_session),
                         stringResource(if (state.isSignedIn) Res.string.demo_signed_in else Res.string.demo_signed_out),
                     ) { onAction(ProfileAction.OnDemoSessionClick) }
-                    RowDivider()
-                    SettingsRow(KhazenaIcons.WarningBold, stringResource(Res.string.demo_app_status), null) { onAction(ProfileAction.OnDemoAppStatusClick) }
-                    RowDivider()
-                    SettingsRow(KhazenaIcons.ListBullets, stringResource(Res.string.component_gallery), null) { onAction(ProfileAction.OnGalleryClick) }
+                    KhazenaSettingsDivider()
+                    KhazenaSettingsRow(KhazenaIcons.WarningBold, stringResource(Res.string.demo_app_status), null) { onAction(ProfileAction.OnDemoAppStatusClick) }
+                    KhazenaSettingsDivider()
+                    KhazenaSettingsRow(KhazenaIcons.ListBullets, stringResource(Res.string.component_gallery), null) { onAction(ProfileAction.OnGalleryClick) }
                 }
             }
             Text(
@@ -216,52 +225,52 @@ fun ProfileScreen(
 private fun SignedInContent(profile: UserProfile, state: ProfileState, onAction: (ProfileAction) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         IdentityCard(profile, state.today, Modifier.revealOnAppear(0)) { onAction(ProfileAction.OnPersonalDetailsClick) }
-        Group(stringResource(Res.string.group_account), Modifier.revealOnAppear(1)) {
-            SettingsRow(KhazenaIcons.UserBold, stringResource(Res.string.row_personal)) { onAction(ProfileAction.OnPersonalDetailsClick) }
-            RowDivider()
-            SettingsRow(
+        KhazenaSettingsGroup(stringResource(Res.string.group_account), Modifier.revealOnAppear(1)) {
+            KhazenaSettingsRow(KhazenaIcons.UserBold, stringResource(Res.string.row_personal)) { onAction(ProfileAction.OnPersonalDetailsClick) }
+            KhazenaSettingsDivider()
+            KhazenaSettingsRow(
                 KhazenaIcons.ReceiptBold,
                 stringResource(Res.string.row_orders),
                 pluralStringResource(Res.plurals.row_orders_value, profile.stats.visits, profile.stats.visits),
             ) { onAction(ProfileAction.OnOrderHistoryClick) }
-            RowDivider()
-            SettingsRow(KhazenaIcons.HeartBold, stringResource(Res.string.row_saved), formatGrouped(profile.stats.savedPlaces.toLong())) {
+            KhazenaSettingsDivider()
+            KhazenaSettingsRow(KhazenaIcons.HeartBold, stringResource(Res.string.row_saved), formatGrouped(profile.stats.savedPlaces.toLong())) {
                 onAction(ProfileAction.OnSavedPlacesClick)
             }
-            RowDivider()
-            SettingsRow(KhazenaIcons.CreditCardBold, stringResource(Res.string.row_membership)) { onAction(ProfileAction.OnMembershipClick) }
-            RowDivider()
-            SettingsRow(
+            KhazenaSettingsDivider()
+            KhazenaSettingsRow(KhazenaIcons.CreditCardBold, stringResource(Res.string.row_membership)) { onAction(ProfileAction.OnMembershipClick) }
+            KhazenaSettingsDivider()
+            KhazenaSettingsRow(
                 KhazenaIcons.GiftBold,
                 stringResource(Res.string.row_invite),
-                tile = RowTile.Sun,
-                trailing = { SunBadge(pluralStringResource(Res.plurals.row_invite_badge, state.inviteSeatsLeft, state.inviteSeatsLeft)) },
+                tile = KhazenaSettingsDefaults.SunTile,
+                trailing = { KhazenaRowBadge(container = KhazenaTheme.colors.blockSun, label = pluralStringResource(Res.plurals.row_invite_badge, state.inviteSeatsLeft, state.inviteSeatsLeft)) },
             ) { onAction(ProfileAction.OnInviteClick) }
         }
-        Group(stringResource(Res.string.group_preferences), Modifier.revealOnAppear(2)) { PreferenceRows(state, profile, onAction) }
-        Group(stringResource(Res.string.group_support), Modifier.revealOnAppear(3)) {
-            SettingsRow(KhazenaIcons.Question, stringResource(Res.string.row_help)) { onAction(ProfileAction.OnHelpClick) }
-            RowDivider()
-            SettingsRow(
+        KhazenaSettingsGroup(stringResource(Res.string.group_preferences), Modifier.revealOnAppear(2)) { PreferenceRows(state, profile, onAction) }
+        KhazenaSettingsGroup(stringResource(Res.string.group_support), Modifier.revealOnAppear(3)) {
+            KhazenaSettingsRow(KhazenaIcons.Question, stringResource(Res.string.row_help)) { onAction(ProfileAction.OnHelpClick) }
+            KhazenaSettingsDivider()
+            KhazenaSettingsRow(
                 KhazenaIcons.ChatCircleBold,
                 stringResource(Res.string.row_contact),
-                trailing = { OnlineBadge(stringResource(Res.string.row_online)) },
+                trailing = { KhazenaOnlineBadge(stringResource(Res.string.row_online)) },
             ) { onAction(ProfileAction.OnContactClick) }
-            RowDivider()
-            SettingsRow(KhazenaIcons.FileBold, stringResource(Res.string.row_terms)) { onAction(ProfileAction.OnTermsClick) }
+            KhazenaSettingsDivider()
+            KhazenaSettingsRow(KhazenaIcons.FileBold, stringResource(Res.string.row_terms)) { onAction(ProfileAction.OnTermsClick) }
         }
-        Group(stringResource(Res.string.group_business), Modifier.revealOnAppear(4)) {
-            SettingsRow(
+        KhazenaSettingsGroup(stringResource(Res.string.group_business), Modifier.revealOnAppear(4)) {
+            KhazenaSettingsRow(
                 KhazenaIcons.StorefrontBold,
                 stringResource(Res.string.row_merchant),
-                tile = RowTile.Sun,
-                trailing = { SunBadge(stringResource(Res.string.row_free)) },
+                tile = KhazenaSettingsDefaults.SunTile,
+                trailing = { KhazenaRowBadge(container = KhazenaTheme.colors.blockSun, label = stringResource(Res.string.row_free)) },
             ) { onAction(ProfileAction.OnJoinAsMerchantClick) }
         }
-        Card(Modifier.revealOnAppear(5)) {
-            SessionRow(KhazenaIcons.SignOut, stringResource(Res.string.log_out), danger = false) { onAction(ProfileAction.OnLogOutClick) }
-            RowDivider()
-            SessionRow(KhazenaIcons.Trash, stringResource(Res.string.delete_account), danger = true) { onAction(ProfileAction.OnDeleteAccountClick) }
+        KhazenaSettingsCard(Modifier.revealOnAppear(5)) {
+            KhazenaSessionRow(KhazenaIcons.SignOut, stringResource(Res.string.log_out), danger = false) { onAction(ProfileAction.OnLogOutClick) }
+            KhazenaSettingsDivider()
+            KhazenaSessionRow(KhazenaIcons.Trash, stringResource(Res.string.delete_account), danger = true) { onAction(ProfileAction.OnDeleteAccountClick) }
         }
     }
 }
@@ -298,27 +307,19 @@ private fun ProfileSkeleton() {
 
 @Composable
 private fun ColumnScope.PreferenceRows(state: ProfileState, profile: UserProfile?, onAction: (ProfileAction) -> Unit) {
-    SettingsRow(KhazenaIcons.GlobeBold, stringResource(Res.string.row_language), state.language?.nativeName) { onAction(ProfileAction.OnLanguageClick) }
-    RowDivider()
+    KhazenaSettingsRow(KhazenaIcons.GlobeBold, stringResource(Res.string.row_language), state.language?.nativeName) { onAction(ProfileAction.OnLanguageClick) }
+    KhazenaSettingsDivider()
     if (profile != null) {
-        SettingsRow(KhazenaIcons.MapPinBold, stringResource(Res.string.row_city), profile.details.city.localized()) { onAction(ProfileAction.OnCityClick) }
-        RowDivider()
+        KhazenaSettingsRow(KhazenaIcons.MapPinBold, stringResource(Res.string.row_city), profile.details.city.localized()) { onAction(ProfileAction.OnCityClick) }
+        KhazenaSettingsDivider()
     }
-    ToggleRow(KhazenaIcons.BellBold, stringResource(Res.string.notifications), state.notificationsEnabled) {
+    KhazenaSettingsToggleRow(KhazenaIcons.BellBold, stringResource(Res.string.notifications), state.notificationsEnabled) {
         onAction(ProfileAction.OnNotificationsToggle(it))
     }
 }
 
 // Figma 05a type, read from the file: titles Instrument Medium 15, values Medium 13, badges DM Mono 11 at 2%.
-private val RowTitle @Composable get() = KhazenaTheme.typography.bodyM.copy(fontWeight = FontWeight.Medium, lineHeight = 18.sp)
-private val RowValue @Composable get() = KhazenaTheme.typography.labelSMedium
-private val BadgeText @Composable get() = KhazenaTheme.typography.monoTag.copy(fontSize = 11.sp, lineHeight = 14.sp)
-private val ChevronColor = Color(0xFFB5AEA3)
-private val SunTint = Color(0xFFFFF0C2)
-private val DangerTint = Color(0xFFFDE8E8)
-private val TileShape = RoundedCornerShape(12.dp)
-
-private enum class RowTile { Plain, Sun }
+private val TileShape = KhazenaSettingsDefaults.TileShape
 
 @Composable
 private fun IdentityCard(profile: UserProfile, today: LocalDate, modifier: Modifier = Modifier, onEdit: () -> Unit) {
@@ -451,117 +452,6 @@ private fun StatDivider() = Box(Modifier.width(1.dp).height(34.dp).background(Kh
 internal fun compactIqd(iqd: Long): String {
     val tenths = (iqd + 50) / 100
     return if (tenths % 10 == 0L) "${tenths / 10}k" else "${tenths / 10}.${tenths % 10}k"
-}
-
-@Composable
-private fun Group(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            title.uppercase(),
-            style = KhazenaTheme.typography.monoKicker,
-            color = KhazenaTheme.colors.textSecondary,
-            modifier = Modifier.padding(start = 2.dp).semantics { heading() },
-        )
-        Card(content = content)
-    }
-}
-
-@Composable
-private fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.fillMaxWidth().clip(KhazenaRadius.card).background(KhazenaTheme.colors.surfaceCard).padding(6.dp), content = content)
-}
-
-@Composable
-private fun RowDivider() = HorizontalDivider(thickness = 1.dp, color = KhazenaTheme.colors.borderDefault)
-
-@Composable
-private fun SettingsRow(
-    icon: DrawableResource,
-    title: String,
-    value: String? = null,
-    tile: RowTile = RowTile.Plain,
-    trailing: (@Composable () -> Unit)? = null,
-    onClick: () -> Unit,
-) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .clip(KhazenaRadius.sm)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(start = 10.dp, end = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RowIcon(icon, if (tile == RowTile.Sun) SunTint else KhazenaTheme.colors.surfaceTile, KhazenaTheme.colors.textPrimary)
-        Text(title, style = RowTitle, color = KhazenaTheme.colors.textPrimary, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (value != null) Text(value, style = RowValue, color = KhazenaTheme.colors.textSecondary, maxLines = 1)
-        trailing?.invoke()
-        Icon(painterResource(KhazenaIcons.CaretRightBold), null, Modifier.size(14.dp), tint = ChevronColor)
-    }
-}
-
-@Composable
-private fun SessionRow(icon: DrawableResource, title: String, danger: Boolean, onClick: () -> Unit) {
-    val colors = KhazenaTheme.colors
-    val tint = if (danger) colors.textDanger else colors.textPrimary
-    Row(
-        Modifier.fillMaxWidth().height(60.dp).clip(KhazenaRadius.sm).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RowIcon(icon, if (danger) DangerTint else colors.surfaceTile, tint)
-        Text(title, style = RowTitle.copy(fontWeight = FontWeight.SemiBold), color = tint, modifier = Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun ToggleRow(icon: DrawableResource, title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .clip(KhazenaRadius.sm)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
-            .padding(start = 10.dp, end = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RowIcon(icon, KhazenaTheme.colors.surfaceTile, KhazenaTheme.colors.textPrimary)
-        Text(title, style = RowTitle, color = KhazenaTheme.colors.textPrimary, modifier = Modifier.weight(1f))
-        KhazenaToggle(checked, onCheckedChange, Modifier.clearAndSetSemantics {})
-    }
-}
-
-@Composable
-private fun RowIcon(icon: DrawableResource, container: Color, tint: Color) {
-    Box(Modifier.size(36.dp).clip(TileShape).background(container), contentAlignment = Alignment.Center) {
-        Icon(painterResource(icon), null, Modifier.size(18.dp), tint = tint)
-    }
-}
-
-@Composable
-private fun SunBadge(label: String) {
-    Text(
-        label,
-        style = BadgeText,
-        color = KhazenaTheme.colors.textPrimary,
-        maxLines = 1,
-        modifier = Modifier.clip(KhazenaRadius.pill).background(KhazenaTheme.colors.blockSun).padding(horizontal = 8.dp, vertical = 3.dp),
-    )
-}
-
-@Composable
-private fun OnlineBadge(label: String) {
-    val colors = KhazenaTheme.colors
-    Row(
-        Modifier.height(24.dp).clip(KhazenaRadius.pill).background(colors.surfaceTile).padding(horizontal = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(6.dp).background(colors.statusLive, CircleShape))
-        Text(label.uppercase(), style = KhazenaTheme.typography.monoKicker, color = colors.textPrimary, maxLines = 1)
-    }
 }
 
 private val previewProfile = UserProfile(

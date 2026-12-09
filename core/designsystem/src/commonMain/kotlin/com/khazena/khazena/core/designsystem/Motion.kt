@@ -132,3 +132,19 @@ fun <T : Any> KhazenaLoadingSlot(
         label = "loading-slot",
     ) { loaded -> if (loaded == null) placeholder() else content(loaded) }
 }
+
+/** Springs a sheet's art in from 80% once the sheet has started to rise (B02f to h, B05h). */
+@Composable
+fun Modifier.popIn(): Modifier {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay(KhazenaMotion.SHORT.milliseconds)
+        progress.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow))
+    }
+    return graphicsLayer {
+        val p = progress.value
+        alpha = p.coerceIn(0f, 1f)
+        scaleX = 0.8f + 0.2f * p
+        scaleY = 0.8f + 0.2f * p
+    }
+}

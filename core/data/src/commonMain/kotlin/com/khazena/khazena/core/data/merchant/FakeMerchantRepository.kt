@@ -12,5 +12,7 @@ class FakeMerchantRepository : MerchantRepository {
     private val _stage = MutableStateFlow(MerchantStage.Live)
     override val stage: StateFlow<MerchantStage> = _stage.asStateFlow()
 
+    override fun closeStore() = _stage.update { MerchantStage.InReview }
+
     override fun showNextDemoStage() = _stage.update { MerchantStage.entries[(it.ordinal + 1) % MerchantStage.entries.size] }
 }

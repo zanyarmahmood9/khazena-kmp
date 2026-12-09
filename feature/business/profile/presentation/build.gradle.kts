@@ -6,6 +6,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.feature.business.profile.domain)
+            implementation(projects.feature.business.services.domain)
         }
     }
 }

@@ -83,6 +83,7 @@ import com.khazena.khazena.core.designsystem.component.IconButtonStyle
 import com.khazena.khazena.core.designsystem.component.KhazenaButton
 import com.khazena.khazena.core.designsystem.component.KhazenaFilterChip
 import com.khazena.khazena.core.designsystem.component.KhazenaIcons
+import com.khazena.khazena.core.designsystem.component.KhazenaKeypad
 import com.khazena.khazena.core.designsystem.component.KhazenaSearchField
 import com.khazena.khazena.core.designsystem.component.KhazenaTopBar
 import com.khazena.khazena.core.designsystem.pressScale
@@ -236,47 +237,13 @@ private fun NoMenuNote(modifier: Modifier, onClick: () -> Unit) {
     }
 }
 
-private val KeyRows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("000", "0", null))
-
 @Composable
-private fun Keypad(modifier: Modifier, onAction: (BillAction) -> Unit) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        KeyRows.forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                row.forEach { key ->
-                    if (key != null) {
-                        Key(Modifier.weight(1f), KhazenaTheme.colors.surfaceCard, { onAction(BillAction.OnKey(key)) }) {
-                            Text(key, style = KhazenaTheme.typography.headingH3.copy(fontSize = 24.sp), color = KhazenaTheme.colors.textPrimary)
-                        }
-                    } else {
-                        val delete = stringResource(Res.string.bill_delete)
-                        Key(Modifier.weight(1f).semantics { contentDescription = delete }, KhazenaTheme.colors.surfaceTile, { onAction(BillAction.OnDeleteKey) }) {
-                            Icon(painterResource(KhazenaIcons.BackspaceBold), null, Modifier.size(22.dp), tint = KhazenaTheme.colors.textPrimary)
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Key(modifier: Modifier, background: Color, onClick: () -> Unit, content: @Composable () -> Unit) {
-    val haptics = LocalHapticFeedback.current
-    val interaction = remember { MutableInteractionSource() }
-    Box(
-        modifier
-            .pressScale(interaction, 0.94f)
-            .height(58.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(background)
-            .clickable(interaction, null, role = Role.Button) {
-                haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                onClick()
-            },
-        contentAlignment = Alignment.Center,
-    ) { content() }
-}
+private fun Keypad(modifier: Modifier, onAction: (BillAction) -> Unit) = KhazenaKeypad(
+    onKey = { onAction(BillAction.OnKey(it)) },
+    onDelete = { onAction(BillAction.OnDeleteKey) },
+    deleteLabel = stringResource(Res.string.bill_delete),
+    modifier = modifier,
+)
 
 // B02d
 @Composable

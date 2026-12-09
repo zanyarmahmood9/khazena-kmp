@@ -131,6 +131,23 @@ import khazena.core.designsystem.generated.resources.ic_grip
 import khazena.core.designsystem.generated.resources.ic_b_keyboard
 import khazena.core.designsystem.generated.resources.ic_b_backspace
 import khazena.core.designsystem.generated.resources.ic_b_minus
+import khazena.core.designsystem.generated.resources.ic_b_arrows_left_right
+import khazena.core.designsystem.generated.resources.ic_b_image
+import khazena.core.designsystem.generated.resources.ic_b_calendar_blank
+import khazena.core.designsystem.generated.resources.ic_b_arrows_out_cardinal
+import khazena.core.designsystem.generated.resources.ic_b_upload_simple
+import khazena.core.designsystem.generated.resources.ic_b_fork_knife
+import khazena.core.designsystem.generated.resources.ic_b_coffee
+import khazena.core.designsystem.generated.resources.ic_b_cake
+import khazena.core.designsystem.generated.resources.ic_b_hamburger
+import khazena.core.designsystem.generated.resources.ic_b_pizza
+import khazena.core.designsystem.generated.resources.ic_b_scissors
+import khazena.core.designsystem.generated.resources.ic_b_barbell
+import khazena.core.designsystem.generated.resources.ic_b_percent
+import khazena.core.designsystem.generated.resources.ic_b_money
+import khazena.core.designsystem.generated.resources.ic_b_file_text
+import khazena.core.designsystem.generated.resources.ic_b_file_arrow_up
+import khazena.core.designsystem.generated.resources.ic_b_signature
 import khazena.core.designsystem.generated.resources.ic_eye_slash
 import khazena.core.designsystem.generated.resources.ic_plus_line
 import khazena.core.designsystem.generated.resources.ic_squares_four_line
@@ -259,6 +276,23 @@ object KhazenaIcons {
     val KeyboardBold = Res.drawable.ic_b_keyboard
     val BackspaceBold = Res.drawable.ic_b_backspace
     val MinusBold = Res.drawable.ic_b_minus
+    val ArrowsLeftRightBold = Res.drawable.ic_b_arrows_left_right
+    val ImageBold = Res.drawable.ic_b_image
+    val CalendarBold = Res.drawable.ic_b_calendar_blank
+    val ArrowsOutCardinalBold = Res.drawable.ic_b_arrows_out_cardinal
+    val UploadSimpleBold = Res.drawable.ic_b_upload_simple
+    val ForkKnifeBold = Res.drawable.ic_b_fork_knife
+    val CoffeeBold = Res.drawable.ic_b_coffee
+    val CakeBold = Res.drawable.ic_b_cake
+    val HamburgerBold = Res.drawable.ic_b_hamburger
+    val PizzaBold = Res.drawable.ic_b_pizza
+    val ScissorsBold = Res.drawable.ic_b_scissors
+    val BarbellBold = Res.drawable.ic_b_barbell
+    val PercentBold = Res.drawable.ic_b_percent
+    val MoneyBold = Res.drawable.ic_b_money
+    val FileTextBold = Res.drawable.ic_b_file_text
+    val FileArrowUpBold = Res.drawable.ic_b_file_arrow_up
+    val SignatureBold = Res.drawable.ic_b_signature
 }
 
 object KhazenaLogo {

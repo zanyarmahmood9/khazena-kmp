@@ -85,6 +85,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.khazena.khazena.core.designsystem.KhazenaMotion
+import com.khazena.khazena.core.designsystem.popIn
 import com.khazena.khazena.core.designsystem.KhazenaRadius
 import com.khazena.khazena.core.designsystem.KhazenaTheme
 import com.khazena.khazena.core.designsystem.component.ButtonVariant
@@ -530,22 +531,6 @@ private fun NotOursArt() {
         ) {
             Icon(painterResource(KhazenaIcons.XLine), null, Modifier.size(12.dp), tint = Color.White)
         }
-    }
-}
-
-/** A sheet's illustration springs up a moment after the sheet lands. */
-@Composable
-private fun Modifier.popIn(): Modifier {
-    val progress = remember { Animatable(0f) }
-    LaunchedEffect(Unit) {
-        delay(KhazenaMotion.SHORT.milliseconds)
-        progress.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow))
-    }
-    return graphicsLayer {
-        val p = progress.value
-        alpha = p.coerceIn(0f, 1f)
-        scaleX = 0.8f + 0.2f * p
-        scaleY = 0.8f + 0.2f * p
     }
 }
 

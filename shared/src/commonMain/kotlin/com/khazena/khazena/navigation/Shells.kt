@@ -10,6 +10,12 @@ import androidx.lifecycle.SavedStateHandle
 import com.khazena.khazena.core.designsystem.component.KhazenaIcons
 import com.khazena.khazena.feature.business.home.presentation.BusinessHomeRoute
 import com.khazena.khazena.feature.business.home.presentation.businessHomeGraph
+import com.khazena.khazena.feature.business.profile.presentation.CloseBusinessRoute
+import com.khazena.khazena.feature.business.profile.presentation.StoreAgreementRoute
+import com.khazena.khazena.feature.business.profile.presentation.StoreDetailsRoute
+import com.khazena.khazena.feature.business.profile.presentation.StoreDocumentsRoute
+import com.khazena.khazena.feature.business.profile.presentation.StoreHoursRoute
+import com.khazena.khazena.feature.business.profile.presentation.StoreOfferRoute
 import com.khazena.khazena.feature.business.profile.presentation.StoreRoute
 import com.khazena.khazena.feature.business.profile.presentation.storeGraph
 import com.khazena.khazena.feature.business.reports.presentation.ReportsRoute
@@ -122,6 +128,8 @@ internal fun BusinessShell(
     onAddService: () -> Unit,
     onEditService: (String) -> Unit,
     onManageCategories: () -> Unit,
+    onOpenStoreScreen: (Any) -> Unit,
+    onOpenHelp: () -> Unit,
     canSwitchDemoStage: Boolean,
 ) {
     val stage by koinInject<MerchantRepository>().stage.collectAsState()
@@ -146,6 +154,15 @@ internal fun BusinessShell(
         )
         servicesGraph(onAddService = onAddService, onEditService = onEditService, onManageCategories = onManageCategories)
         reportsGraph()
-        storeGraph()
+        storeGraph(
+            onOpenDetails = { onOpenStoreScreen(StoreDetailsRoute) },
+            onOpenHours = { onOpenStoreScreen(StoreHoursRoute) },
+            onOpenOffer = { onOpenStoreScreen(StoreOfferRoute) },
+            onOpenDocuments = { onOpenStoreScreen(StoreDocumentsRoute) },
+            onOpenAgreement = { onOpenStoreScreen(StoreAgreementRoute) },
+            onOpenHelp = onOpenHelp,
+            onSwitchToPersonal = onSwitchToPersonal,
+            onCloseBusiness = { onOpenStoreScreen(CloseBusinessRoute) },
+        )
     }
 }

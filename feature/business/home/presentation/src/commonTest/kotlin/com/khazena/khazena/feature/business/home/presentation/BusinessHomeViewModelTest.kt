@@ -35,6 +35,9 @@ class BusinessHomeViewModelTest {
         override fun showNextDemoStage() {
             stage.value = MerchantStage.entries[(stage.value.ordinal + 1) % MerchantStage.entries.size]
         }
+        override fun closeStore() {
+            stage.value = MerchantStage.InReview
+        }
     }
 
     private val merchant = FakeMerchant()
