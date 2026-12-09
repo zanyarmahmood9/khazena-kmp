@@ -9,6 +9,10 @@ import khazena.core.presentation.generated.resources.demo_cat_fashion
 import khazena.core.presentation.generated.resources.demo_cat_food
 import khazena.core.presentation.generated.resources.demo_cat_markets
 import khazena.core.presentation.generated.resources.demo_cat_services
+import khazena.core.presentation.generated.resources.demo_dish_kebab_platter
+import khazena.core.presentation.generated.resources.demo_dish_kunafa
+import khazena.core.presentation.generated.resources.demo_dish_lentil_soup
+import khazena.core.presentation.generated.resources.demo_dish_mixed_grill
 import khazena.core.presentation.generated.resources.demo_logo_azmar
 import khazena.core.presentation.generated.resources.demo_photo_azmar
 import khazena.core.presentation.generated.resources.demo_photo_bazaar
@@ -31,6 +35,10 @@ private val demoPhotos = mapOf(
     "photo_bazaar" to Res.drawable.demo_photo_bazaar,
     "photo_shifa" to Res.drawable.demo_photo_shifa,
     "photo_kebab" to Res.drawable.demo_photo_kebab,
+    "dish_kebab_platter" to Res.drawable.demo_dish_kebab_platter,
+    "dish_kunafa" to Res.drawable.demo_dish_kunafa,
+    "dish_lentil_soup" to Res.drawable.demo_dish_lentil_soup,
+    "dish_mixed_grill" to Res.drawable.demo_dish_mixed_grill,
     "logo_azmar" to Res.drawable.demo_logo_azmar,
     "cat_automotive" to Res.drawable.demo_cat_automotive,
     "cat_beauty" to Res.drawable.demo_cat_beauty,

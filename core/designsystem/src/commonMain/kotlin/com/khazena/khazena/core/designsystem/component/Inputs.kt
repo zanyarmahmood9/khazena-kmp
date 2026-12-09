@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -50,6 +51,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -141,6 +143,9 @@ fun KhazenaTextField(
     trailingText: String? = null,
     onClick: (() -> Unit)? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+    multiLine: Boolean = false,
+    placeholder: String? = null,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
 ) {
     val colors = KhazenaTheme.colors
     val interaction = remember { MutableInteractionSource() }
@@ -156,7 +161,7 @@ fun KhazenaTextField(
         }
         val box = Modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .then(if (multiLine) Modifier.heightIn(min = 96.dp) else Modifier.height(52.dp))
             .clip(TextFieldShape)
             .background(if (readOnly) colors.surfaceTile else colors.surfaceCard)
             .border(if (ring) 1.5.dp else 1.dp, if (ring) colors.borderSelected else colors.borderDefault, TextFieldShape)
@@ -166,7 +171,11 @@ fun KhazenaTextField(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(value, style = valueStyle, maxLines = 1, modifier = Modifier.weight(1f))
+                if (value.isEmpty() && placeholder != null) {
+                    Text(placeholder, style = valueStyle.copy(fontWeight = FontWeight.Normal), color = colors.textPlaceholder, maxLines = 1, modifier = Modifier.weight(1f))
+                } else {
+                    Text(value, style = valueStyle, maxLines = 1, modifier = Modifier.weight(1f))
+                }
                 trailing()
             }
         } else {
@@ -175,14 +184,22 @@ fun KhazenaTextField(
                 onValueChange = onValueChange,
                 modifier = Modifier.fillMaxWidth(),
                 readOnly = readOnly,
-                singleLine = true,
+                singleLine = !multiLine,
+                visualTransformation = visualTransformation,
                 textStyle = valueStyle,
                 cursorBrush = SolidColor(colors.textPrimary),
                 keyboardOptions = keyboardOptions,
                 interactionSource = interaction,
                 decorationBox = { innerField ->
-                    Row(box.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.weight(1f)) { innerField() }
+                    Row(
+                        box.padding(horizontal = 16.dp, vertical = if (multiLine) 16.dp else 0.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = if (multiLine) Alignment.Top else Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.weight(1f)) {
+                            if (value.isEmpty() && placeholder != null) Text(placeholder, style = valueStyle.copy(fontWeight = FontWeight.Normal), color = colors.textPlaceholder)
+                            innerField()
+                        }
                         trailing()
                     }
                 },
@@ -265,15 +282,17 @@ fun KhazenaSegmentedControl(
 }
 
 @Composable
-fun KhazenaToggle(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+fun KhazenaToggle(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
     val colors = KhazenaTheme.colors
     val track by animateColorAsState(if (checked) colors.actionSelected else colors.borderStrong)
-    val knobX: Dp by animateDpAsState(if (checked) 22.dp else 2.dp)
+    // Compact is Figma's 44×26 row switch (B03 service rows); the default is the 51×31 iOS size.
+    val knob = if (compact) 22.dp else 27.dp
+    val knobX: Dp by animateDpAsState(if (checked) (if (compact) 20.dp else 22.dp) else 2.dp)
     val haptics = LocalHapticFeedback.current
     Box(
         modifier
             .minimumInteractiveComponentSize()
-            .size(width = 51.dp, height = 31.dp)
+            .size(width = if (compact) 44.dp else 51.dp, height = if (compact) 26.dp else 31.dp)
             .clip(KhazenaRadius.pill)
             .background(track)
             .toggleable(value = checked, role = Role.Switch) {
@@ -281,7 +300,7 @@ fun KhazenaToggle(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier
                 onCheckedChange(it)
             },
     ) {
-        Box(Modifier.offset(x = knobX, y = 2.dp).size(27.dp).background(colors.surfaceCard, CircleShape))
+        Box(Modifier.offset(x = knobX, y = 2.dp).size(knob).background(colors.surfaceCard, CircleShape))
     }
 }
 

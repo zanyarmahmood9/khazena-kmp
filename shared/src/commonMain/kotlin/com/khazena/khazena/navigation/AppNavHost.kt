@@ -31,6 +31,10 @@ import com.khazena.khazena.core.domain.onboarding.AppSide
 import com.khazena.khazena.core.domain.onboarding.OnboardingProgress
 import com.khazena.khazena.feature.business.scan.presentation.ScanMemberRoute
 import com.khazena.khazena.feature.business.scan.presentation.scanMemberGraph
+import com.khazena.khazena.feature.business.services.presentation.ServiceCategoriesRoute
+import com.khazena.khazena.feature.business.services.presentation.ServiceEditorRoute
+import com.khazena.khazena.feature.business.services.presentation.isServiceScreen
+import com.khazena.khazena.feature.business.services.presentation.serviceScreensGraph
 import com.khazena.khazena.feature.chooseside.presentation.ChooseSideRoute
 import com.khazena.khazena.feature.chooseside.presentation.chooseSideGraph
 import com.khazena.khazena.feature.home.presentation.CategoriesRoute
@@ -190,7 +194,14 @@ internal fun AppNavHost(
         }
         composable<BusinessRoute>(
             enterTransition = { if (initialState.destination.hasRoute<CustomerRoute>()) sideSwitchEnter() else null },
-            exitTransition = { if (targetState.destination.hasRoute<CustomerRoute>()) sideSwitchExit() else null },
+            exitTransition = {
+                when {
+                    targetState.destination.hasRoute<CustomerRoute>() -> sideSwitchExit()
+                    targetState.destination.isServiceScreen() -> pushExit()
+                    else -> null
+                }
+            },
+            popEnterTransition = { if (initialState.destination.isServiceScreen()) pushPopEnter() else null },
         ) { entry ->
             BusinessShell(
                 savedStateHandle = entry.savedStateHandle,
@@ -200,9 +211,16 @@ internal fun AppNavHost(
                     navController.navigateOnce(CustomerRoute) { popUpTo<BusinessRoute> { inclusive = true } }
                 },
                 onOpenNotifications = { navController.navigateOnce(NotificationsRoute) },
+                onAddService = { navController.navigateOnce(ServiceEditorRoute()) },
+                onEditService = { navController.navigateOnce(ServiceEditorRoute(it)) },
+                onManageCategories = { navController.navigateOnce(ServiceCategoriesRoute) },
                 canSwitchDemoStage = isDebug,
             )
         }
+        serviceScreensGraph(
+            onBack = navController::navigateUpOnce,
+            onManageCategories = { navController.navigateOnce(ServiceCategoriesRoute) },
+        )
         scanMeGraph(
             onBack = navController::navigateUpOnce,
             onReviewVisit = { storeId, rating -> navController.navigateOnce(WriteReviewRoute(storeId, rating)) },

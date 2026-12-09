@@ -127,6 +127,11 @@ import khazena.core.designsystem.generated.resources.kmark_on_ember
 import khazena.core.designsystem.generated.resources.kmark_on_ink
 import khazena.core.designsystem.generated.resources.kmark_on_violet
 import khazena.core.designsystem.generated.resources.kmark_watermark
+import khazena.core.designsystem.generated.resources.ic_grip
+import khazena.core.designsystem.generated.resources.ic_eye_slash
+import khazena.core.designsystem.generated.resources.ic_plus_line
+import khazena.core.designsystem.generated.resources.ic_squares_four_line
+import khazena.core.designsystem.generated.resources.ic_notebook
 import org.jetbrains.compose.resources.painterResource
 
 object KhazenaIcons {
@@ -242,6 +247,12 @@ object KhazenaIcons {
     val DownloadSimpleBold = Res.drawable.ic_b_download_simple
     val TextAlignLeftBold = Res.drawable.ic_b_text_align_left
     val TextAlignRightBold = Res.drawable.ic_b_text_align_right
+    // Business Services (B03).
+    val Notebook = Res.drawable.ic_notebook
+    val SquaresFour = Res.drawable.ic_squares_four_line
+    val PlusLine = Res.drawable.ic_plus_line
+    val EyeSlash = Res.drawable.ic_eye_slash
+    val Grip = Res.drawable.ic_grip
 }
 
 object KhazenaLogo {

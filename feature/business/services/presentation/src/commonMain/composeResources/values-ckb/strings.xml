@@ -1,8 +1,111 @@
 <!-- DRAFT: needs native review -->
 <resources>
     <string name="services_title">خزمەتگوزارییەکان</string>
-    <string name="services_subtitle">ئەوەی ئەندامان لە پەڕەکەت دەیبینن، لەگەڵ نرخی ئەندامێتی.</string>
-    <string name="services_empty_badge">هێشتا لیست نییە</string>
-    <string name="services_empty_title">هێشتا لیستی خزمەتگوزاری نییە.</string>
-    <string name="services_empty_body">ئەوەی پێشکەشی دەکەیت زیاد بکە و ئەندامان نرخی ئەندامێتی هەر یەکێکیان دەبینن.</string>
+    <string name="services_add">زیادکردنی خزمەتگوزاری</string>
+    <string name="services_search_hint">لە خزمەتگوزارییەکانت بگەڕێ</string>
+    <string name="services_search_clear">سڕینەوەی گەڕان</string>
+    <string name="services_filter_all">هەموو</string>
+    <string name="services_filter_popular">بەناوبانگ</string>
+    <string name="services_manage_categories">بەڕێوەبردنی پۆلەکان</string>
+    <string name="services_categories">پۆلەکان</string>
+    <string name="services_members_price">ئەندامان %1$s</string>
+    <string name="services_hidden">شاراوە</string>
+    <string name="services_shown_to_members">پیشاندراو بۆ ئەندامان</string>
+    <string name="services_no_match">هیچ شتێک لە لیستەکەت لەگەڵ «%1$s» ناگونجێت.</string>
+    <string name="services_empty_tag">لیست · ٠ بڕگە</string>
+    <string name="services_empty_title">یەکەم خزمەتگوزاریت زیاد بکە.</string>
+    <string name="services_empty_body">ئەندامان پێش سەردانکردن خزمەتگوزاری و نرخەکانت لە پەڕەی فرۆشگاکەت دەبینن. بە بەناوبانگترینیان دەست پێ بکە.</string>
+    <string name="services_empty_tip">خزمەتگوزارییەکان بکە بە پۆل وەک گرێڵ یان خواردنەوە. ئەندامان لیستەکەت بەپێی ئەوانە فلتەر دەکەن.</string>
+    <plurals name="services_count">
+        <item quantity="one">%1$d خزمەتگوزاری</item>
+        <item quantity="other">%1$d خزمەتگوزاری</item>
+    </plurals>
+    <plurals name="categories_count">
+        <item quantity="one">%1$d پۆل</item>
+        <item quantity="other">%1$d پۆل</item>
+    </plurals>
+
+    <string name="editor_new_title">خزمەتگوزاری نوێ</string>
+    <string name="editor_edit_title">دەستکاریکردنی خزمەتگوزاری</string>
+    <string name="editor_photos">وێنەکان</string>
+    <string name="editor_photos_count">%1$d لە %2$d</string>
+    <string name="editor_add_photo">زیادکردنی وێنە</string>
+    <string name="editor_cover">بەرگ</string>
+    <string name="editor_stat_ordered">داواکراو ئەم مانگە</string>
+    <plurals name="editor_stat_reviews">
+        <item quantity="one">لە %1$d هەڵسەنگاندن</item>
+        <item quantity="other">لە %1$d هەڵسەنگاندن</item>
+    </plurals>
+    <string name="editor_stat_no_reviews">هێشتا هەڵسەنگاندن نییە</string>
+    <string name="editor_stat_new">نوێ</string>
+    <string name="editor_stat_popular">بەناوبانگ</string>
+    <string name="editor_stat_listed">لە لیستدا</string>
+    <string name="editor_stat_on_page">لە پەڕەی فرۆشگاکەت</string>
+    <string name="editor_stat_off_page">لە پەڕەی فرۆشگاکەت نییە</string>
+    <string name="editor_name">ناوی خزمەتگوزاری</string>
+    <string name="editor_name_hint">بۆ نموونە پلێتی کەبابی مریشک</string>
+    <string name="editor_category">پۆل</string>
+    <string name="editor_category_hint">پۆلێک هەڵبژێرە</string>
+    <string name="editor_description">وەسف</string>
+    <string name="editor_description_hint">چی لەگەڵدایە؟</string>
+    <string name="editor_description_note">لە پەڕەی فرۆشگاکەت پیشان دەدرێت. با یەک یان دوو دێڕ بێت.</string>
+    <string name="editor_price">نرخ</string>
+    <string name="editor_currency">د.ع</string>
+    <string name="editor_member_pay">ئەندامان %1$s دەدەن</string>
+    <string name="editor_member_offer">بە داشکانی %1$d%ی ئەندامێتیت</string>
+    <string name="editor_visible">دیار</string>
+    <string name="editor_hidden">شاراوە</string>
+    <string name="editor_popular_title">وەک بەناوبانگ دیاری بکە</string>
+    <string name="editor_popular_body">یەکەم پیشان دەدرێت، لەگەڵ تاگی بەناوبانگ لە پەڕەی فرۆشگاکەت.</string>
+    <string name="editor_delete">سڕینەوەی خزمەتگوزاری</string>
+    <string name="editor_save_new">پاشەکەوتکردنی خزمەتگوزاری</string>
+    <string name="editor_save_changes">پاشەکەوتکردنی گۆڕانکارییەکان</string>
+
+    <string name="delete_kicker">سڕینەوەی خزمەتگوزاری</string>
+    <string name="delete_title">%1$s بسڕدرێتەوە؟</string>
+    <string name="delete_body">یەکسەر لە پەڕەی فرۆشگاکەت لادەچێت. پسوولە کۆنەکان دەیپارێزن. ناتوانیت بیگەڕێنیتەوە.</string>
+    <string name="delete_confirm">سڕینەوەی خزمەتگوزاری</string>
+    <string name="delete_hide_instead">لەبری ئەوە بیشارەوە</string>
+    <string name="delete_keep">بیهێڵەرەوە</string>
+
+    <string name="choose_category_kicker">پۆل</string>
+    <string name="choose_category_title">پۆلێک هەڵبژێرە.</string>
+    <string name="choose_category_new">پۆلی نوێ</string>
+    <string name="choose_category_done">تەواو</string>
+
+    <string name="categories_title">پۆلەکان</string>
+    <string name="categories_add">زیادکردن</string>
+    <string name="categories_summary">%1$s · %2$s</string>
+    <string name="categories_tip">ڕابکێشە بۆ گۆڕینی ئەو ڕیزبەندییەی ئەندامان لە پەڕەی فرۆشگاکەت دەیبینن. بەناوبانگ خۆکار زیاد دەکرێت لەو خزمەتگوزارییانەی دیاریت کردوون.</string>
+    <string name="categories_edit">دەستکاریکردنی %1$s</string>
+    <string name="categories_move_up">بیبە سەرەوە</string>
+    <string name="categories_move_down">بیبە خوارەوە</string>
+
+    <string name="category_new_kicker">پۆلی نوێ</string>
+    <string name="category_new_title">پۆلێک زیاد بکە.</string>
+    <string name="category_new_body">ئەندامان بە پۆلەکان لیستەکەت فلتەر دەکەن.</string>
+    <string name="category_name">ناوی پۆل</string>
+    <string name="category_suggestion_breakfast">نانی بەیانی</string>
+    <string name="category_suggestion_sandwiches">ساندویچ</string>
+    <string name="category_suggestion_salads">زەڵاتە</string>
+    <string name="category_add">زیادکردنی پۆل</string>
+    <string name="category_edit_kicker">دەستکاریکردنی پۆل</string>
+    <string name="category_edit_title">دەستکاریکردنی %1$s.</string>
+    <plurals name="category_edit_body">
+        <item quantity="one">%1$d خزمەتگوزاری لەم پۆلەدایە.</item>
+        <item quantity="other">%1$d خزمەتگوزاری لەم پۆلەدان.</item>
+    </plurals>
+    <string name="category_colour">ڕەنگ</string>
+    <string name="category_colour_sun">زەرد</string>
+    <string name="category_colour_ember">پرتەقاڵی</string>
+    <string name="category_colour_violet">مۆر</string>
+    <string name="category_colour_ink">ڕەش</string>
+    <string name="category_preview">پێشبینین · %1$s</string>
+    <string name="category_save">پاشەکەوتکردنی گۆڕانکارییەکان</string>
+    <string name="category_delete">سڕینەوەی پۆل</string>
+    <plurals name="category_delete_note">
+        <item quantity="one">%1$d خزمەتگوزارییەکەی دەچێتە «هیتر». لە لیستەکەتدا دەمێنێتەوە.</item>
+        <item quantity="other">%1$d خزمەتگوزارییەکەی دەچنە «هیتر». لە لیستەکەتدا دەمێننەوە.</item>
+    </plurals>
+    <string name="category_delete_note_empty">هێشتا هیچ خزمەتگوزارییەکی نییە.</string>
 </resources>

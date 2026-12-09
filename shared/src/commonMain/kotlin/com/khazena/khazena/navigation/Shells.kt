@@ -45,7 +45,7 @@ private val customerTabs = listOf(
 
 private val businessTabs = listOf(
     ShellTab(BusinessHomeRoute, Res.string.tab_home, KhazenaIcons.House, KhazenaIcons.HouseFill),
-    ShellTab(ServicesRoute, Res.string.tab_services, KhazenaIcons.ListBullets),
+    ShellTab(ServicesRoute, Res.string.tab_services, KhazenaIcons.Notebook),
     ShellTab(ReportsRoute, Res.string.tab_reports, KhazenaIcons.ChartBar),
     ShellTab(StoreRoute, Res.string.tab_store, KhazenaIcons.Storefront),
 )
@@ -118,6 +118,9 @@ internal fun BusinessShell(
     onScanMember: () -> Unit,
     onSwitchToPersonal: () -> Unit,
     onOpenNotifications: () -> Unit,
+    onAddService: () -> Unit,
+    onEditService: (String) -> Unit,
+    onManageCategories: () -> Unit,
     canSwitchDemoStage: Boolean,
 ) {
     val stage by koinInject<MerchantRepository>().stage.collectAsState()
@@ -139,7 +142,7 @@ internal fun BusinessShell(
             onOpenStore = { selectTab(businessTabs.indexOfFirst { it.route == StoreRoute }) },
             canSwitchDemoStage = canSwitchDemoStage,
         )
-        servicesGraph()
+        servicesGraph(onAddService = onAddService, onEditService = onEditService, onManageCategories = onManageCategories)
         reportsGraph()
         storeGraph()
     }

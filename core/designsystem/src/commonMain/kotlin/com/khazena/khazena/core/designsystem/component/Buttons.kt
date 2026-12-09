@@ -69,6 +69,7 @@ fun KhazenaButton(
     icon: DrawableResource? = null,
     enabled: Boolean = true,
     paddingX: Dp = size.paddingX,
+    iconLeading: Boolean = false,
 ) {
     val colors = KhazenaTheme.colors
     val (container, content) = when {
@@ -105,6 +106,7 @@ fun KhazenaButton(
         horizontalArrangement = Arrangement.spacedBy(size.gap, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (icon != null && iconLeading) ButtonIcon(icon, size, content)
         // A changed label rolls: the old one slides up and out while the new one rises in, a full line apart so they never overlap.
         // The size animates too, so the icon glides to its new spot instead of jumping.
         AnimatedContent(
@@ -122,13 +124,15 @@ fun KhazenaButton(
                 autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = textStyle.fontSize),
             )
         }
-        if (icon != null) {
-            AnimatedContent(targetState = icon, transitionSpec = { rollTransition() }, label = "button-icon") { target ->
-                Icon(painterResource(target), null, Modifier.size(size.iconSize), tint = content)
-            }
-        }
+        if (icon != null && !iconLeading) ButtonIcon(icon, size, content)
     }
 }
+
+@Composable
+private fun ButtonIcon(icon: DrawableResource, size: ButtonSize, tint: Color) =
+    AnimatedContent(targetState = icon, transitionSpec = { rollTransition() }, label = "button-icon") { target ->
+        Icon(painterResource(target), null, Modifier.size(size.iconSize), tint = tint)
+    }
 
 private fun <S> AnimatedContentTransitionScope<S>.rollTransition(): ContentTransform {
     val move = tween<IntOffset>(durationMillis = 380, easing = FastOutSlowInEasing)
