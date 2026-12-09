@@ -75,6 +75,7 @@ import com.khazena.khazena.core.designsystem.KhazenaTheme
 import com.khazena.khazena.core.designsystem.bleedHorizontally
 import com.khazena.khazena.core.designsystem.component.ButtonSize
 import com.khazena.khazena.core.designsystem.component.KhazenaButton
+import com.khazena.khazena.core.designsystem.component.KhazenaFilterChip
 import com.khazena.khazena.core.designsystem.component.KhazenaIcons
 import com.khazena.khazena.core.designsystem.component.KhazenaSearchField
 import com.khazena.khazena.core.designsystem.component.KhazenaSkeleton
@@ -243,9 +244,9 @@ private fun MenuContent(menu: ServiceMenu, state: ServicesState, onAction: (Serv
             items(filters, key = { it.toString() }) { chip ->
                 val onClick = { onAction(ServicesAction.OnFilterSelect(chip)) }
                 when (chip) {
-                    MenuFilter.All -> FilterChip(stringResource(Res.string.services_filter_all), filter == chip, count = menu.services.size, onClick = onClick)
-                    MenuFilter.Popular -> FilterChip(stringResource(Res.string.services_filter_popular), filter == chip, fire = true, onClick = onClick)
-                    is MenuFilter.Category -> FilterChip(
+                    MenuFilter.All -> KhazenaFilterChip(stringResource(Res.string.services_filter_all), filter == chip, count = menu.services.size, onClick = onClick)
+                    MenuFilter.Popular -> KhazenaFilterChip(stringResource(Res.string.services_filter_popular), filter == chip, fire = true, onClick = onClick)
+                    is MenuFilter.Category -> KhazenaFilterChip(
                         menu.categories.first { it.id == chip.id }.name.localized(),
                         filter == chip,
                         count = menu.countIn(chip.id),
@@ -283,44 +284,6 @@ private fun MenuContent(menu: ServiceMenu, state: ServicesState, onAction: (Serv
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun FilterChip(label: String, selected: Boolean, count: Int? = null, fire: Boolean = false, onClick: () -> Unit) {
-    val colors = KhazenaTheme.colors
-    val background by animateColorAsState(if (selected) colors.blockInk else colors.surfaceCard, tween(KhazenaMotion.SHORT), label = "chip")
-    val content by animateColorAsState(if (selected) colors.surfaceCard else colors.textPrimary, tween(KhazenaMotion.SHORT), label = "chip-text")
-    val border by animateColorAsState(if (selected) colors.blockInk else colors.borderDefault, tween(KhazenaMotion.SHORT), label = "chip-border")
-    val interaction = remember { MutableInteractionSource() }
-    Row(
-        Modifier
-            .pressScale(interaction)
-            .height(36.dp)
-            .clip(KhazenaRadius.pill)
-            .background(background)
-            .border(1.dp, border, KhazenaRadius.pill)
-            .selectable(selected, interaction, null, role = Role.Tab, onClick = onClick)
-            .padding(start = 14.dp, end = if (count != null) 10.dp else 14.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (fire) Image(painterResource(KhazenaIcons.Fire), null, Modifier.size(14.dp))
-        Text(label, style = KhazenaTheme.typography.labelSMedium.copy(fontWeight = FontWeight.SemiBold, lineHeight = TextUnit.Unspecified), color = content, maxLines = 1)
-        if (count != null) {
-            Box(
-                Modifier
-                    .clip(KhazenaRadius.pill)
-                    .background(if (selected) Color.White.copy(alpha = 0.2f) else colors.surfaceTile)
-                    .padding(horizontal = 6.dp, vertical = 1.dp),
-            ) {
-                Text(
-                    count.toString(),
-                    style = KhazenaTheme.typography.labelXSMedium.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, lineHeight = TextUnit.Unspecified),
-                    color = if (selected) colors.surfaceCard else colors.textSecondary,
-                )
             }
         }
     }

@@ -10,6 +10,7 @@ data object BusinessHomeRoute
 fun NavGraphBuilder.businessHomeGraph(
     onSwitchAccount: () -> Unit,
     onScanMember: () -> Unit,
+    onEnterCode: () -> Unit,
     onOpenNotifications: () -> Unit,
     onOpenServices: () -> Unit,
     onOpenReports: () -> Unit,
@@ -17,6 +18,6 @@ fun NavGraphBuilder.businessHomeGraph(
     canSwitchDemoStage: Boolean,
 ) {
     composable<BusinessHomeRoute> {
-        BusinessHomeRoot(onSwitchAccount, onScanMember, onOpenNotifications, onOpenServices, onOpenReports, onOpenStore, canSwitchDemoStage)
+        BusinessHomeRoot(onSwitchAccount, onScanMember, onEnterCode, onOpenNotifications, onOpenServices, onOpenReports, onOpenStore, canSwitchDemoStage)
     }
 }

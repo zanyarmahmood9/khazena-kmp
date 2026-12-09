@@ -1,5 +1,17 @@
 package com.khazena.khazena.core.designsystem.component
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
+import com.khazena.khazena.core.designsystem.KhazenaMotion
+import com.khazena.khazena.core.designsystem.pressScale
+import org.jetbrains.compose.resources.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -118,6 +130,49 @@ fun KhazenaChip(
                     text = count.toString(),
                     style = KhazenaTheme.typography.labelXSMedium,
                     color = if (selected) colors.actionOnSelected else colors.textSecondary,
+                )
+            }
+        }
+    }
+}
+
+/** The outlined menu filter (Popular gets a flame): store menu, B03 services, B02d bill picker. */
+@Composable
+fun KhazenaFilterChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, count: Int? = null, fire: Boolean = false) {
+    val colors = KhazenaTheme.colors
+    val haptics = LocalHapticFeedback.current
+    val background by animateColorAsState(if (selected) colors.blockInk else colors.surfaceCard, tween(KhazenaMotion.SHORT), label = "chip")
+    val content by animateColorAsState(if (selected) colors.surfaceCard else colors.textPrimary, tween(KhazenaMotion.SHORT), label = "chip-text")
+    val border by animateColorAsState(if (selected) colors.blockInk else colors.borderDefault, tween(KhazenaMotion.SHORT), label = "chip-border")
+    val interaction = remember { MutableInteractionSource() }
+    Row(
+        modifier
+            .pressScale(interaction)
+            .height(36.dp)
+            .clip(KhazenaRadius.pill)
+            .background(background)
+            .border(1.dp, border, KhazenaRadius.pill)
+            .selectable(selected, interaction, null, role = Role.Tab) {
+                if (!selected) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                onClick()
+            }
+            .padding(start = 14.dp, end = if (count != null) 10.dp else 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (fire) Image(painterResource(KhazenaIcons.Fire), null, Modifier.size(14.dp))
+        Text(label, style = KhazenaTheme.typography.labelSMedium.copy(fontWeight = FontWeight.SemiBold, lineHeight = TextUnit.Unspecified), color = content, maxLines = 1)
+        if (count != null) {
+            Box(
+                Modifier
+                    .clip(KhazenaRadius.pill)
+                    .background(if (selected) Color.White.copy(alpha = 0.2f) else colors.surfaceTile)
+                    .padding(horizontal = 6.dp, vertical = 1.dp),
+            ) {
+                Text(
+                    count.toString(),
+                    style = KhazenaTheme.typography.labelXSMedium.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, lineHeight = TextUnit.Unspecified),
+                    color = if (selected) colors.surfaceCard else colors.textSecondary,
                 )
             }
         }

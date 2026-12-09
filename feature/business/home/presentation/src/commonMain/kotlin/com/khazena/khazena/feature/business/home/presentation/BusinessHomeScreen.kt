@@ -166,6 +166,7 @@ import khazena.core.presentation.generated.resources.loading
 fun BusinessHomeRoot(
     onSwitchAccount: () -> Unit,
     onScanMember: () -> Unit,
+    onEnterCode: () -> Unit,
     onOpenNotifications: () -> Unit,
     onOpenServices: () -> Unit,
     onOpenReports: () -> Unit,
@@ -188,7 +189,8 @@ fun BusinessHomeRoot(
             when (action) {
                 BusinessHomeAction.OnSwitchAccountClick -> onSwitchAccount()
                 BusinessHomeAction.OnNotificationsClick -> onOpenNotifications()
-                BusinessHomeAction.OnScanMemberClick, BusinessHomeAction.OnEnterCodeClick -> onScanMember()
+                BusinessHomeAction.OnScanMemberClick -> onScanMember()
+                BusinessHomeAction.OnEnterCodeClick -> onEnterCode()
                 BusinessHomeAction.OnOpenServicesClick -> onOpenServices()
                 BusinessHomeAction.OnOpenReportsClick -> onOpenReports()
                 BusinessHomeAction.OnOpenStoreClick -> onOpenStore()

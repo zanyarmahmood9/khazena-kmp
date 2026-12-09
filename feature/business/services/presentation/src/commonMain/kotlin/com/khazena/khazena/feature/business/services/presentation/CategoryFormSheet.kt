@@ -1,5 +1,7 @@
 package com.khazena.khazena.feature.business.services.presentation
 
+import khazena.core.presentation.generated.resources.close
+import khazena.core.presentation.generated.resources.Res as CoreRes
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -44,6 +46,7 @@ import com.khazena.khazena.core.designsystem.KhazenaTheme
 import com.khazena.khazena.core.designsystem.component.KhazenaBottomSheet
 import com.khazena.khazena.core.designsystem.component.KhazenaButton
 import com.khazena.khazena.core.designsystem.component.KhazenaIcons
+import com.khazena.khazena.core.designsystem.component.KhazenaSheetHeader
 import com.khazena.khazena.core.designsystem.component.KhazenaTextField
 import com.khazena.khazena.core.designsystem.pressScale
 import com.khazena.khazena.core.designsystem.textClickable
@@ -74,16 +77,18 @@ internal fun CategoryFormSheet(
         val sheet = this
         Column {
             if (existing == null) {
-                SheetHeader(
+                KhazenaSheetHeader(
                     stringResource(Res.string.category_new_kicker),
                     stringResource(Res.string.category_new_title),
+                    closeLabel = stringResource(CoreRes.string.close),
                     onClose = { sheet.hide(onDismiss) },
                     body = stringResource(Res.string.category_new_body),
                 )
             } else {
-                SheetHeader(
+                KhazenaSheetHeader(
                     stringResource(Res.string.category_edit_kicker),
                     stringResource(Res.string.category_edit_title, originalName),
+                    closeLabel = stringResource(CoreRes.string.close),
                     onClose = { sheet.hide(onDismiss) },
                     body = pluralStringResource(Res.plurals.category_edit_body, serviceCount, serviceCount),
                 )

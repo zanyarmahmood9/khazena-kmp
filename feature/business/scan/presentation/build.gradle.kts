@@ -7,6 +7,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.feature.business.scan.domain)
+            implementation(projects.feature.business.services.domain)
         }
     }
 }

@@ -128,6 +128,9 @@ import khazena.core.designsystem.generated.resources.kmark_on_ink
 import khazena.core.designsystem.generated.resources.kmark_on_violet
 import khazena.core.designsystem.generated.resources.kmark_watermark
 import khazena.core.designsystem.generated.resources.ic_grip
+import khazena.core.designsystem.generated.resources.ic_b_keyboard
+import khazena.core.designsystem.generated.resources.ic_b_backspace
+import khazena.core.designsystem.generated.resources.ic_b_minus
 import khazena.core.designsystem.generated.resources.ic_eye_slash
 import khazena.core.designsystem.generated.resources.ic_plus_line
 import khazena.core.designsystem.generated.resources.ic_squares_four_line
@@ -253,6 +256,9 @@ object KhazenaIcons {
     val PlusLine = Res.drawable.ic_plus_line
     val EyeSlash = Res.drawable.ic_eye_slash
     val Grip = Res.drawable.ic_grip
+    val KeyboardBold = Res.drawable.ic_b_keyboard
+    val BackspaceBold = Res.drawable.ic_b_backspace
+    val MinusBold = Res.drawable.ic_b_minus
 }
 
 object KhazenaLogo {

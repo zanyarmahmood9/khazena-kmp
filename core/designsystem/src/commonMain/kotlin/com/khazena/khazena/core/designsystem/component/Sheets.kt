@@ -1,6 +1,18 @@
 package com.khazena.khazena.core.designsystem.component
 
 import androidx.compose.foundation.background
+import org.jetbrains.compose.resources.painterResource
+import com.khazena.khazena.core.designsystem.textClickable
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -97,6 +109,58 @@ fun KhazenaSheetTitle(
         KhazenaIconButton(KhazenaIcons.X, closeLabel, onClose, style = IconButtonStyle.White)
     }
 }
+
+/** Kicker, title and body with a close button at the top end; [art] sits above the kicker (B02f–h). */
+@Composable
+fun KhazenaSheetHeader(
+    kicker: String,
+    title: String,
+    closeLabel: String,
+    onClose: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    body: String? = null,
+    art: (@Composable () -> Unit)? = null,
+) {
+    val colors = KhazenaTheme.colors
+    val type = KhazenaTheme.typography
+    Box(modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(top = if (art == null) 10.dp else 0.dp)) {
+            if (art != null) {
+                Box(Modifier.padding(end = 56.dp)) { art() }
+                Spacer(Modifier.height(20.dp))
+            }
+            Text(kicker.uppercase(), style = type.monoKicker.copy(fontSize = 12.sp, lineHeight = 16.sp), color = colors.textSecondary)
+            Spacer(Modifier.height(6.dp))
+            Text(
+                title,
+                style = type.headingH2Tight.copy(lineHeight = 26.sp),
+                color = colors.textPrimary,
+                modifier = Modifier.padding(end = if (art == null) 56.dp else 0.dp).semantics { heading() },
+            )
+            if (body != null) {
+                Spacer(Modifier.height(8.dp))
+                Text(body, style = type.bodyM.copy(fontSize = 14.sp, lineHeight = 20.sp), color = colors.textSecondary)
+            }
+        }
+        if (onClose != null) {
+            Box(
+                Modifier.align(Alignment.TopEnd).size(44.dp).clip(CircleShape).background(colors.surfaceCard).clickable(role = Role.Button, onClick = onClose),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(painterResource(KhazenaIcons.XLine), closeLabel, Modifier.size(18.dp), tint = colors.textPrimary)
+            }
+        }
+    }
+}
+
+/** The centred, underlined secondary action under a sheet's main button. */
+@Composable
+fun KhazenaTextLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, color: Color = KhazenaTheme.colors.textPrimary) = Text(
+    text,
+    style = KhazenaTheme.typography.labelPrice.copy(fontWeight = FontWeight.SemiBold, lineHeight = 18.sp, textDecoration = TextDecoration.Underline),
+    color = color,
+    modifier = modifier.textClickable(onClick = onClick),
+)
 
 @Composable
 private fun SheetHandle() = Box(

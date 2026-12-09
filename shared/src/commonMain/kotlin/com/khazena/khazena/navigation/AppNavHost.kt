@@ -29,6 +29,8 @@ import com.khazena.khazena.core.designsystem.pushExit
 import com.khazena.khazena.core.designsystem.pushPopEnter
 import com.khazena.khazena.core.domain.onboarding.AppSide
 import com.khazena.khazena.core.domain.onboarding.OnboardingProgress
+import com.khazena.khazena.feature.business.scan.presentation.BillRoute
+import com.khazena.khazena.feature.business.scan.presentation.ReceiptRoute
 import com.khazena.khazena.feature.business.scan.presentation.ScanMemberRoute
 import com.khazena.khazena.feature.business.scan.presentation.scanMemberGraph
 import com.khazena.khazena.feature.business.services.presentation.ServiceCategoriesRoute
@@ -205,7 +207,8 @@ internal fun AppNavHost(
         ) { entry ->
             BusinessShell(
                 savedStateHandle = entry.savedStateHandle,
-                onScanMember = { navController.navigateOnce(ScanMemberRoute) },
+                onScanMember = { navController.navigateOnce(ScanMemberRoute()) },
+                onEnterCode = { navController.navigateOnce(ScanMemberRoute(enterCode = true)) },
                 onSwitchToPersonal = {
                     onSideEntered(AppSide.Customer)
                     navController.navigateOnce(CustomerRoute) { popUpTo<BusinessRoute> { inclusive = true } }
@@ -259,7 +262,18 @@ internal fun AppNavHost(
             },
             onBackToHome = { navController.popBackStack<CustomerRoute>(inclusive = false) },
         )
-        scanMemberGraph(onBack = navController::navigateUpOnce)
+        scanMemberGraph(
+            onBack = navController::navigateUpOnce,
+            onOpenBill = { navController.navigateOnce(BillRoute(it)) },
+            // The receipt replaces the scan and the bill, so closing it lands back on the business tabs.
+            onOpenReceipt = { navController.navigateOnce(ReceiptRoute(it)) { popUpTo<ScanMemberRoute> { inclusive = true } } },
+            onAddService = { navController.navigateOnce(ServiceEditorRoute()) },
+            onScanNext = { navController.navigateOnce(ScanMemberRoute()) { popUpTo<BusinessRoute> { inclusive = false } } },
+            onBackHome = {
+                navController.getBackStackEntry<BusinessRoute>().savedStateHandle.requestTab(0)
+                navController.popBackStack<BusinessRoute>(inclusive = false)
+            },
+        )
         profileScreensGraph(
             onBack = navController::navigateUpOnce,
             onAccountDeleted = { firstName ->

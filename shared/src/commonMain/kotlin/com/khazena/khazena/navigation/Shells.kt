@@ -116,6 +116,7 @@ internal fun CustomerShell(
 internal fun BusinessShell(
     savedStateHandle: SavedStateHandle,
     onScanMember: () -> Unit,
+    onEnterCode: () -> Unit,
     onSwitchToPersonal: () -> Unit,
     onOpenNotifications: () -> Unit,
     onAddService: () -> Unit,
@@ -136,6 +137,7 @@ internal fun BusinessShell(
         businessHomeGraph(
             onSwitchAccount = onSwitchToPersonal,
             onScanMember = onScanMember,
+            onEnterCode = onEnterCode,
             onOpenNotifications = onOpenNotifications,
             onOpenServices = { selectTab(businessTabs.indexOfFirst { it.route == ServicesRoute }) },
             onOpenReports = { selectTab(businessTabs.indexOfFirst { it.route == ReportsRoute }) },

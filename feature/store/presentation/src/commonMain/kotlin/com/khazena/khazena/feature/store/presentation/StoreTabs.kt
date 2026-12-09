@@ -56,6 +56,7 @@ import com.khazena.khazena.core.designsystem.KhazenaSpacing
 import com.khazena.khazena.core.designsystem.KhazenaTheme
 import com.khazena.khazena.core.designsystem.animateScrollToCenter
 import com.khazena.khazena.core.designsystem.bleedHorizontally
+import com.khazena.khazena.core.designsystem.component.KhazenaFilterChip
 import com.khazena.khazena.core.designsystem.component.KhazenaIcons
 import com.khazena.khazena.core.designsystem.component.KhazenaMenuItem
 import com.khazena.khazena.core.designsystem.component.KhazenaReviewCard
@@ -220,9 +221,9 @@ private fun MenuFilters(store: Store, filters: List<MenuFilter>, selected: MenuF
         items(filters, key = { it.key() }) { filter ->
             val onClick = { onAction(StoreAction.OnMenuFilterClick(filter)) }
             when (filter) {
-                MenuFilter.All -> FilterChip(stringResource(Res.string.store_filter_all), selected == filter, count = store.menu.size, onClick = onClick)
-                MenuFilter.Popular -> FilterChip(stringResource(Res.string.store_filter_popular), selected == filter, fire = true, onClick = onClick)
-                is MenuFilter.Section -> FilterChip(
+                MenuFilter.All -> KhazenaFilterChip(stringResource(Res.string.store_filter_all), selected == filter, count = store.menu.size, onClick = onClick)
+                MenuFilter.Popular -> KhazenaFilterChip(stringResource(Res.string.store_filter_popular), selected == filter, fire = true, onClick = onClick)
+                is MenuFilter.Section -> KhazenaFilterChip(
                     store.menuSections.first { it.id == filter.id }.name.localized(),
                     selected == filter,
                     count = store.menu.count { it.sectionId == filter.id },
@@ -240,40 +241,6 @@ private fun MenuFilter.key(): String = when (this) {
 }
 
 // Figma "Menu filters": 13pt semibold with an optional count bubble; the selected chip is ink, the rest outlined.
-@Composable
-private fun FilterChip(label: String, selected: Boolean, count: Int? = null, fire: Boolean = false, onClick: () -> Unit) {
-    val colors = KhazenaTheme.colors
-    val haptics = LocalHapticFeedback.current
-    Row(
-        Modifier
-            .heightIn(min = 34.dp)
-            .clip(KhazenaRadius.pill)
-            .background(if (selected) colors.actionSelected else colors.surfaceCard)
-            .then(if (selected) Modifier else Modifier.border(1.dp, colors.borderDefault, KhazenaRadius.pill))
-            .selectable(selected = selected, role = Role.Tab) {
-                if (!selected) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                onClick()
-            }
-            .padding(start = 14.dp, end = if (count != null) 10.dp else 14.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (fire) Image(painterResource(KhazenaIcons.Fire), null, Modifier.size(14.dp))
-        Text(label, style = KhazenaTheme.typography.labelSMedium.copy(fontWeight = FontWeight.SemiBold), color = if (selected) Color.White else colors.textPrimary, maxLines = 1)
-        if (count != null) {
-            Text(
-                count.toString(),
-                style = KhazenaTheme.typography.labelXSMedium.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
-                color = if (selected) Color.White else colors.textSecondary,
-                modifier = Modifier
-                    .clip(KhazenaRadius.pill)
-                    .background(if (selected) Color.White.copy(alpha = 0.2f) else colors.surfaceTile)
-                    .padding(horizontal = 6.dp, vertical = 1.dp),
-            )
-        }
-    }
-}
-
 // Figma 02c·B "Empty · No service list": a yellow scene of a blank list, then why and where to look instead.
 @Composable
 private fun EmptyServicesCard(onSeeContact: () -> Unit) {

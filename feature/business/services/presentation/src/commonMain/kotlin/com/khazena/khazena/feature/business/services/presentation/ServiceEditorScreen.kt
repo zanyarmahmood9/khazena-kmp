@@ -1,5 +1,6 @@
 package com.khazena.khazena.feature.business.services.presentation
 
+import khazena.core.presentation.generated.resources.close
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -83,6 +84,7 @@ import com.khazena.khazena.core.designsystem.component.IconButtonStyle
 import com.khazena.khazena.core.designsystem.component.KhazenaBottomSheet
 import com.khazena.khazena.core.designsystem.component.KhazenaButton
 import com.khazena.khazena.core.designsystem.component.KhazenaIcons
+import com.khazena.khazena.core.designsystem.component.KhazenaSheetHeader
 import com.khazena.khazena.core.designsystem.component.KhazenaRadio
 import com.khazena.khazena.core.designsystem.component.KhazenaSegmentedControl
 import com.khazena.khazena.core.designsystem.component.KhazenaTextField
@@ -400,7 +402,7 @@ private fun ChooseCategorySheet(menu: ServiceMenu, selectedId: String?, onAction
     KhazenaBottomSheet(onDismiss = dismiss) {
         val sheet = this
         Column {
-            SheetHeader(stringResource(Res.string.choose_category_kicker), stringResource(Res.string.choose_category_title), onClose = { sheet.hide(dismiss) })
+            KhazenaSheetHeader(stringResource(Res.string.choose_category_kicker), stringResource(Res.string.choose_category_title), closeLabel = stringResource(CoreRes.string.close), onClose = { sheet.hide(dismiss) })
             Spacer(Modifier.height(18.dp))
             Column(Modifier.fillMaxWidth().clip(KhazenaRadius.card).background(colors.surfaceCard).padding(horizontal = 16.dp, vertical = 4.dp).selectableGroup()) {
                 menu.categories.forEach { category ->
@@ -467,7 +469,7 @@ private fun DeleteServiceSheet(service: Service, onAction: (ServiceEditorAction)
                 }
             }
             Spacer(Modifier.height(20.dp))
-            SheetHeader(stringResource(Res.string.delete_kicker), stringResource(Res.string.delete_title, service.name.localized()), onClose = null, body = stringResource(Res.string.delete_body))
+            KhazenaSheetHeader(stringResource(Res.string.delete_kicker), stringResource(Res.string.delete_title, service.name.localized()), closeLabel = "", onClose = null, body = stringResource(Res.string.delete_body))
             Spacer(Modifier.height(22.dp))
             KhazenaButton(stringResource(Res.string.delete_confirm), { sheet.hide { onAction(ServiceEditorAction.OnDeleteConfirm) } }, Modifier.fillMaxWidth(), variant = ButtonVariant.Danger)
             Spacer(Modifier.height(10.dp))

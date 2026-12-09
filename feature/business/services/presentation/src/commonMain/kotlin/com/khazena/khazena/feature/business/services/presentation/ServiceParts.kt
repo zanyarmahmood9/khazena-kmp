@@ -107,36 +107,6 @@ internal fun CategoryTile(name: String, colour: CategoryColour, modifier: Modifi
 }
 
 /** Kicker, title and optional line above a sheet, with the round close button (B03e, B03f, B03h, B03i). */
-@Composable
-internal fun SheetHeader(kicker: String, title: String, onClose: (() -> Unit)?, body: String? = null) {
-    val colors = KhazenaTheme.colors
-    val type = KhazenaTheme.typography
-    Row(verticalAlignment = Alignment.Top) {
-        Column(Modifier.weight(1f).padding(top = 10.dp, end = 12.dp)) {
-            Text(kicker.uppercase(), style = type.monoKicker.copy(fontSize = 12.sp, lineHeight = 16.sp), color = colors.textSecondary)
-            Spacer(Modifier.height(6.dp))
-            Text(
-                title,
-                style = type.headingH2Tight.copy(lineHeight = 26.sp),
-                color = colors.textPrimary,
-                modifier = Modifier.semantics { heading() },
-            )
-            if (body != null) {
-                Spacer(Modifier.height(8.dp))
-                Text(body, style = type.bodyM.copy(fontSize = 14.sp, lineHeight = 20.sp), color = colors.textSecondary)
-            }
-        }
-        if (onClose != null) {
-            Box(
-                Modifier.size(44.dp).clip(CircleShape).background(colors.surfaceCard).clickable(role = Role.Button, onClick = onClose),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(painterResource(KhazenaIcons.XLine), stringResource(CoreRes.string.close), Modifier.size(18.dp), tint = colors.textPrimary)
-            }
-        }
-    }
-}
-
 /** The service's cover photo, or a camera on beige until the merchant adds one. */
 @Composable
 internal fun ServiceThumb(service: Service, size: Dp, shape: Shape, modifier: Modifier = Modifier) {

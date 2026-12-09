@@ -33,6 +33,12 @@ internal class ShellTab(
 )
 
 private const val SELECTED_TAB = "selectedTab"
+private const val REQUESTED_TAB = "requestedTab"
+
+/** Asks the shell behind a pushed page to show [index] when the user comes back to it. */
+internal fun SavedStateHandle.requestTab(index: Int) {
+    this[REQUESTED_TAB] = index
+}
 
 @Composable
 internal fun TabShell(
@@ -62,6 +68,7 @@ internal fun TabShell(
     val entry by tabNavController.currentBackStackEntryAsState()
     val selected = tabs.indexOfFirst { tab -> entry?.destination?.hasRoute(tab.route::class) == true }.coerceAtLeast(0)
     LaunchedEffect(selected) { savedStateHandle[SELECTED_TAB] = selected }
+    LaunchedEffect(Unit) { savedStateHandle.remove<Int>(REQUESTED_TAB)?.let { if (it != selected) selectTab(it) } }
 
     Box(Modifier.fillMaxSize().background(KhazenaTheme.colors.surfaceBackground)) {
         NavHost(
