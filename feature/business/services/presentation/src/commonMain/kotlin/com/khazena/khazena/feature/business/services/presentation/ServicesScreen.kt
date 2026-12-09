@@ -1,5 +1,12 @@
 package com.khazena.khazena.feature.business.services.presentation
 
+import com.khazena.khazena.core.designsystem.animateScrollToCenter
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -18,7 +25,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,7 +38,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -226,24 +231,26 @@ private fun MenuContent(menu: ServiceMenu, state: ServicesState, onAction: (Serv
             modifier = Modifier.revealOnAppear(0),
         )
         Spacer(Modifier.height(12.dp))
-        Row(
-            Modifier
-                .bleedHorizontally(KhazenaSpacing.screenMargin)
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = KhazenaSpacing.screenMargin)
-                .revealOnAppear(1),
+        val chips = rememberLazyListState()
+        // Centre the picked chip, so tapping one near either edge brings its neighbours into view.
+        LaunchedEffect(filter, filters) { chips.animateScrollToCenter(filters.indexOf(filter).coerceAtLeast(0)) }
+        LazyRow(
+            Modifier.bleedHorizontally(KhazenaSpacing.screenMargin).revealOnAppear(1).selectableGroup(),
+            state = chips,
+            contentPadding = PaddingValues(horizontal = KhazenaSpacing.screenMargin),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FilterChip(stringResource(Res.string.services_filter_all), filter == MenuFilter.All, count = menu.services.size) {
-                onAction(ServicesAction.OnFilterSelect(MenuFilter.All))
-            }
-            FilterChip(stringResource(Res.string.services_filter_popular), filter == MenuFilter.Popular, fire = true) {
-                onAction(ServicesAction.OnFilterSelect(MenuFilter.Popular))
-            }
-            menu.categories.forEach { category ->
-                val chip = MenuFilter.Category(category.id)
-                FilterChip(category.name.localized(), filter == chip, count = menu.countIn(category.id)) {
-                    onAction(ServicesAction.OnFilterSelect(chip))
+            items(filters, key = { it.toString() }) { chip ->
+                val onClick = { onAction(ServicesAction.OnFilterSelect(chip)) }
+                when (chip) {
+                    MenuFilter.All -> FilterChip(stringResource(Res.string.services_filter_all), filter == chip, count = menu.services.size, onClick = onClick)
+                    MenuFilter.Popular -> FilterChip(stringResource(Res.string.services_filter_popular), filter == chip, fire = true, onClick = onClick)
+                    is MenuFilter.Category -> FilterChip(
+                        menu.categories.first { it.id == chip.id }.name.localized(),
+                        filter == chip,
+                        count = menu.countIn(chip.id),
+                        onClick = onClick,
+                    )
                 }
             }
         }
