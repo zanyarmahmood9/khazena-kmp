@@ -76,6 +76,8 @@ internal fun TabShell(
             startDestination = tabs.first().route,
             enterTransition = { EnterTransition.None },
             exitTransition = { ExitTransition.None },
+            predictivePopEnterTransition = { EnterTransition.None },
+            predictivePopExitTransition = { ExitTransition.None },
             builder = { graph(selectTab) },
         )
         KhazenaTabBar(

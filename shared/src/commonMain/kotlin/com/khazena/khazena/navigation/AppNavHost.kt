@@ -27,6 +27,8 @@ import com.khazena.khazena.core.designsystem.component.KhazenaIcons
 import com.khazena.khazena.core.designsystem.component.KhazenaPlaceholder
 import com.khazena.khazena.core.designsystem.pushExit
 import com.khazena.khazena.core.designsystem.pushPopEnter
+import com.khazena.khazena.core.designsystem.pushSwipePopEnter
+import com.khazena.khazena.core.designsystem.pushSwipePopExit
 import com.khazena.khazena.core.domain.onboarding.AppSide
 import com.khazena.khazena.core.domain.onboarding.OnboardingProgress
 import com.khazena.khazena.feature.business.scan.presentation.BillRoute
@@ -134,7 +136,14 @@ internal fun AppNavHost(
     val openScanMe: () -> Unit = { requireAccount { if (isPremium) navController.navigateOnce(ScanMeRoute) else showPremiumSheet = true } }
     val openPlans: () -> Unit = { requireAccount { navController.navigateOnce(MembershipPlansRoute) } }
 
-    NavHost(navController, startDestination = OnboardingGraphRoute) {
+    // Every pop here is the push slide in reverse. composable() can't set a back-swipe transition per screen, so
+    // without these the swipe falls back to the library's shrink-and-fade, which no screen uses.
+    NavHost(
+        navController,
+        startDestination = OnboardingGraphRoute,
+        predictivePopEnterTransition = { pushSwipePopEnter() },
+        predictivePopExitTransition = { pushSwipePopExit() },
+    ) {
         onboardingGraph(
             navController = navController,
             resumeRoute = { onboarding().resumeRoute() },

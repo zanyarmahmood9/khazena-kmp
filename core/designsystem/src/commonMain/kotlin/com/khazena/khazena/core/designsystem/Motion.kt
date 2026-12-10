@@ -11,6 +11,7 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -92,6 +93,17 @@ fun <S> AnimatedContentTransitionScope<S>.pushPopEnter(): EnterTransition =
 
 fun <S> AnimatedContentTransitionScope<S>.pushPopExit(): ExitTransition =
     slideOutOfContainer(SlideDirection.End, tween(PUSH_DURATION, easing = PushEasing))
+
+// The same back slide driven by a back swipe. The finger sets the progress, so it runs linearly; the push curve
+// above would race ahead of the finger and then stall. The duration only paces the finish after release: the push
+// looks done by about 210ms (95%), so a whole swipe-back takes about that long too, and a partial one less.
+private const val SWIPE_FINISH_DURATION = 250
+
+fun <S> AnimatedContentTransitionScope<S>.pushSwipePopEnter(): EnterTransition =
+    slideIntoContainer(SlideDirection.End, tween(SWIPE_FINISH_DURATION, easing = LinearEasing)) { (it * PUSH_PARALLAX).toInt() }
+
+fun <S> AnimatedContentTransitionScope<S>.pushSwipePopExit(): ExitTransition =
+    slideOutOfContainer(SlideDirection.End, tween(SWIPE_FINISH_DURATION, easing = LinearEasing))
 
 // Skeleton → content (and any loading-state swap): a soft cross-fade in place, from the same top edge, with no
 // slide or scale; rows that use revealOnAppear add their own gentle rise. The container takes the new height at
