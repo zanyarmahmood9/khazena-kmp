@@ -99,7 +99,8 @@ fun KhazenaNotificationsButton(unread: Int, label: String, onClick: () -> Unit, 
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
-                    .offset(x = 4.dp, y = (-4).dp)
+                    // Figma: 22dp disc at (38, -4) with a 2.5dp paper ring drawn outside it.
+                    .offset(x = 6.5.dp, y = (-6.5).dp)
                     .graphicsLayer {
                         alpha = badgeIn.value
                         scaleX = 0.4f + 0.6f * badgeIn.value
@@ -107,11 +108,11 @@ fun KhazenaNotificationsButton(unread: Int, label: String, onClick: () -> Unit, 
                         // A small nudge in time with the bell, so the count feels attached to it.
                         rotationZ = bellSwing(ring.value) * 0.35f
                     }
+                    .background(colors.surfaceBackground, CircleShape)
+                    .padding(2.5.dp)
                     .height(22.dp)
                     .widthIn(min = 22.dp)
-                    .clip(CircleShape)
-                    .background(colors.actionPrimary)
-                    .border(2.5.dp, colors.surfaceBackground, CircleShape),
+                    .background(colors.actionPrimary, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
