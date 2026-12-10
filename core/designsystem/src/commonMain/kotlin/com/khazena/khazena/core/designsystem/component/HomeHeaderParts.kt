@@ -29,14 +29,47 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.Image
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import com.khazena.khazena.core.designsystem.KhazenaMotion
+import kotlinx.coroutines.delay
+import kotlin.math.PI
+import kotlin.math.sin
+import kotlin.time.Duration.Companion.milliseconds
 import com.khazena.khazena.core.designsystem.KhazenaRadius
 import com.khazena.khazena.core.designsystem.KhazenaTheme
 import org.jetbrains.compose.resources.painterResource
+
+// Last count the bell reacted to, shared by both Home headers so showing Home again doesn't re-ring.
+private var lastSeenUnread = 0
 
 /** The 56dp bell on both Home headers, with the unread count badge. */
 @Composable
 fun KhazenaNotificationsButton(unread: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = KhazenaTheme.colors
+    val hasUnread = unread > 0
+    val ring = remember { Animatable(0f) }
+    val badgeIn = remember { Animatable(if (lastSeenUnread > 0) 1f else 0f) }
+    // Rings after the splash and again whenever the count goes up (a new notification arrived).
+    LaunchedEffect(unread) {
+        val previous = lastSeenUnread
+        lastSeenUnread = unread
+        if (unread <= previous) return@LaunchedEffect
+        if (previous == 0) {
+            badgeIn.snapTo(0f)
+            delay(BellDelay)
+            badgeIn.animateTo(1f, tween(KhazenaMotion.MEDIUM, easing = KhazenaMotion.EmphasizedDecelerate))
+        }
+        // A ring cut short by another arrival carries on from where it is instead of snapping back to rest.
+        if (ring.value >= 1f) ring.snapTo(0f)
+        ring.animateTo(1f, tween(1300, easing = LinearEasing))
+    }
     Box(
         modifier
             .size(56.dp)
@@ -50,20 +83,40 @@ fun KhazenaNotificationsButton(unread: Int, label: String, onClick: () -> Unit, 
             Modifier.matchParentSize().clip(CircleShape).background(colors.surfaceCard).clickable(role = Role.Button, onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(KhazenaIcons.Bell), null, Modifier.size(28.6.dp), tint = colors.textPrimary)
+            Icon(
+                painterResource(KhazenaIcons.Bell),
+                null,
+                Modifier
+                    .size(28.6.dp)
+                    .graphicsLayer {
+                        transformOrigin = BellHangPoint
+                        rotationZ = bellSwing(ring.value)
+                    },
+                tint = colors.textPrimary,
+            )
         }
-        if (unread > 0) {
+        if (hasUnread) {
             Box(
                 Modifier
-                    .offset(x = 38.dp, y = (-4).dp)
-                    .size(22.dp)
+                    .align(Alignment.TopEnd)
+                    .offset(x = 4.dp, y = (-4).dp)
+                    .graphicsLayer {
+                        alpha = badgeIn.value
+                        scaleX = 0.4f + 0.6f * badgeIn.value
+                        scaleY = scaleX
+                        // A small nudge in time with the bell, so the count feels attached to it.
+                        rotationZ = bellSwing(ring.value) * 0.35f
+                    }
+                    .height(22.dp)
+                    .widthIn(min = 22.dp)
                     .clip(CircleShape)
                     .background(colors.actionPrimary)
                     .border(2.5.dp, colors.surfaceBackground, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    unread.coerceAtMost(9).toString(),
+                    if (unread > 9) "9+" else unread.toString(),
+                    modifier = Modifier.padding(horizontal = 5.dp),
                     style = KhazenaTheme.typography.monoTagS.copy(fontSize = 12.sp, letterSpacing = 0.sp, lineHeight = TextUnit.Unspecified),
                     color = colors.textPrimary,
                 )
@@ -71,6 +124,12 @@ fun KhazenaNotificationsButton(unread: Int, label: String, onClick: () -> Unit, 
         }
     }
 }
+
+private val BellDelay = 450.milliseconds
+private val BellHangPoint = TransformOrigin(0.5f, 0.08f)
+
+// Three swings that start softly and die away, in degrees; at rest at both ends so a restart never jumps.
+private fun bellSwing(p: Float): Float = (16 * sin(6 * PI * p) * sin(PI * p) * (1 - p)).toFloat()
 
 /** The tappable search field under both Home greetings; it opens the search screen. */
 @Composable

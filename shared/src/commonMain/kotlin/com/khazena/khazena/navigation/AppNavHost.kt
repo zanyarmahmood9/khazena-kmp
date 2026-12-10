@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -122,6 +123,7 @@ internal fun AppNavHost(
     onSideEntered: (AppSide) -> Unit,
 ) {
     var showAccountSheet by rememberSaveable { mutableStateOf(false) }
+    var sideSwitched by remember { mutableStateOf(false) }
     val requireAccount: (() -> Unit) -> Unit = { action -> if (isSignedIn) action() else showAccountSheet = true }
     val membership = koinInject<MembershipRepository>()
     val isPremium by membership.isActive.collectAsState(initial = true)
@@ -185,6 +187,7 @@ internal fun AppNavHost(
                 onSwitchToBusiness = {
                     requireAccount {
                         onSideEntered(AppSide.Business)
+                        sideSwitched = true
                         navController.navigateOnce(BusinessRoute) { popUpTo<CustomerRoute> { inclusive = true } }
                     }
                 },
@@ -208,6 +211,7 @@ internal fun AppNavHost(
                 onOpenPlans = openPlans,
                 onOpenSavedPlaces = { navController.navigateOnce(SavedPlacesRoute) },
                 onDemoAppStatus = if (isDebug) appStatus::showNextDemoStatus else null,
+                switchedIn = sideSwitched,
             )
         }
         composable<BusinessRoute>(
@@ -231,6 +235,7 @@ internal fun AppNavHost(
                 onEnterCode = { navController.navigateOnce(ScanMemberRoute(enterCode = true)) },
                 onSwitchToPersonal = {
                     onSideEntered(AppSide.Customer)
+                    sideSwitched = true
                     navController.navigateOnce(CustomerRoute) { popUpTo<BusinessRoute> { inclusive = true } }
                 },
                 onOpenNotifications = { navController.navigateOnce(NotificationsRoute) },
@@ -241,6 +246,7 @@ internal fun AppNavHost(
                 onOpenReportScreen = { navController.navigateOnce(it) },
                 onOpenHelp = { navController.navigateOnce(HelpRoute) },
                 canSwitchDemoStage = isDebug,
+                switchedIn = sideSwitched,
             )
         }
         storeScreensGraph(

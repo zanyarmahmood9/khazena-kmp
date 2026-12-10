@@ -34,6 +34,7 @@ internal class ShellTab(
 
 private const val SELECTED_TAB = "selectedTab"
 private const val REQUESTED_TAB = "requestedTab"
+private const val ICONS_ENTERED = "iconsEntered"
 
 /** Asks the shell behind a pushed page to show [index] when the user comes back to it. */
 internal fun SavedStateHandle.requestTab(index: Int) {
@@ -48,6 +49,7 @@ internal fun TabShell(
     actionLabel: String,
     onAction: () -> Unit,
     actionEnabled: Boolean = true,
+    switchedIn: Boolean = false,
     graph: NavGraphBuilder.(selectTab: (Int) -> Unit) -> Unit,
 ) {
     val tabNavController = rememberNavController()
@@ -65,6 +67,9 @@ internal fun TabShell(
         val showing = tabNavController.currentDestination?.hasRoute(tabs[restoredTab].route::class) == true
         if (restoredTab != 0 && !showing) selectTab(restoredTab)
     }
+    // Only the first show after a side switch animates the icons, not every return from a pushed page.
+    val iconsEnter = remember { switchedIn && savedStateHandle.get<Boolean>(ICONS_ENTERED) != true }
+    LaunchedEffect(Unit) { if (switchedIn) savedStateHandle[ICONS_ENTERED] = true }
     val entry by tabNavController.currentBackStackEntryAsState()
     val selected = tabs.indexOfFirst { tab -> entry?.destination?.hasRoute(tab.route::class) == true }.coerceAtLeast(0)
     LaunchedEffect(selected) { savedStateHandle[SELECTED_TAB] = selected }
@@ -88,6 +93,7 @@ internal fun TabShell(
             actionLabel = actionLabel,
             onAction = onAction,
             actionEnabled = actionEnabled,
+            iconsEnter = iconsEnter,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
     }

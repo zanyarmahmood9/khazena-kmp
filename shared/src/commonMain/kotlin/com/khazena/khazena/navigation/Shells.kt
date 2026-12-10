@@ -79,8 +79,10 @@ internal fun CustomerShell(
     onOpenPlans: () -> Unit,
     onOpenSavedPlaces: () -> Unit,
     onDemoAppStatus: (() -> Unit)?,
+    switchedIn: Boolean,
 ) = TabShell(
     tabs = customerTabs,
+    switchedIn = switchedIn,
     savedStateHandle = savedStateHandle,
     actionIcon = KhazenaIcons.TabScan,
     actionLabel = stringResource(Res.string.tab_scan_me),
@@ -134,10 +136,12 @@ internal fun BusinessShell(
     onOpenReportScreen: (Any) -> Unit,
     onOpenHelp: () -> Unit,
     canSwitchDemoStage: Boolean,
+    switchedIn: Boolean,
 ) {
     val stage by koinInject<MerchantRepository>().stage.collectAsState()
     TabShell(
         tabs = businessTabs,
+        switchedIn = switchedIn,
         savedStateHandle = savedStateHandle,
         actionIcon = KhazenaIcons.TabScan,
         actionLabel = stringResource(Res.string.tab_scan_member),

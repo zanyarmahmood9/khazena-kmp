@@ -61,7 +61,9 @@ import com.khazena.khazena.core.designsystem.KhazenaRadius
 import com.khazena.khazena.core.designsystem.KhazenaTheme
 import com.khazena.khazena.core.designsystem.textClickable
 import org.jetbrains.compose.resources.DrawableResource
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
@@ -143,6 +145,7 @@ fun KhazenaTabBar(
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
     actionEnabled: Boolean = true,
+    iconsEnter: Boolean = false,
 ) {
     val colors = KhazenaTheme.colors
     val actionBackground by animateColorAsState(if (actionEnabled) colors.actionPrimary else colors.borderDefault, label = "tab-action")
@@ -205,6 +208,14 @@ fun KhazenaTabBar(
                         .selectable(selected = selected, interactionSource = null, indication = null, role = Role.Tab) { onSelect(index) },
                     contentAlignment = Alignment.Center,
                 ) {
+                    // Switching sides: the new set of icons rises softly into place, one after another.
+                    val enter = remember { Animatable(if (iconsEnter && !selected) 0f else 1f) }
+                    LaunchedEffect(Unit) {
+                        if (enter.value < 1f) {
+                            delay((IconsEnterDelay + index * KhazenaMotion.STAGGER).milliseconds)
+                            enter.animateTo(1f, tween(KhazenaMotion.LONG, easing = KhazenaMotion.EmphasizedDecelerate))
+                        }
+                    }
                     val progress = remember { Animatable(0f) }
                     var wasSelected by remember { mutableStateOf(selected) }
                     LaunchedEffect(selected) {
@@ -221,7 +232,14 @@ fun KhazenaTabBar(
                             if (on) rememberAnimatedTabPainter(item.selectedIcon) { progress.value } ?: painterResource(item.selectedIcon)
                             else painterResource(item.icon),
                             item.label,
-                            Modifier.size(24.dp),
+                            Modifier
+                                .size(24.dp)
+                                .graphicsLayer {
+                                    alpha = enter.value
+                                    scaleX = 0.7f + 0.3f * enter.value
+                                    scaleY = scaleX
+                                    translationY = (1f - enter.value) * 8.dp.toPx()
+                                },
                             tint = Color.Unspecified,
                         )
                     }
@@ -247,6 +265,7 @@ fun KhazenaTabBar(
     }
 }
 
+private const val IconsEnterDelay = 120
 private const val IndicatorLead = 700f
 private const val IndicatorTrail = 280f
 private val TabBarShadow = Color(0x240D0D1A)
