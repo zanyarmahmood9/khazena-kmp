@@ -64,14 +64,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -116,6 +114,7 @@ import com.khazena.khazena.core.presentation.state.MessageToastHost
 import com.khazena.khazena.core.presentation.state.MessageToastState
 import com.khazena.khazena.core.presentation.state.rememberMessageToastState
 import com.khazena.khazena.core.presentation.system.LightStatusBarIcons
+import com.khazena.khazena.core.presentation.system.rememberTextClipboard
 import com.khazena.khazena.feature.store.domain.Store
 import khazena.core.presentation.generated.resources.back
 import khazena.core.presentation.generated.resources.link_copied
@@ -154,8 +153,7 @@ fun StoreRoot(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val toast = rememberMessageToastState()
     val uriHandler = LocalUriHandler.current
-    @Suppress("DEPRECATION") // LocalClipboard needs a platform ClipEntry; the text manager is the common path for now.
-    val clipboard = LocalClipboardManager.current
+    val clipboard = rememberTextClipboard()
     val loaded = (state.store.content as? LoadState.Data)?.value
     val address = loaded?.let { "${it.address.localized()}, ${it.area.localized()}" }
     var sharing by rememberSaveable { mutableStateOf(false) }
@@ -173,7 +171,7 @@ fun StoreRoot(
             StoreAction.OnShareClick -> sharing = loaded != null
             StoreAction.OnDirectionsClick -> loaded?.let { runCatching { uriHandler.openUri(directionsLink(it)) } }
             StoreAction.OnCopyAddressClick -> address?.let {
-                clipboard.setText(AnnotatedString(it))
+                clipboard.copy(it)
                 toast.show(UiText.Resource(Res.string.store_address_copied))
             }
             StoreAction.OnWriteReviewClick -> loaded?.let { if (it.hasReviewableVisit) onWriteReview(it.id) else reviewLocked = true }

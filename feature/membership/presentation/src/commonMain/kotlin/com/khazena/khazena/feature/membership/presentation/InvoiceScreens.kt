@@ -31,11 +31,9 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -61,6 +59,7 @@ import com.khazena.khazena.core.presentation.state.LoadState
 import com.khazena.khazena.core.presentation.state.LoadStateContent
 import com.khazena.khazena.core.presentation.state.MessageToastHost
 import com.khazena.khazena.core.presentation.state.rememberMessageToastState
+import com.khazena.khazena.core.presentation.system.rememberTextClipboard
 import com.khazena.khazena.feature.membership.domain.Invoice
 import com.khazena.khazena.feature.membership.domain.PendingInvoice
 import khazena.core.presentation.generated.resources.back
@@ -240,8 +239,7 @@ fun CallToPayRoot(onClose: () -> Unit, viewModel: CallToPayViewModel = koinViewM
     val state by viewModel.state.collectAsStateWithLifecycle()
     val toast = rememberMessageToastState()
     val colors = KhazenaTheme.colors
-    @Suppress("DEPRECATION") // LocalClipboard needs a platform ClipEntry; the text manager is the common path for now.
-    val clipboard = LocalClipboardManager.current
+    val clipboard = rememberTextClipboard()
     val uri = LocalUriHandler.current
     Box(Modifier.fillMaxSize().background(colors.surfaceBackground)) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
@@ -256,7 +254,7 @@ fun CallToPayRoot(onClose: () -> Unit, viewModel: CallToPayViewModel = koinViewM
                 CallToPayContent(
                     pending,
                     onCopy = {
-                        clipboard.setText(AnnotatedString(pending.support.phone))
+                        clipboard.copy(pending.support.phone)
                         toast.show(UiText.Resource(Res.string.call_copied))
                     },
                     onCall = { runCatching { uri.openUri("tel:" + pending.support.phone.filter { it.isDigit() || it == '+' }) } },

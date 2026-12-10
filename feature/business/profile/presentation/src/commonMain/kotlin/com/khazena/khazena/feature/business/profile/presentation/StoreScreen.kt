@@ -242,7 +242,7 @@ private fun openStatus(profile: StoreProfile, now: LocalDateTime): String {
     val closes = today?.closes
     val time = now.time
     val open = opens != null && closes != null && if (closes > opens) time in opens..closes else time >= opens || time < closes
-    return if (open) stringResource(Res.string.open_until, formatTime(closes!!, withMinutes = closes.minute != 0)) else stringResource(Res.string.closed_now)
+    return if (open) stringResource(Res.string.open_until, formatTime(closes, withMinutes = closes.minute != 0)) else stringResource(Res.string.closed_now)
 }
 
 @Composable

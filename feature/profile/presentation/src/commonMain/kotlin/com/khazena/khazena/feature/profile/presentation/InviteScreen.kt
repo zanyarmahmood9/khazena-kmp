@@ -33,11 +33,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -62,6 +60,7 @@ import com.khazena.khazena.core.presentation.state.LoadState
 import com.khazena.khazena.core.presentation.state.MessageToastState
 import com.khazena.khazena.core.presentation.state.StateScreen
 import com.khazena.khazena.core.presentation.state.rememberMessageToastState
+import com.khazena.khazena.core.presentation.system.rememberTextClipboard
 import com.khazena.khazena.feature.profile.domain.PlanMember
 import com.khazena.khazena.feature.profile.domain.SharedPlan
 import khazena.core.presentation.generated.resources.Res as CoreRes
@@ -81,13 +80,13 @@ private fun inviteLink(code: String) = "https://khazena.app/invite/$code"
 fun InviteRoot(onBack: () -> Unit, viewModel: InviteViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val toast = rememberMessageToastState()
-    val clipboard = LocalClipboardManager.current
+    val clipboard = rememberTextClipboard()
     val plan = (state.content.content as? LoadState.Data)?.value
     InviteScreen(state, toast) { action ->
         when (action) {
             InviteAction.OnBack -> onBack()
             InviteAction.OnCopyCode -> plan?.let {
-                clipboard.setText(AnnotatedString(it.code))
+                clipboard.copy(it.code)
                 toast.show(UiText.Resource(Res.string.invite_copied))
             }
             else -> Unit

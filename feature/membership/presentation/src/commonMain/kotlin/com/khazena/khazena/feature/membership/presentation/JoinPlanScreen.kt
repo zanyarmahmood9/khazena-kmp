@@ -37,7 +37,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -68,6 +67,7 @@ import com.khazena.khazena.core.presentation.formatDate
 import com.khazena.khazena.core.presentation.localized
 import com.khazena.khazena.core.presentation.state.MessageToastHost
 import com.khazena.khazena.core.presentation.state.rememberMessageToastState
+import com.khazena.khazena.core.presentation.system.rememberTextClipboard
 import com.khazena.khazena.feature.membership.domain.SharedPlanInvite
 import khazena.core.presentation.generated.resources.close
 import khazena.feature.membership.presentation.generated.resources.Res
@@ -103,8 +103,7 @@ fun JoinPlanRoot(onClose: () -> Unit, onJoined: () -> Unit, viewModel: JoinPlanV
             else -> Unit
         }
     }
-    @Suppress("DEPRECATION") // LocalClipboard needs a platform ClipEntry; the text manager is the common path for now.
-    val clipboard = LocalClipboardManager.current
+    val clipboard = rememberTextClipboard()
     val colors = KhazenaTheme.colors
     val type = KhazenaTheme.typography
     val invite = (state.lookup as? InviteLookup.Found)?.invite
@@ -131,7 +130,7 @@ fun JoinPlanRoot(onClose: () -> Unit, onJoined: () -> Unit, viewModel: JoinPlanV
                         code = state.code,
                         verified = invite != null,
                         onCodeChange = viewModel::onCodeChange,
-                        onPaste = { clipboard.getText()?.text?.let(viewModel::onCodeChange) },
+                        onPaste = { clipboard.paste(viewModel::onCodeChange) },
                     )
                     AnimatedContent(
                         targetState = state.lookup.takeIf { it is InviteLookup.Checking || it is InviteLookup.Failed },

@@ -21,11 +21,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -38,6 +36,7 @@ import com.khazena.khazena.core.designsystem.component.KhazenaIcons
 import com.khazena.khazena.core.designsystem.pressScale
 import com.khazena.khazena.core.designsystem.rememberThrottledClick
 import com.khazena.khazena.core.presentation.system.rememberShareLauncher
+import com.khazena.khazena.core.presentation.system.rememberTextClipboard
 import khazena.core.presentation.generated.resources.Res
 import khazena.core.presentation.generated.resources.cancel
 import khazena.core.presentation.generated.resources.share_copy_link
@@ -56,8 +55,7 @@ fun ShareSheet(subject: String, text: String, link: String, onLinkCopied: () -> 
     val colors = KhazenaTheme.colors
     val type = KhazenaTheme.typography
     val launcher = rememberShareLauncher()
-    @Suppress("DEPRECATION") // LocalClipboard needs a platform ClipEntry; the text manager is the common path for now.
-    val clipboard = LocalClipboardManager.current
+    val clipboard = rememberTextClipboard()
     KhazenaBottomSheet(onDismiss = onDismiss) {
         // Slide the sheet away first so a system screen (Messages, Mail, the share menu) opens over the page, not over this sheet.
         fun then(action: () -> Unit) = hide {
@@ -86,7 +84,7 @@ fun ShareSheet(subject: String, text: String, link: String, onLinkCopied: () -> 
             }
             Target(KhazenaIcons.LinkLine, stringResource(Res.string.share_copy_link), colors.blockSun, colors.textPrimary) {
                 then {
-                    clipboard.setText(AnnotatedString(link))
+                    clipboard.copy(link)
                     onLinkCopied()
                 }
             }
