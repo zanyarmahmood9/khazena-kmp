@@ -45,17 +45,17 @@ import khazena.core.presentation.generated.resources.tab_wallet
 import org.jetbrains.compose.resources.stringResource
 
 private val customerTabs = listOf(
-    ShellTab(HomeRoute, Res.string.tab_home, KhazenaIcons.House, KhazenaIcons.HouseFill),
-    ShellTab(SearchRoute, Res.string.tab_search, KhazenaIcons.MagnifyingGlass, KhazenaIcons.MagnifyingGlassFill),
-    ShellTab(WalletRoute, Res.string.tab_wallet, KhazenaIcons.Wallet, KhazenaIcons.WalletFill),
-    ShellTab(ProfileRoute, Res.string.tab_profile, KhazenaIcons.User, KhazenaIcons.UserFill),
+    ShellTab(HomeRoute, Res.string.tab_home, KhazenaIcons.TabHome, KhazenaIcons.TabHomeOn),
+    ShellTab(SearchRoute, Res.string.tab_search, KhazenaIcons.TabSearch, KhazenaIcons.TabSearchOn),
+    ShellTab(WalletRoute, Res.string.tab_wallet, KhazenaIcons.TabWallet, KhazenaIcons.TabWalletOn),
+    ShellTab(ProfileRoute, Res.string.tab_profile, KhazenaIcons.TabProfile, KhazenaIcons.TabProfileOn),
 )
 
 private val businessTabs = listOf(
-    ShellTab(BusinessHomeRoute, Res.string.tab_home, KhazenaIcons.House, KhazenaIcons.HouseFill),
-    ShellTab(ServicesRoute, Res.string.tab_services, KhazenaIcons.Notebook),
-    ShellTab(ReportsRoute, Res.string.tab_reports, KhazenaIcons.ChartBar),
-    ShellTab(StoreRoute, Res.string.tab_store, KhazenaIcons.Storefront),
+    ShellTab(BusinessHomeRoute, Res.string.tab_home, KhazenaIcons.TabHome, KhazenaIcons.TabHomeOn),
+    ShellTab(ServicesRoute, Res.string.tab_services, KhazenaIcons.TabServices, KhazenaIcons.TabServicesOn),
+    ShellTab(ReportsRoute, Res.string.tab_reports, KhazenaIcons.TabReports, KhazenaIcons.TabReportsOn),
+    ShellTab(StoreRoute, Res.string.tab_store, KhazenaIcons.TabStore, KhazenaIcons.TabStoreOn),
 )
 
 @Composable
@@ -82,7 +82,7 @@ internal fun CustomerShell(
 ) = TabShell(
     tabs = customerTabs,
     savedStateHandle = savedStateHandle,
-    actionIcon = KhazenaIcons.QrCode,
+    actionIcon = KhazenaIcons.TabScan,
     actionLabel = stringResource(Res.string.tab_scan_me),
     onAction = onScanMe,
 ) { selectTab ->
@@ -139,7 +139,7 @@ internal fun BusinessShell(
     TabShell(
         tabs = businessTabs,
         savedStateHandle = savedStateHandle,
-        actionIcon = KhazenaIcons.Scan,
+        actionIcon = KhazenaIcons.TabScan,
         actionLabel = stringResource(Res.string.tab_scan_member),
         onAction = onScanMember,
         // Members can't be scanned until the store is approved (B01a).

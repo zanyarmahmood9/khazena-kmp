@@ -15,6 +15,21 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.khazena.khazena.core.designsystem.KhazenaTheme
 import khazena.core.designsystem.generated.resources.Res
+import khazena.core.designsystem.generated.resources.ic_tab_home
+import khazena.core.designsystem.generated.resources.ic_tab_home_on
+import khazena.core.designsystem.generated.resources.ic_tab_profile
+import khazena.core.designsystem.generated.resources.ic_tab_profile_on
+import khazena.core.designsystem.generated.resources.ic_tab_reports
+import khazena.core.designsystem.generated.resources.ic_tab_reports_on
+import khazena.core.designsystem.generated.resources.ic_tab_scan_on
+import khazena.core.designsystem.generated.resources.ic_tab_search
+import khazena.core.designsystem.generated.resources.ic_tab_search_on
+import khazena.core.designsystem.generated.resources.ic_tab_services
+import khazena.core.designsystem.generated.resources.ic_tab_services_on
+import khazena.core.designsystem.generated.resources.ic_tab_store
+import khazena.core.designsystem.generated.resources.ic_tab_store_on
+import khazena.core.designsystem.generated.resources.ic_tab_wallet
+import khazena.core.designsystem.generated.resources.ic_tab_wallet_on
 import khazena.core.designsystem.generated.resources.ic_arrow_left
 import khazena.core.designsystem.generated.resources.ic_arrow_left_regular
 import khazena.core.designsystem.generated.resources.ic_arrow_right
@@ -214,6 +229,23 @@ object KhazenaIcons {
     val ChartBar = Res.drawable.ic_chart_bar
     val Crosshair = Res.drawable.ic_crosshair
     val CaretDownSmall = Res.drawable.ic_caret_down_small
+
+    // Two-tone tab bar icons (custom set, colours baked in).
+    val TabHome = Res.drawable.ic_tab_home
+    val TabHomeOn = Res.drawable.ic_tab_home_on
+    val TabSearch = Res.drawable.ic_tab_search
+    val TabSearchOn = Res.drawable.ic_tab_search_on
+    val TabWallet = Res.drawable.ic_tab_wallet
+    val TabWalletOn = Res.drawable.ic_tab_wallet_on
+    val TabProfile = Res.drawable.ic_tab_profile
+    val TabProfileOn = Res.drawable.ic_tab_profile_on
+    val TabServices = Res.drawable.ic_tab_services
+    val TabServicesOn = Res.drawable.ic_tab_services_on
+    val TabReports = Res.drawable.ic_tab_reports
+    val TabReportsOn = Res.drawable.ic_tab_reports_on
+    val TabStore = Res.drawable.ic_tab_store
+    val TabStoreOn = Res.drawable.ic_tab_store_on
+    val TabScan = Res.drawable.ic_tab_scan_on
     // Scan Me (08a–08d).
     val Sun = Res.drawable.ic_sun
     val Crown = Res.drawable.ic_crown

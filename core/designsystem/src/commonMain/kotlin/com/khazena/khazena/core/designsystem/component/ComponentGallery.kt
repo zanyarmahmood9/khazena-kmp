@@ -114,14 +114,14 @@ fun KhazenaComponentGallery(modifier: Modifier = Modifier) {
         }
         KhazenaTabBar(
             items = listOf(
-                TabBarItem("Home", KhazenaIcons.House, KhazenaIcons.HouseFill),
-                TabBarItem("Search", KhazenaIcons.MagnifyingGlass, KhazenaIcons.MagnifyingGlassFill),
-                TabBarItem("Wallet", KhazenaIcons.Wallet, KhazenaIcons.WalletFill),
-                TabBarItem("Profile", KhazenaIcons.User, KhazenaIcons.UserFill),
+                TabBarItem("Home", KhazenaIcons.TabHome, KhazenaIcons.TabHomeOn),
+                TabBarItem("Search", KhazenaIcons.TabSearch, KhazenaIcons.TabSearchOn),
+                TabBarItem("Wallet", KhazenaIcons.TabWallet, KhazenaIcons.TabWalletOn),
+                TabBarItem("Profile", KhazenaIcons.TabProfile, KhazenaIcons.TabProfileOn),
             ),
             selectedIndex = tab,
             onSelect = { tab = it },
-            actionIcon = KhazenaIcons.QrCode,
+            actionIcon = KhazenaIcons.TabScan,
             actionLabel = "Scan",
             onAction = {},
             modifier = Modifier.align(Alignment.BottomCenter),
