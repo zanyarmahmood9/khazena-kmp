@@ -6,11 +6,8 @@ import androidx.compose.animation.fadeOut
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.khazena.khazena.core.designsystem.KhazenaMotion
-import com.khazena.khazena.core.designsystem.pushEnter
-import com.khazena.khazena.core.designsystem.pushExit
-import com.khazena.khazena.core.designsystem.pushPopEnter
-import com.khazena.khazena.core.designsystem.pushPopExit
 import kotlinx.serialization.Serializable
+import com.khazena.khazena.core.presentation.navigation.pushedComposable
 
 @Serializable
 data object MembershipPlansRoute
@@ -38,30 +35,10 @@ fun NavGraphBuilder.membershipGraph(
     onShowQr: () -> Unit,
     onStartExploring: () -> Unit,
 ) {
-    composable<MembershipPlansRoute>(
-        enterTransition = { pushEnter() },
-        exitTransition = { pushExit() },
-        popEnterTransition = { pushPopEnter() },
-        popExitTransition = { pushPopExit() },
-    ) { PlansRoot(onClose = onBack, onOpenInvoice = onOpenInvoice, onOpenJoin = onOpenJoin, onActivated = onActivated) }
-    composable<InvoiceRoute>(
-        enterTransition = { pushEnter() },
-        exitTransition = { pushExit() },
-        popEnterTransition = { pushPopEnter() },
-        popExitTransition = { pushPopExit() },
-    ) { InvoiceRoot(onBack = onBack, onSubmitted = onInvoiceSubmitted) }
-    composable<CallToPayRoute>(
-        enterTransition = { pushEnter() },
-        exitTransition = { pushExit() },
-        popEnterTransition = { pushPopEnter() },
-        popExitTransition = { pushPopExit() },
-    ) { CallToPayRoot(onClose = onBackToWallet) }
-    composable<JoinPlanRoute>(
-        enterTransition = { pushEnter() },
-        exitTransition = { pushExit() },
-        popEnterTransition = { pushPopEnter() },
-        popExitTransition = { pushPopExit() },
-    ) { JoinPlanRoot(onClose = onBack, onJoined = onActivated) }
+    pushedComposable<MembershipPlansRoute> { PlansRoot(onClose = onBack, onOpenInvoice = onOpenInvoice, onOpenJoin = onOpenJoin, onActivated = onActivated) }
+    pushedComposable<InvoiceRoute> { InvoiceRoot(onBack = onBack, onSubmitted = onInvoiceSubmitted) }
+    pushedComposable<CallToPayRoute> { CallToPayRoot(onClose = onBackToWallet) }
+    pushedComposable<JoinPlanRoute> { JoinPlanRoot(onClose = onBack, onJoined = onActivated) }
     composable<MembershipActivatedRoute>(
         enterTransition = { fadeIn(tween(KhazenaMotion.LONG)) },
         exitTransition = { fadeOut(tween(KhazenaMotion.MEDIUM)) },

@@ -7,6 +7,7 @@ import com.khazena.khazena.core.designsystem.pushExit
 import com.khazena.khazena.core.designsystem.pushPopEnter
 import com.khazena.khazena.core.designsystem.pushPopExit
 import kotlinx.serialization.Serializable
+import com.khazena.khazena.core.presentation.navigation.pushedComposable
 
 /** [enterCode] opens straight onto the backup-code sheet (B02b), from Home's "Enter code". */
 @Serializable
@@ -30,12 +31,7 @@ fun NavGraphBuilder.scanMemberGraph(
         exitTransition = { pushExit() },
         popEnterTransition = { pushPopEnter() },
     ) { ScanMemberRoot(onClose = onBack, onOpenBill = onOpenBill, onBackHome = onBackHome) }
-    composable<BillRoute>(
-        enterTransition = { pushEnter() },
-        exitTransition = { pushExit() },
-        popEnterTransition = { pushPopEnter() },
-        popExitTransition = { pushPopExit() },
-    ) { BillRoot(onBack = onBack, onOpenReceipt = onOpenReceipt, onAddService = onAddService) }
+    pushedComposable<BillRoute> { BillRoot(onBack = onBack, onOpenReceipt = onOpenReceipt, onAddService = onAddService) }
     composable<ReceiptRoute>(
         enterTransition = { pushEnter() },
         popExitTransition = { pushPopExit() },

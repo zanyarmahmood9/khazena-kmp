@@ -10,6 +10,7 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.kotlinx.datetime)
             implementation(libs.coil.compose)
+            implementation(libs.navigation.compose)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)

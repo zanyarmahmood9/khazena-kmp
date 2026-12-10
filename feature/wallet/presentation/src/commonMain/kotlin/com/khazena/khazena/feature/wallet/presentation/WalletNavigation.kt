@@ -2,11 +2,8 @@ package com.khazena.khazena.feature.wallet.presentation
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import com.khazena.khazena.core.designsystem.pushEnter
-import com.khazena.khazena.core.designsystem.pushExit
-import com.khazena.khazena.core.designsystem.pushPopEnter
-import com.khazena.khazena.core.designsystem.pushPopExit
 import kotlinx.serialization.Serializable
+import com.khazena.khazena.core.presentation.navigation.pushedComposable
 
 @Serializable
 data object WalletRoute
@@ -34,22 +31,7 @@ fun NavGraphBuilder.walletGraph(
 
 /** The receipts, pushed over the tabs like the store page. */
 fun NavGraphBuilder.walletReceiptsGraph(onBack: () -> Unit, onRateVisit: (storeId: String) -> Unit, onOpenVisit: (String) -> Unit) {
-    composable<OrderHistoryRoute>(
-        enterTransition = { pushEnter() },
-        exitTransition = { pushExit() },
-        popEnterTransition = { pushPopEnter() },
-        popExitTransition = { pushPopExit() },
-    ) { OrderHistoryRoot(onBack, onOpenVisit) }
-    composable<VisitReceiptRoute>(
-        enterTransition = { pushEnter() },
-        exitTransition = { pushExit() },
-        popEnterTransition = { pushPopEnter() },
-        popExitTransition = { pushPopExit() },
-    ) { VisitReceiptRoot(onBack, onRateVisit) }
-    composable<PaymentReceiptRoute>(
-        enterTransition = { pushEnter() },
-        exitTransition = { pushExit() },
-        popEnterTransition = { pushPopEnter() },
-        popExitTransition = { pushPopExit() },
-    ) { PaymentReceiptRoot(onBack) }
+    pushedComposable<OrderHistoryRoute> { OrderHistoryRoot(onBack, onOpenVisit) }
+    pushedComposable<VisitReceiptRoute> { VisitReceiptRoot(onBack, onRateVisit) }
+    pushedComposable<PaymentReceiptRoute> { PaymentReceiptRoot(onBack) }
 }

@@ -7,11 +7,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.khazena.khazena.core.designsystem.KhazenaMotion
 import com.khazena.khazena.core.designsystem.pushEnter
-import com.khazena.khazena.core.designsystem.pushExit
 import com.khazena.khazena.core.designsystem.pushPopEnter
 import com.khazena.khazena.core.designsystem.pushPopExit
 import androidx.compose.animation.core.tween
 import kotlinx.serialization.Serializable
+import com.khazena.khazena.core.presentation.navigation.pushedComposable
 
 @Serializable
 data object ProfileRoute
@@ -65,30 +65,10 @@ fun NavGraphBuilder.profileScreensGraph(
     onOpenStore: (String) -> Unit,
     onExplore: () -> Unit,
 ) {
-    composable<SavedPlacesRoute>(
-        enterTransition = { pushEnter() },
-        exitTransition = { pushExit() },
-        popEnterTransition = { pushPopEnter() },
-        popExitTransition = { pushPopExit() },
-    ) { SavedPlacesRoot(onBack = onBack, onOpenStore = onOpenStore, onExplore = onExplore) }
-    composable<PersonalDetailsRoute>(
-        enterTransition = { pushEnter() },
-        exitTransition = { pushExit() },
-        popEnterTransition = { pushPopEnter() },
-        popExitTransition = { pushPopExit() },
-    ) { PersonalDetailsRoot(onBack = onBack, onSaved = onBack) }
-    composable<HelpRoute>(
-        enterTransition = { pushEnter() },
-        exitTransition = { pushExit() },
-        popEnterTransition = { pushPopEnter() },
-        popExitTransition = { pushPopExit() },
-    ) { HelpRoot(onBack) }
-    composable<InviteRoute>(
-        enterTransition = { pushEnter() },
-        exitTransition = { pushExit() },
-        popEnterTransition = { pushPopEnter() },
-        popExitTransition = { pushPopExit() },
-    ) { InviteRoot(onBack) }
+    pushedComposable<SavedPlacesRoute> { SavedPlacesRoot(onBack = onBack, onOpenStore = onOpenStore, onExplore = onExplore) }
+    pushedComposable<PersonalDetailsRoute> { PersonalDetailsRoot(onBack = onBack, onSaved = onBack) }
+    pushedComposable<HelpRoute> { HelpRoot(onBack) }
+    pushedComposable<InviteRoute> { InviteRoot(onBack) }
     composable<DeleteAccountRoute>(
         enterTransition = { pushEnter() },
         exitTransition = { fadeOut(tween(KhazenaMotion.MEDIUM)) },

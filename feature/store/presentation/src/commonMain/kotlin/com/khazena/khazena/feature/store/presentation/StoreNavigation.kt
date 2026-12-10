@@ -1,13 +1,9 @@
 package com.khazena.khazena.feature.store.presentation
 
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
-import com.khazena.khazena.core.designsystem.pushEnter
-import com.khazena.khazena.core.designsystem.pushExit
-import com.khazena.khazena.core.designsystem.pushPopEnter
-import com.khazena.khazena.core.designsystem.pushPopExit
 import com.khazena.khazena.feature.store.domain.ReviewSort
 import kotlinx.serialization.Serializable
+import com.khazena.khazena.core.presentation.navigation.pushedComposable
 
 @Serializable
 data class StoreDetailRoute(val id: String)
@@ -22,20 +18,10 @@ fun NavGraphBuilder.storeDetailGraph(
     onWriteReview: (storeId: String) -> Unit,
     onShowAllReviews: (StoreReviewsRoute) -> Unit,
 ) {
-    composable<StoreDetailRoute>(
-        enterTransition = { pushEnter() },
-        exitTransition = { pushExit() },
-        popEnterTransition = { pushPopEnter() },
-        popExitTransition = { pushPopExit() },
-    ) {
+    pushedComposable<StoreDetailRoute> {
         StoreRoot(onBack, onScanMe, onWriteReview, onShowAllReviews)
     }
-    composable<StoreReviewsRoute>(
-        enterTransition = { pushEnter() },
-        exitTransition = { pushExit() },
-        popEnterTransition = { pushPopEnter() },
-        popExitTransition = { pushPopExit() },
-    ) {
+    pushedComposable<StoreReviewsRoute> {
         StoreReviewsRoot(onBack)
     }
 }

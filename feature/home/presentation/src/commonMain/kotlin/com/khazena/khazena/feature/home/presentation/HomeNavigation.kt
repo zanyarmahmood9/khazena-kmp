@@ -4,13 +4,10 @@ import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import com.khazena.khazena.core.designsystem.pushEnter
-import com.khazena.khazena.core.designsystem.pushExit
-import com.khazena.khazena.core.designsystem.pushPopEnter
-import com.khazena.khazena.core.designsystem.pushPopExit
 import com.khazena.khazena.feature.home.presentation.categories.CategoriesRoot
 import com.khazena.khazena.feature.home.presentation.categories.CategoryRoot
 import kotlinx.serialization.Serializable
+import com.khazena.khazena.core.presentation.navigation.pushedComposable
 
 @Serializable
 data object HomeRoute
@@ -38,18 +35,8 @@ fun NavGraphBuilder.homeGraph(
 
 // Lives outside the tab shell: the category screens have no tab bar.
 fun NavGraphBuilder.categoryGraph(onBack: () -> Unit, onOpenCategory: (String) -> Unit, onOpenStore: (String) -> Unit) {
-    composable<CategoriesRoute>(
-        enterTransition = { pushEnter() },
-        exitTransition = { pushExit() },
-        popEnterTransition = { pushPopEnter() },
-        popExitTransition = { pushPopExit() },
-    ) { CategoriesRoot(onBack, onOpenCategory) }
-    composable<CategoryRoute>(
-        enterTransition = { pushEnter() },
-        exitTransition = { pushExit() },
-        popEnterTransition = { pushPopEnter() },
-        popExitTransition = { pushPopExit() },
-    ) { CategoryRoot(onBack, onOpenStore) }
+    pushedComposable<CategoriesRoute> { CategoriesRoot(onBack, onOpenCategory) }
+    pushedComposable<CategoryRoute> { CategoryRoot(onBack, onOpenStore) }
 }
 
 // The screen underneath (Home) drifts with the push so the pair moves like an iOS navigation stack.
