@@ -508,14 +508,27 @@ private fun Modifier.centredAt(center: Dp) = layout { measurable, constraints ->
 
 /** B04a "Top services": rank, photo, name, sold count and a bar against the best seller (ember for #1). */
 @Composable
-internal fun TopServicesCard(services: List<ServiceSales>, soldLabel: @Composable (Int) -> String, modifier: Modifier = Modifier) {
+internal fun TopServicesCard(
+    services: List<ServiceSales>,
+    soldLabel: @Composable (Int) -> String,
+    onServiceClick: (ServiceSales) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = KhazenaTheme.colors
     val best = (services.maxOfOrNull { it.sold } ?: 0).coerceAtLeast(1)
     ReportCard(modifier, padding = 0.dp) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             services.forEachIndexed { index, service ->
                 val first = index == 0
-                Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                val interaction = remember { MutableInteractionSource() }
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .pressScale(interaction, pressedScale = 0.98f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(interaction, indication = null, role = Role.Button, onClickLabel = stringResource(Res.string.reports_kpi_details)) { onServiceClick(service) }
+                        .padding(vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         "${index + 1}",
                         style = ReportType.number.copy(fontSize = 18.sp),
@@ -523,14 +536,7 @@ internal fun TopServicesCard(services: List<ServiceSales>, soldLabel: @Composabl
                         textAlign = TextAlign.Center,
                         modifier = Modifier.width(12.dp),
                     )
-                    val photo = service.photoKey?.let(::demoPhoto)
-                    Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(colors.surfaceTile), contentAlignment = Alignment.Center) {
-                        if (photo != null) {
-                            Image(painterResource(photo), null, Modifier.size(40.dp), contentScale = ContentScale.Crop)
-                        } else {
-                            Icon(painterResource(KhazenaIcons.ForkKnifeBold), null, Modifier.size(18.dp), tint = colors.textSecondary)
-                        }
-                    }
+                    ServicePhoto(service, 40.dp)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
@@ -547,6 +553,19 @@ internal fun TopServicesCard(services: List<ServiceSales>, soldLabel: @Composabl
                     }
                 }
             }
+        }
+    }
+}
+
+/** The service's photo, or a fork and knife on a tile when it has none. */
+@Composable
+internal fun ServicePhoto(service: ServiceSales, size: Dp, modifier: Modifier = Modifier) {
+    val photo = service.photoKey?.let(::demoPhoto)
+    Box(modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(KhazenaTheme.colors.surfaceTile), contentAlignment = Alignment.Center) {
+        if (photo != null) {
+            Image(painterResource(photo), null, Modifier.size(size), contentScale = ContentScale.Crop)
+        } else {
+            Icon(painterResource(KhazenaIcons.ForkKnifeBold), null, Modifier.size(size * 0.45f), tint = KhazenaTheme.colors.textSecondary)
         }
     }
 }

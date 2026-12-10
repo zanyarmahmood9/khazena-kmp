@@ -57,7 +57,15 @@ data class ReportQuery(val period: ReportPeriod, val range: DateRange) {
 /** The same length of time just before [range], for "vs last period". */
 fun DateRange.previous(): DateRange = DateRange(start.minus(DatePeriod(days = days)), start.minus(DatePeriod(days = 1)))
 
-data class ServiceSales(val id: String, val name: LocalizedText, val photoKey: String?, val sold: Int)
+data class ServiceSales(
+    val id: String,
+    val name: LocalizedText,
+    val photoKey: String?,
+    val sold: Int,
+    /** Sold in the period compared with (see [ReportQuery.previousRange]). */
+    val previousSold: Int = 0,
+    val priceIqd: Long = 0,
+)
 
 data class ReportReview(
     val id: String,

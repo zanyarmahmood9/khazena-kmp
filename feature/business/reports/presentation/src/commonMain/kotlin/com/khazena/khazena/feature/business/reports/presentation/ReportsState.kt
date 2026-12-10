@@ -18,6 +18,7 @@ data class ReportsState(
     val isSwitching: Boolean = false,
     val isPickingDates: Boolean = false,
     val openKpi: ReportKpi? = null,
+    val openServiceId: String? = null,
 ) {
     val query: ReportQuery get() = ReportQuery.of(period, today, customRange)
 }

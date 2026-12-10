@@ -160,6 +160,7 @@ internal fun BusinessShell(
             onOpenReviews = { onOpenReportScreen(ReportReviewsRoute) },
             onOpenPriceReport = { onOpenReportScreen(PriceReportRoute(it)) },
             onScanMember = onScanMember,
+            onEditService = onEditService,
         )
         storeGraph(
             onOpenDetails = { onOpenStoreScreen(StoreDetailsRoute) },

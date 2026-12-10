@@ -27,6 +27,7 @@ import com.khazena.khazena.core.designsystem.component.KhazenaButton
 import com.khazena.khazena.core.designsystem.component.KhazenaSheetHeader
 import com.khazena.khazena.core.designsystem.revealOnAppear
 import com.khazena.khazena.core.presentation.formatGrouped
+import com.khazena.khazena.core.presentation.localized
 import com.khazena.khazena.feature.business.reports.domain.ReportQuery
 import com.khazena.khazena.feature.business.reports.domain.StoreReport
 import khazena.feature.business.reports.presentation.generated.resources.*
@@ -99,6 +100,52 @@ internal fun KpiDetailSheet(kpi: ReportKpi, report: StoreReport, onSeeReviews: (
                     Facts(Res.string.reports_kpi_new_saves to "+${report.newSaves}")
                 }
             }
+        }
+    }
+}
+
+/** A top service opened up: sold now against before, its price and takings, and a way to its editor. */
+@Composable
+internal fun ServiceDetailSheet(serviceId: String, report: StoreReport, onEditService: (String) -> Unit, onDismiss: () -> Unit) {
+    val services = report.topServices
+    val rank = services.indexOfFirst { it.id == serviceId }
+    // The period changed under the sheet and the service dropped out of the top list: nothing left to show.
+    if (rank < 0) return
+    val service = services[rank]
+    val query = report.query
+    val vs = comparedTo(query, vs = true)
+    val change = if (service.previousSold == 0) 0 else ((service.sold - service.previousSold) * 100.0 / service.previousSold).roundToInt()
+    KhazenaBottomSheet(onDismiss = onDismiss) {
+        val sheet = this
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 16.dp).navigationBarsPadding()) {
+            KhazenaSheetHeader(
+                kicker = periodTitle(query),
+                title = service.name.localized(),
+                closeLabel = stringResource(Res.string.reports_close),
+                onClose = { sheet.hide(onDismiss) },
+                art = { ServicePhoto(service, 56.dp) },
+            )
+            Spacer(Modifier.height(18.dp))
+            Compare(
+                formatGrouped(rememberCountUp(service.sold.toLong())),
+                formatGrouped(service.previousSold.toLong()),
+                stringResource(Res.string.reports_service_sold),
+                change,
+                "${kotlin.math.abs(change)}% $vs",
+                "${formatSignedPercent(change)} $vs",
+                query,
+            )
+            Facts(
+                Res.string.reports_service_price to stringResource(Res.string.reports_kpi_iqd, formatGrouped(service.priceIqd)),
+                Res.string.reports_service_sales to stringResource(Res.string.reports_kpi_iqd, formatGrouped(service.sold * service.priceIqd)),
+                Res.string.reports_service_rank to stringResource(Res.string.reports_service_rank_value, rank + 1, services.size),
+                Res.string.reports_service_order_rate to stringResource(
+                    Res.string.reports_service_order_rate_value,
+                    (service.sold * 100.0 / report.totalVisits.coerceAtLeast(1)).roundToInt(),
+                ),
+            )
+            Spacer(Modifier.height(20.dp))
+            KhazenaButton(stringResource(Res.string.reports_service_edit), { sheet.hide { onEditService(service.id) } }, Modifier.fillMaxWidth())
         }
     }
 }

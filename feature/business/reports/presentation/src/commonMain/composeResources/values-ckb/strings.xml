@@ -177,4 +177,12 @@
     <string name="reports_kpi_see_reviews">بینینی هەموو هەڵسەنگاندنەکان</string>
     <string name="reports_kpi_iqd">%1$s د.ع</string>
     <string name="reports_kpi_share_was">%1$d% · پێشتر %2$d%</string>
+    <string name="reports_service_sold">جاری فرۆشتن</string>
+    <string name="reports_service_price">نرخ</string>
+    <string name="reports_service_sales">فرۆشی ئەم خزمەتگوزارییە</string>
+    <string name="reports_service_rank">پلە</string>
+    <string name="reports_service_rank_value">#%1$d لە %2$d</string>
+    <string name="reports_service_order_rate">داواکراوە لە</string>
+    <string name="reports_service_order_rate_value">%1$d% ی سەردانەکان</string>
+    <string name="reports_service_edit">دەستکاریکردنی خزمەتگوزاری</string>
 </resources>

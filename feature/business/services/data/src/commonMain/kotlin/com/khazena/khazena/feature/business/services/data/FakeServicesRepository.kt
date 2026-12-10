@@ -142,6 +142,13 @@ class FakeServicesRepository(private val demo: DemoDataSettings) : ServicesRepos
                 "drinks", 3_500,
             ),
             Service(
+                "ayran",
+                LocalizedText("دۆی تازە", "Fresh Ayran", "لبن عيران طازج"),
+                LocalizedText("دۆی سارد بە پونگی وشک", "Chilled yoghurt drink with dried mint", "لبن بارد بالنعناع المجفف"),
+                "drinks", 1_500,
+                orderedThisMonth = 24,
+            ),
+            Service(
                 "tea",
                 LocalizedText("چا", "Kurdish Tea", "شاي كردي"),
                 LocalizedText("چای ڕەش لە ئیستیکان", "Black tea in a glass", "شاي أسود في استكان"),

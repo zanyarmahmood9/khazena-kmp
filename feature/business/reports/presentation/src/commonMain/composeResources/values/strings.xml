@@ -176,4 +176,12 @@
     <string name="reports_kpi_see_reviews">See all reviews</string>
     <string name="reports_kpi_iqd">%1$s IQD</string>
     <string name="reports_kpi_share_was">%1$d% · was %2$d%</string>
+    <string name="reports_service_sold">Times sold</string>
+    <string name="reports_service_price">Price</string>
+    <string name="reports_service_sales">Sales from this service</string>
+    <string name="reports_service_rank">Rank</string>
+    <string name="reports_service_rank_value">#%1$d of %2$d</string>
+    <string name="reports_service_order_rate">Ordered on</string>
+    <string name="reports_service_order_rate_value">%1$d% of visits</string>
+    <string name="reports_service_edit">Edit service</string>
 </resources>

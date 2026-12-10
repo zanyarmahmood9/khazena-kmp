@@ -16,4 +16,7 @@ sealed interface ReportsAction {
     data object OnScanMemberClick : ReportsAction
     data class OnKpiClick(val kpi: ReportKpi) : ReportsAction
     data object OnKpiDismiss : ReportsAction
+    data class OnServiceClick(val id: String) : ReportsAction
+    data object OnServiceDismiss : ReportsAction
+    data class OnEditServiceClick(val id: String) : ReportsAction
 }

@@ -92,6 +92,7 @@ fun ReportsRoot(
     onOpenReviews: () -> Unit,
     onOpenPriceReport: (String) -> Unit,
     onScanMember: () -> Unit,
+    onEditService: (String) -> Unit,
     viewModel: ReportsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -109,6 +110,7 @@ fun ReportsRoot(
                 ReportsAction.OnSeeAllReviewsClick -> onOpenReviews()
                 is ReportsAction.OnPriceReportClick -> onOpenPriceReport(action.id)
                 ReportsAction.OnScanMemberClick -> onScanMember()
+                is ReportsAction.OnEditServiceClick -> onEditService(action.id)
                 else -> Unit
             }
             viewModel.onAction(action)
@@ -142,6 +144,14 @@ fun ReportsScreen(state: ReportsState, toastState: MessageToastState, onAction: 
             report = shownReport,
             onSeeReviews = { onAction(ReportsAction.OnKpiDismiss); onAction(ReportsAction.OnSeeAllReviewsClick) },
             onDismiss = { onAction(ReportsAction.OnKpiDismiss) },
+        )
+    }
+    if (state.openServiceId != null && shownReport != null) {
+        ServiceDetailSheet(
+            serviceId = state.openServiceId,
+            report = shownReport,
+            onEditService = { onAction(ReportsAction.OnEditServiceClick(it)) },
+            onDismiss = { onAction(ReportsAction.OnServiceDismiss) },
         )
     }
     if (state.isPickingDates) {
@@ -278,7 +288,12 @@ private fun Overview(report: StoreReport, today: LocalDate, onAction: (ReportsAc
             Spacer(Modifier.height(32.dp))
             ReportSection(stringResource(Res.string.reports_top_services), Modifier.revealOnAppear(3), caption = phrase)
             Spacer(Modifier.height(16.dp))
-            TopServicesCard(report.topServices, { stringResource(Res.string.reports_sold, it) }, Modifier.revealOnAppear(4))
+            TopServicesCard(
+                report.topServices,
+                { stringResource(Res.string.reports_sold, it) },
+                { onAction(ReportsAction.OnServiceClick(it.id)) },
+                Modifier.revealOnAppear(4),
+            )
         }
 
         Spacer(Modifier.height(32.dp))

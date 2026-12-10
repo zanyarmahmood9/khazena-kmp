@@ -87,7 +87,9 @@ class FakeReportsRepository(
             discountsChangePercent = percentChange(discounts.toDouble(), discountsBefore.toDouble()),
             savedBy = SAVED_BY,
             newSaves = (14 * share).roundToInt().coerceIn(1, SAVED_BY),
-            topServices = topServices.map { (service, perVisit) -> service.copy(sold = (total * perVisit).roundToInt()) }.filter { it.sold > 0 },
+            topServices = topServices.map { (service, perVisit) ->
+                service.copy(sold = (total * perVisit).roundToInt(), previousSold = (previous * perVisit).roundToInt())
+            }.filter { it.sold > 0 },
             rating = RATING,
             previousRating = 4.6,
             reviewCount = ratings.sum(),
@@ -196,11 +198,11 @@ class FakeReportsRepository(
 
         // Sold per member visit, as on B04a (46 of 412 visits ordered the platter).
         val topServices = listOf(
-            ServiceSales("kebab-platter", LocalizedText("پلێتی کەبابی مریشک", "Chicken Kebab Platter", "طبق كباب دجاج"), "dish_kebab_platter", 0) to 0.112,
-            ServiceSales("mixed-grill", LocalizedText("گرێڵی تێکەڵ بۆ دوو کەس", "Mixed Grill for Two", "مشاوي مشكلة لشخصين"), "dish_mixed_grill", 0) to 0.075,
-            ServiceSales("lentil-soup", LocalizedText("شۆربای نیسکی سوور", "Red Lentil Soup", "شوربة عدس أحمر"), "dish_lentil_soup", 0) to 0.068,
-            ServiceSales("ayran", LocalizedText("دۆی تازە", "Fresh Ayran", "لبن عيران طازج"), null, 0) to 0.058,
-            ServiceSales("kunafa", LocalizedText("کونافە بە فستق", "Kunafa with Pistachio", "كنافة بالفستق"), "dish_kunafa", 0) to 0.046,
+            ServiceSales("kebab-platter", LocalizedText("پلێتی کەبابی مریشک", "Chicken Kebab Platter", "طبق كباب دجاج"), "dish_kebab_platter", 0, priceIqd = 12_000) to 0.112,
+            ServiceSales("mixed-grill", LocalizedText("گرێڵی تێکەڵ بۆ دوو کەس", "Mixed Grill for Two", "مشاوي مشكلة لشخصين"), "dish_mixed_grill", 0, priceIqd = 30_000) to 0.075,
+            ServiceSales("lentil-soup", LocalizedText("شۆربای نیسکی سوور", "Red Lentil Soup", "شوربة عدس أحمر"), "dish_lentil_soup", 0, priceIqd = 4_000) to 0.068,
+            ServiceSales("ayran", LocalizedText("دۆی تازە", "Fresh Ayran", "لبن عيران طازج"), null, 0, priceIqd = 1_500) to 0.058,
+            ServiceSales("kunafa", LocalizedText("کونافە بە فستق", "Kunafa with Pistachio", "كنافة بالفستق"), "dish_kunafa", 0, priceIqd = 8_000) to 0.046,
         )
 
         val reviews = listOf(

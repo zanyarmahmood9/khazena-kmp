@@ -27,8 +27,9 @@ fun NavGraphBuilder.reportsGraph(
     onOpenReviews: () -> Unit,
     onOpenPriceReport: (String) -> Unit,
     onScanMember: () -> Unit,
+    onEditService: (String) -> Unit,
 ) {
-    composable<ReportsRoute> { ReportsRoot(onOpenReviews, onOpenPriceReport, onScanMember) }
+    composable<ReportsRoute> { ReportsRoot(onOpenReviews, onOpenPriceReport, onScanMember, onEditService) }
 }
 
 /** Pushed over the business tabs (B04b, B04c). */

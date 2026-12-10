@@ -58,9 +58,12 @@ class ReportsViewModel(
             ReportsAction.OnCustomDismiss -> _state.update { it.copy(isPickingDates = false) }
             is ReportsAction.OnKpiClick -> _state.update { it.copy(openKpi = action.kpi) }
             ReportsAction.OnKpiDismiss -> _state.update { it.copy(openKpi = null) }
+            is ReportsAction.OnServiceClick -> _state.update { it.copy(openServiceId = action.id) }
+            ReportsAction.OnServiceDismiss -> _state.update { it.copy(openServiceId = null) }
             is ReportsAction.OnCustomApply -> switchTo { it.copy(period = ReportPeriod.Custom, customRange = action.range, isPickingDates = false) }
             ReportsAction.OnExportClick -> viewModelScope.launch { eventChannel.send(ReportsEvent.ShowMessage(UiText.Resource(Res.string.coming_soon))) }
             ReportsAction.OnSeeAllReviewsClick, is ReportsAction.OnPriceReportClick, ReportsAction.OnScanMemberClick -> Unit
+            is ReportsAction.OnEditServiceClick -> _state.update { it.copy(openServiceId = null) }
         }
     }
 

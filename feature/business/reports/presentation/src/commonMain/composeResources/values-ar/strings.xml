@@ -177,4 +177,12 @@
     <string name="reports_kpi_see_reviews">عرض كل التقييمات</string>
     <string name="reports_kpi_iqd">%1$s د.ع</string>
     <string name="reports_kpi_share_was">%1$d% · كان %2$d%</string>
+    <string name="reports_service_sold">مرات البيع</string>
+    <string name="reports_service_price">السعر</string>
+    <string name="reports_service_sales">مبيعات هذه الخدمة</string>
+    <string name="reports_service_rank">الترتيب</string>
+    <string name="reports_service_rank_value">#%1$d من %2$d</string>
+    <string name="reports_service_order_rate">طُلبت في</string>
+    <string name="reports_service_order_rate_value">%1$d% من الزيارات</string>
+    <string name="reports_service_edit">تعديل الخدمة</string>
 </resources>
