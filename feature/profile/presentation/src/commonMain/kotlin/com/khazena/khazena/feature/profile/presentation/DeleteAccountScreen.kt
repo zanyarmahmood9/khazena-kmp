@@ -51,6 +51,7 @@ import com.khazena.khazena.core.designsystem.component.KhazenaButton
 import com.khazena.khazena.core.designsystem.component.KhazenaCheckbox
 import com.khazena.khazena.core.designsystem.component.KhazenaIcons
 import com.khazena.khazena.core.designsystem.component.KhazenaTopBar
+import com.khazena.khazena.core.designsystem.rememberHapticToggle
 import com.khazena.khazena.core.designsystem.revealOnAppear
 import com.khazena.khazena.core.designsystem.textClickable
 import com.khazena.khazena.core.presentation.ObserveAsEvents
@@ -214,7 +215,7 @@ private fun DeleteContent(profile: UserProfile, state: DeleteAccountState, onAct
                 .fillMaxWidth()
                 .revealOnAppear(4)
                 .clip(KhazenaRadius.sm)
-                .toggleable(value = state.confirmed, role = Role.Checkbox) { onAction(DeleteAccountAction.OnConfirmChange(it)) }
+                .toggleable(value = state.confirmed, role = Role.Checkbox, onValueChange = rememberHapticToggle { onAction(DeleteAccountAction.OnConfirmChange(it)) })
                 .padding(vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,

@@ -87,6 +87,7 @@ import com.khazena.khazena.core.designsystem.component.KhazenaKeypad
 import com.khazena.khazena.core.designsystem.component.KhazenaSearchField
 import com.khazena.khazena.core.designsystem.component.KhazenaTopBar
 import com.khazena.khazena.core.designsystem.pressScale
+import com.khazena.khazena.core.designsystem.rememberHapticClick
 import com.khazena.khazena.core.designsystem.revealOnAppear
 import com.khazena.khazena.core.designsystem.slideByIndex
 import com.khazena.khazena.core.presentation.ObserveAsEvents
@@ -332,7 +333,7 @@ private fun PickRow(service: Service, quantity: Int, modifier: Modifier, onActio
             .clip(shape)
             .background(colors.surfaceCard)
             .border(2.dp, border, shape)
-            .clickable(enabled = quantity == 0, role = Role.Button) { onAction(BillAction.OnAdd(service.id)) }
+            .clickable(enabled = quantity == 0, role = Role.Button, onClick = rememberHapticClick { onAction(BillAction.OnAdd(service.id)) })
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -379,7 +380,7 @@ private fun AddButton(onClick: () -> Unit) {
             .height(34.dp)
             .clip(KhazenaRadius.pill)
             .background(colors.surfaceTile)
-            .clickable(interaction, null, role = Role.Button, onClick = onClick)
+            .clickable(interaction, null, role = Role.Button, onClick = rememberHapticClick(onClick = onClick))
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -422,7 +423,7 @@ private fun Stepper(service: Service, quantity: Int, onAction: (BillAction) -> U
 private fun StepButton(icon: org.jetbrains.compose.resources.DrawableResource, label: String, background: Color, tint: Color, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     Box(
-        Modifier.pressScale(interaction, 0.88f).size(28.dp).clip(CircleShape).background(background).clickable(interaction, null, role = Role.Button, onClick = onClick),
+        Modifier.pressScale(interaction, 0.88f).size(28.dp).clip(CircleShape).background(background).clickable(interaction, null, role = Role.Button, onClick = rememberHapticClick(onClick = onClick)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(painterResource(icon), label, Modifier.size(13.dp), tint = tint)

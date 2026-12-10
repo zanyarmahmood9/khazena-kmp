@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.sp
 import com.khazena.khazena.core.designsystem.KhazenaMotion
 import com.khazena.khazena.core.designsystem.KhazenaRadius
 import com.khazena.khazena.core.designsystem.KhazenaTheme
+import com.khazena.khazena.core.designsystem.rememberHapticClick
 import com.khazena.khazena.core.designsystem.textClickable
 import org.jetbrains.compose.resources.DrawableResource
 import kotlinx.coroutines.delay
@@ -205,7 +206,7 @@ fun KhazenaTabBar(
                         .weight(1f)
                         .fillMaxHeight()
                         .clip(KhazenaRadius.pill)
-                        .selectable(selected = selected, interactionSource = null, indication = null, role = Role.Tab) { onSelect(index) },
+                        .selectable(selected = selected, interactionSource = null, indication = null, role = Role.Tab, onClick = rememberHapticClick(haptic = !selected) { onSelect(index) }),
                     contentAlignment = Alignment.Center,
                 ) {
                     // Switching sides: the new set of icons rises softly into place, one after another.

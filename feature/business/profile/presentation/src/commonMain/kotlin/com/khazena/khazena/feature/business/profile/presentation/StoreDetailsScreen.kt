@@ -48,6 +48,7 @@ import com.khazena.khazena.core.designsystem.component.KhazenaSettingsCard
 import com.khazena.khazena.core.designsystem.component.KhazenaSettingsDivider
 import com.khazena.khazena.core.designsystem.component.KhazenaSheetHeader
 import com.khazena.khazena.core.designsystem.pressScale
+import com.khazena.khazena.core.designsystem.rememberHapticClick
 import com.khazena.khazena.core.designsystem.revealOnAppear
 import com.khazena.khazena.core.presentation.ObserveAsEvents
 import com.khazena.khazena.core.presentation.KeyedPhoto
@@ -240,7 +241,7 @@ private fun CategoryRow(category: StoreCategory, name: String, current: Boolean,
             .fillMaxWidth()
             .height(50.dp)
             .clip(KhazenaRadius.sm)
-            .selectable(selected = picked, role = Role.RadioButton, onClick = onClick)
+            .selectable(selected = picked, role = Role.RadioButton, onClick = rememberHapticClick(haptic = !picked, onClick = onClick))
             .padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,

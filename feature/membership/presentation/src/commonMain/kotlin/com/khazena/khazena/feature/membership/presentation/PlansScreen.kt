@@ -57,6 +57,8 @@ import com.khazena.khazena.core.designsystem.component.KhazenaIconButton
 import com.khazena.khazena.core.designsystem.component.KhazenaIcons
 import com.khazena.khazena.core.designsystem.component.KhazenaRadio
 import com.khazena.khazena.core.designsystem.component.IconButtonStyle
+import com.khazena.khazena.core.designsystem.rememberHapticClick
+import com.khazena.khazena.core.designsystem.rememberHapticToggle
 import com.khazena.khazena.core.designsystem.revealOnAppear
 import com.khazena.khazena.core.designsystem.textClickable
 import com.khazena.khazena.core.presentation.ObserveAsEvents
@@ -183,7 +185,7 @@ private fun PlanCard(plan: MembershipPlan, selected: Boolean, modifier: Modifier
                 .clip(KhazenaRadius.card)
                 .background(colors.surfaceCard)
                 .border(border, borderColor, KhazenaRadius.card)
-                .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+                .selectable(selected = selected, role = Role.RadioButton, onClick = rememberHapticClick(haptic = !selected, onClick = onClick))
                 .padding(horizontal = 16.dp)
                 .padding(top = if (plan.isBestValue) 22.dp else 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -293,7 +295,7 @@ private fun Consent(accepted: Boolean, modifier: Modifier = Modifier, onAction: 
         modifier
             .fillMaxWidth()
             .clip(KhazenaRadius.sm)
-            .toggleable(value = accepted, role = Role.Checkbox) { onAction(PlansAction.OnTermsChange(it)) }
+            .toggleable(value = accepted, role = Role.Checkbox, onValueChange = rememberHapticToggle { onAction(PlansAction.OnTermsChange(it)) })
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.Top,

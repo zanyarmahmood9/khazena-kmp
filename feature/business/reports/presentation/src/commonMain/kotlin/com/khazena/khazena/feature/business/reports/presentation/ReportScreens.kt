@@ -61,6 +61,7 @@ import com.khazena.khazena.core.designsystem.component.KhazenaTextLink
 import com.khazena.khazena.core.designsystem.component.KhazenaTopBar
 import com.khazena.khazena.core.designsystem.component.StateTone
 import com.khazena.khazena.core.designsystem.pressScale
+import com.khazena.khazena.core.designsystem.rememberHapticClick
 import com.khazena.khazena.core.designsystem.revealOnAppear
 import com.khazena.khazena.core.designsystem.slideByIndex
 import com.khazena.khazena.core.domain.LocalizedText
@@ -213,7 +214,7 @@ private fun CountChip(label: String, count: Int, selected: Boolean, onClick: () 
             .height(34.dp)
             .clip(KhazenaRadius.pill)
             .background(fill)
-            .selectable(selected, interaction, null, role = Role.Tab, onClick = onClick)
+            .selectable(selected, interaction, null, role = Role.Tab, onClick = rememberHapticClick(haptic = !selected, onClick = onClick))
             .padding(horizontal = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,

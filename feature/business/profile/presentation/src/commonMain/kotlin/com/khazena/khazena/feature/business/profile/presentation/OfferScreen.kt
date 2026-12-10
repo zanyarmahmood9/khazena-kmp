@@ -10,6 +10,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.Image
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.Color
+import com.khazena.khazena.core.designsystem.rememberHapticClick
 import com.khazena.khazena.feature.business.profile.domain.minimumBillFor
 import com.khazena.khazena.core.designsystem.component.KhazenaSettingsDefaults
 import androidx.compose.animation.AnimatedContentTransitionScope
@@ -227,7 +228,7 @@ private fun PresetChip(selected: Boolean, onClick: () -> Unit, tile: Boolean = f
             .height(38.dp)
             .clip(KhazenaRadius.pill)
             .background(background)
-            .selectable(selected, interaction, null, role = Role.RadioButton, onClick = onClick)
+            .selectable(selected, interaction, null, role = Role.RadioButton, onClick = rememberHapticClick(haptic = !selected, onClick = onClick))
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) { content(text) }
@@ -289,7 +290,7 @@ private fun AppliesOption(title: String, body: String, selected: Boolean, modifi
             .clip(RoundedCornerShape(18.dp))
             .background(colors.surfaceCard)
             .border(1.5.dp, border, RoundedCornerShape(18.dp))
-            .selectable(selected, role = Role.RadioButton, onClick = onClick)
+            .selectable(selected, role = Role.RadioButton, onClick = rememberHapticClick(haptic = !selected, onClick = onClick))
             .padding(start = 18.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -376,7 +377,7 @@ private fun MenuPicker(state: OfferState, onAction: (OfferAction) -> Unit) {
 private fun PickerRow(service: Service, category: String, checked: Boolean, priceAfter: Long?, onToggle: () -> Unit) {
     val colors = KhazenaTheme.colors
     Row(
-        Modifier.fillMaxWidth().clip(KhazenaRadius.sm).clickable(role = Role.Checkbox, onClick = onToggle).padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().clip(KhazenaRadius.sm).clickable(role = Role.Checkbox, onClick = rememberHapticClick(onClick = onToggle)).padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -537,7 +538,7 @@ private fun StepButton(up: Boolean, onAction: (OfferAction) -> Unit) {
             .size(48.dp)
             .clip(CircleShape)
             .background(if (up) colors.blockSun else colors.surfaceTile)
-            .clickable(interaction, null, role = Role.Button, onClickLabel = stringResource(if (up) Res.string.step_up else Res.string.step_down)) { onAction(OfferAction.OnStep(up)) },
+            .clickable(interaction, null, role = Role.Button, onClickLabel = stringResource(if (up) Res.string.step_up else Res.string.step_down), onClick = rememberHapticClick { onAction(OfferAction.OnStep(up)) }),
         contentAlignment = Alignment.Center,
     ) { Icon(painterResource(if (up) KhazenaIcons.PlusBold else KhazenaIcons.MinusBold), null, Modifier.size(18.dp), tint = colors.textPrimary) }
 }

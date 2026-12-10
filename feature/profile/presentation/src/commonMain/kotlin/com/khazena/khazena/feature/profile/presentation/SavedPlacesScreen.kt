@@ -2,10 +2,12 @@ package com.khazena.khazena.feature.profile.presentation
 
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.khazena.khazena.core.designsystem.animateScrollToCenter
 import com.khazena.khazena.core.designsystem.bleedHorizontally
+import com.khazena.khazena.core.designsystem.rememberHapticClick
 import com.khazena.khazena.core.designsystem.slideByIndex
 import com.khazena.khazena.core.designsystem.softReveal
 import androidx.compose.animation.AnimatedContent
@@ -188,7 +190,7 @@ private fun ViewToggle(view: SavedView, onSelect: (SavedView) -> Unit) {
                     .size(34.dp)
                     .clip(CircleShape)
                     .background(background)
-                    .clickable(role = Role.Tab) { onSelect(option) }
+                    .clickable(role = Role.Tab, onClick = rememberHapticClick(haptic = !selected) { onSelect(option) })
                     .semantics { contentDescription = label },
                 contentAlignment = Alignment.Center,
             ) {
@@ -375,7 +377,7 @@ private fun HeartButton(place: SavedPlace, onUnsave: () -> Unit, modifier: Modif
         modifier
             .size(36.dp)
             .clip(CircleShape)
-            .clickable(role = Role.Button, onClick = onUnsave)
+            .clickable(role = Role.Button, onClick = rememberHapticClick(HapticFeedbackType.ToggleOff, onClick = onUnsave))
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {

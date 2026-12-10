@@ -54,6 +54,7 @@ import com.khazena.khazena.core.designsystem.component.KhazenaButton
 import com.khazena.khazena.core.designsystem.component.KhazenaIcons
 import com.khazena.khazena.core.designsystem.component.KhazenaSheetHeader
 import com.khazena.khazena.core.designsystem.pressScale
+import com.khazena.khazena.core.designsystem.rememberHapticClick
 import com.khazena.khazena.core.designsystem.slideByIndex
 import com.khazena.khazena.core.presentation.formatDate
 import com.khazena.khazena.core.presentation.formatMonthYear
@@ -194,7 +195,7 @@ private fun PresetChip(label: String, selected: Boolean, onClick: () -> Unit) {
             .pressScale(interaction)
             .clip(KhazenaRadius.pill)
             .background(fill)
-            .selectable(selected, interaction, null, role = Role.Button, onClick = onClick)
+            .selectable(selected, interaction, null, role = Role.Button, onClick = rememberHapticClick(haptic = !selected, onClick = onClick))
             .padding(horizontal = 14.dp, vertical = 9.dp),
     )
 }
@@ -209,7 +210,7 @@ private fun RowScope.DateField(label: String, value: String, active: Boolean, on
             .clip(RoundedCornerShape(18.dp))
             .background(colors.surfaceCard)
             .border(2.dp, border, RoundedCornerShape(18.dp))
-            .selectable(active, role = Role.Button, onClick = onClick)
+            .selectable(active, role = Role.Button, onClick = rememberHapticClick(haptic = !active, onClick = onClick))
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -301,7 +302,7 @@ private fun RowScope.DayCell(day: LocalDate?, column: Int, rowSize: Int, pick: R
             .weight(1f)
             .height(36.dp)
             .background(bandColor, band)
-            .selectable(isEnd, enabled = !future, role = Role.Button) { onClick(day) }
+            .selectable(isEnd, enabled = !future, role = Role.Button, onClick = rememberHapticClick { onClick(day) })
             .semantics { contentDescription = date },
         contentAlignment = Alignment.Center,
     ) {

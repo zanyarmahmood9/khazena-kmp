@@ -33,6 +33,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -89,6 +91,14 @@ fun KhazenaButton(
         ButtonSize.Inline -> type.buttonM
         ButtonSize.S -> type.buttonM.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     }.let { if (variant == ButtonVariant.Paper) it.copy(fontWeight = FontWeight.SemiBold) else it }
+    val haptics = LocalHapticFeedback.current
+    // Only the filled call-to-action buttons commit something; secondary and text buttons stay quiet.
+    val click = rememberThrottledClick(onClick = {
+        if (variant == ButtonVariant.Primary || variant == ButtonVariant.Dark || variant == ButtonVariant.Danger) {
+            haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+        }
+        onClick()
+    })
     val interaction = remember { MutableInteractionSource() }
     Row(
         modifier = modifier
@@ -101,7 +111,7 @@ fun KhazenaButton(
                     Modifier.border(1.dp, colors.borderDefault, KhazenaRadius.pill)
                 } else Modifier,
             )
-            .clickable(interaction, LocalIndication.current, enabled = enabled, role = Role.Button, onClick = rememberThrottledClick(onClick))
+            .clickable(interaction, LocalIndication.current, enabled = enabled, role = Role.Button, onClick = click)
             .padding(PaddingValues(horizontal = paddingX)),
         horizontalArrangement = Arrangement.spacedBy(size.gap, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,

@@ -51,6 +51,7 @@ import com.khazena.khazena.core.designsystem.component.KhazenaSettingsCard
 import com.khazena.khazena.core.designsystem.component.KhazenaSettingsDefaults
 import com.khazena.khazena.core.designsystem.component.KhazenaSettingsDivider
 import com.khazena.khazena.core.designsystem.popIn
+import com.khazena.khazena.core.designsystem.rememberHapticToggle
 import com.khazena.khazena.core.designsystem.revealOnAppear
 import com.khazena.khazena.core.domain.Result
 import com.khazena.khazena.core.presentation.ObserveAsEvents
@@ -310,7 +311,7 @@ fun CloseBusinessRoot(onBack: () -> Unit, onClosed: () -> Unit, viewModel: Store
                 .revealOnAppear(3)
                 .fillMaxWidth()
                 .clip(KhazenaRadius.sm)
-                .toggleable(state.understood, role = Role.Checkbox, onValueChange = viewModel::onUnderstoodChange)
+                .toggleable(state.understood, role = Role.Checkbox, onValueChange = rememberHapticToggle(viewModel::onUnderstoodChange))
                 .padding(vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,

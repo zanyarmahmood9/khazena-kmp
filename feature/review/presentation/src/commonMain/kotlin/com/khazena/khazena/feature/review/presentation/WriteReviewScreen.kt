@@ -62,6 +62,7 @@ import com.khazena.khazena.core.designsystem.component.KhazenaReviewArt
 import com.khazena.khazena.core.designsystem.component.KhazenaSkeletonList
 import com.khazena.khazena.core.designsystem.component.KhazenaStarTile
 import com.khazena.khazena.core.designsystem.component.KhazenaStars
+import com.khazena.khazena.core.designsystem.rememberHapticClick
 import com.khazena.khazena.core.designsystem.revealOnAppear
 import com.khazena.khazena.core.designsystem.softReveal
 import com.khazena.khazena.core.presentation.ObserveAsEvents
@@ -377,7 +378,7 @@ private fun RowScope.PriceOption(label: String, icon: DrawableResource, selected
             .height(44.dp)
             .clip(KhazenaRadius.pill)
             .background(container)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+            .selectable(selected = selected, role = Role.RadioButton, onClick = rememberHapticClick(haptic = !selected, onClick = onClick)),
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {

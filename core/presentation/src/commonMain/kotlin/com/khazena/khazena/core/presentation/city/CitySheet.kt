@@ -46,6 +46,7 @@ import com.khazena.khazena.core.designsystem.KhazenaTheme
 import com.khazena.khazena.core.designsystem.component.KhazenaBottomSheet
 import com.khazena.khazena.core.designsystem.component.KhazenaIcons
 import com.khazena.khazena.core.designsystem.component.KhazenaSkeleton
+import com.khazena.khazena.core.designsystem.rememberHapticClick
 import com.khazena.khazena.core.domain.LocalizedText
 import com.khazena.khazena.core.domain.city.CityChoice
 import com.khazena.khazena.core.presentation.localized
@@ -163,7 +164,7 @@ private fun CityTile(city: CityChoice, modifier: Modifier = Modifier, onClick: (
             .height(72.dp)
             .clip(KhazenaRadius.card)
             .background(background)
-            .selectable(selected = city.isSelected, role = Role.RadioButton, onClick = onClick),
+            .selectable(selected = city.isSelected, role = Role.RadioButton, onClick = rememberHapticClick(haptic = !city.isSelected, onClick = onClick)),
     ) {
         // A 76dp square turned 14°, centred at (7.66, 56.05) like Figma; mostly clipped away by the tile.
         Box(

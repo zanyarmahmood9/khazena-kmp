@@ -32,6 +32,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -50,6 +51,7 @@ import com.khazena.khazena.core.designsystem.component.KhazenaIcons
 import com.khazena.khazena.core.designsystem.component.KhazenaShimmer
 import com.khazena.khazena.core.designsystem.component.KhazenaSkeleton
 import com.khazena.khazena.core.designsystem.component.KhazenaTopBar
+import com.khazena.khazena.core.designsystem.rememberHapticClick
 import com.khazena.khazena.core.designsystem.revealOnAppear
 import com.khazena.khazena.core.designsystem.softReveal
 import com.khazena.khazena.core.presentation.UiText
@@ -406,7 +408,7 @@ private fun CodeTicket(code: String, modifier: Modifier = Modifier, onCopy: () -
             Spacer(Modifier.width(14.dp))
             Box(
                 Modifier.size(40.dp).clip(CircleShape).background(colors.surfaceTile).border(1.dp, colors.borderDefault, CircleShape)
-                    .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.invite_copy), onClick = onCopy),
+                    .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.invite_copy), onClick = rememberHapticClick(HapticFeedbackType.Confirm, onClick = onCopy)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(painterResource(KhazenaIcons.CopyBold), stringResource(Res.string.invite_copy), Modifier.size(16.dp), tint = colors.textPrimary)

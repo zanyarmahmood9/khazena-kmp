@@ -1,5 +1,6 @@
 package com.khazena.khazena.feature.business.services.presentation
 
+import com.khazena.khazena.core.designsystem.rememberHapticClick
 import khazena.core.presentation.generated.resources.close
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -435,7 +436,7 @@ private fun ChooseCategorySheet(menu: ServiceMenu, selectedId: String?, onAction
                         Modifier
                             .fillMaxWidth()
                             .height(52.dp)
-                            .selectable(category.id == picked, role = Role.RadioButton) { picked = category.id },
+                            .selectable(category.id == picked, role = Role.RadioButton, onClick = rememberHapticClick(haptic = category.id != picked) { picked = category.id }),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

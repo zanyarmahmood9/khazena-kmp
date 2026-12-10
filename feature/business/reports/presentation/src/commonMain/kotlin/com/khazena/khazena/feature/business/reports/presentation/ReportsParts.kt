@@ -1,5 +1,6 @@
 package com.khazena.khazena.feature.business.reports.presentation
 
+import com.khazena.khazena.core.designsystem.rememberHapticClick
 import khazena.feature.business.reports.presentation.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -436,9 +437,9 @@ internal fun VisitsChart(
                                 Modifier
                                     .offset(x = slot * index)
                                     .size(slot, 156.dp)
-                                    .clickable(interactionSource = null, indication = null, onClickLabel = showLabel) {
+                                    .clickable(interactionSource = null, indication = null, onClickLabel = showLabel, onClick = rememberHapticClick {
                                         selected = if (selected == index) null else index
-                                    }
+                                    })
                                     .clearAndSetSemantics {
                                         contentDescription = spoken
                                         this.selected = selected == index

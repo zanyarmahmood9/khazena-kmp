@@ -1,5 +1,6 @@
 package com.khazena.khazena.feature.business.services.presentation
 
+import com.khazena.khazena.core.designsystem.rememberHapticClick
 import khazena.core.presentation.generated.resources.close
 import khazena.core.presentation.generated.resources.Res as CoreRes
 import androidx.compose.animation.core.Spring
@@ -203,7 +204,7 @@ private fun Swatch(colour: CategoryColour, selected: Boolean, onClick: () -> Uni
             }
             .clip(RoundedCornerShape(14.dp))
             .background(colour.fill())
-            .selectable(selected, role = Role.RadioButton, onClick = onClick)
+            .selectable(selected, role = Role.RadioButton, onClick = rememberHapticClick(haptic = !selected, onClick = onClick))
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {

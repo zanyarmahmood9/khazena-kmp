@@ -28,6 +28,7 @@ import com.khazena.khazena.core.designsystem.component.KhazenaBottomSheet
 import com.khazena.khazena.core.designsystem.component.KhazenaButton
 import com.khazena.khazena.core.designsystem.component.KhazenaIcons
 import com.khazena.khazena.core.designsystem.component.KhazenaReviewArt
+import com.khazena.khazena.core.designsystem.rememberHapticClick
 import com.khazena.khazena.core.designsystem.revealOnAppear
 import com.khazena.khazena.core.designsystem.textClickable
 import com.khazena.khazena.core.presentation.formatGrouped
@@ -95,7 +96,7 @@ internal fun VisitConfirmedSheet(visit: ConfirmedVisit, onReview: (rating: Int) 
                     Icon(
                         painterResource(KhazenaIcons.StarLine),
                         stringResource(Res.string.scanme_visit_star, stars),
-                        Modifier.size(38.dp).selectable(selected = false, role = Role.RadioButton) { review(stars) },
+                        Modifier.size(38.dp).selectable(selected = false, role = Role.RadioButton, onClick = rememberHapticClick { review(stars) }),
                         tint = colors.borderStrong,
                     )
                 }

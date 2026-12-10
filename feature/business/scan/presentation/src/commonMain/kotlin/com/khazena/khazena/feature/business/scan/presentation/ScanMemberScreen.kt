@@ -101,6 +101,7 @@ import com.khazena.khazena.core.designsystem.component.KhazenaIcons
 import com.khazena.khazena.core.designsystem.component.KhazenaSheetHeader
 import com.khazena.khazena.core.designsystem.component.KhazenaSheetScope
 import com.khazena.khazena.core.designsystem.component.KhazenaTextLink
+import com.khazena.khazena.core.designsystem.rememberHapticToggle
 import com.khazena.khazena.core.presentation.ObserveAsEvents
 import com.khazena.khazena.core.presentation.formatDate
 import com.khazena.khazena.core.presentation.localized
@@ -244,7 +245,7 @@ private fun TorchButton(on: Boolean, onToggle: () -> Unit, modifier: Modifier) {
             .size(44.dp)
             .clip(CircleShape)
             .background(fill)
-            .toggleable(on, interaction, null, role = Role.Switch, onValueChange = { onToggle() }),
+            .toggleable(on, interaction, null, role = Role.Switch, onValueChange = rememberHapticToggle { onToggle() }),
         contentAlignment = Alignment.Center,
     ) {
         Icon(painterResource(Res.drawable.ic_torch), stringResource(Res.string.scan_torch), Modifier.size(20.dp), tint = tint)

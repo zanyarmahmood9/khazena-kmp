@@ -95,6 +95,7 @@ import com.khazena.khazena.core.designsystem.component.KhazenaSkeletonRow
 import com.khazena.khazena.core.designsystem.component.KhazenaSkeletonText
 import com.khazena.khazena.core.designsystem.component.KhazenaTopBar
 import com.khazena.khazena.core.designsystem.component.multiplySafe
+import com.khazena.khazena.core.designsystem.rememberHapticClick
 import com.khazena.khazena.core.designsystem.slideByIndex
 import com.khazena.khazena.core.designsystem.softReveal
 import com.khazena.khazena.core.designsystem.textClickable
@@ -577,7 +578,7 @@ private fun SortSheet(current: PlaceSort, onSheetAction: (CategoryAction) -> Uni
                     Modifier
                         .fillMaxWidth()
                         .clip(KhazenaRadius.card)
-                        .selectable(selected = selected, role = Role.RadioButton) { onAction(CategoryAction.OnPickSort(sort)) }
+                        .selectable(selected = selected, role = Role.RadioButton, onClick = rememberHapticClick(haptic = !selected) { onAction(CategoryAction.OnPickSort(sort)) })
                         .padding(horizontal = 4.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
