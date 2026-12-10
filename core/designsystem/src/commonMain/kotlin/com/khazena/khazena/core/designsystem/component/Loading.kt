@@ -56,18 +56,20 @@ private val LocalShimmer = staticCompositionLocalOf<ShimmerSweep?> { null }
 fun KhazenaShimmer(
     loadingLabel: String,
     modifier: Modifier = Modifier,
+    active: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val colors = KhazenaTheme.colors
-    val phase = produceState(0f) {
-        while (true) {
+    // Inactive: no frame loop, semantics untouched, so a screen can stay wrapped and only shimmer while it reloads.
+    val phase = produceState(0f, active) {
+        while (active) {
             withFrameMillis { ms -> value = ((ms % (SWEEP_MS + REST_MS)).toFloat() / SWEEP_MS).coerceAtMost(1f) }
         }
     }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     // A glint, not a white-out: on white cards and the white hero a pure-white peak made the bars vanish mid-sweep.
     val sweep = remember(colors, rtl) { ShimmerSweep(phase, colors.surfaceTile, lerp(colors.surfaceTile, colors.surfaceCard, 0.65f), rtl) }
-    Box(modifier.clearAndSetSemantics { contentDescription = loadingLabel }) {
+    Box(if (active) modifier.clearAndSetSemantics { contentDescription = loadingLabel } else modifier) {
         CompositionLocalProvider(LocalShimmer provides sweep, content = content)
     }
 }

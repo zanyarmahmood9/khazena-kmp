@@ -90,3 +90,11 @@ fun formatShortDate(date: LocalDate): String {
         else -> "$month ${date.day}"
     }
 }
+
+/** "November", for "vs November". */
+@Composable
+fun formatMonthName(date: LocalDate): String = FullMonthNames[date.month.ordinal].localized()
+
+/** "Nov", under chart bars. */
+@Composable
+fun formatMonthShort(date: LocalDate): String = MonthNames[date.month.ordinal].localized()

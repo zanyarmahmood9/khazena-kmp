@@ -18,6 +18,8 @@ import com.khazena.khazena.feature.business.profile.presentation.StoreHoursRoute
 import com.khazena.khazena.feature.business.profile.presentation.StoreOfferRoute
 import com.khazena.khazena.feature.business.profile.presentation.StoreRoute
 import com.khazena.khazena.feature.business.profile.presentation.storeGraph
+import com.khazena.khazena.feature.business.reports.presentation.PriceReportRoute
+import com.khazena.khazena.feature.business.reports.presentation.ReportReviewsRoute
 import com.khazena.khazena.feature.business.reports.presentation.ReportsRoute
 import com.khazena.khazena.feature.business.reports.presentation.reportsGraph
 import com.khazena.khazena.feature.business.services.presentation.ServicesRoute
@@ -129,6 +131,7 @@ internal fun BusinessShell(
     onEditService: (String) -> Unit,
     onManageCategories: () -> Unit,
     onOpenStoreScreen: (Any) -> Unit,
+    onOpenReportScreen: (Any) -> Unit,
     onOpenHelp: () -> Unit,
     canSwitchDemoStage: Boolean,
 ) {
@@ -153,7 +156,11 @@ internal fun BusinessShell(
             canSwitchDemoStage = canSwitchDemoStage,
         )
         servicesGraph(onAddService = onAddService, onEditService = onEditService, onManageCategories = onManageCategories)
-        reportsGraph()
+        reportsGraph(
+            onOpenReviews = { onOpenReportScreen(ReportReviewsRoute) },
+            onOpenPriceReport = { onOpenReportScreen(PriceReportRoute(it)) },
+            onScanMember = onScanMember,
+        )
         storeGraph(
             onOpenDetails = { onOpenStoreScreen(StoreDetailsRoute) },
             onOpenHours = { onOpenStoreScreen(StoreHoursRoute) },

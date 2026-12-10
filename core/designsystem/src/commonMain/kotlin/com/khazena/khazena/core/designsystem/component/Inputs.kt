@@ -228,8 +228,13 @@ fun KhazenaSegmentedControl(
             .padding(4.dp),
     ) {
         val segmentWidth = maxWidth / options.size.coerceAtLeast(1)
+        // An index outside the options (B04a while a custom period is on) fades the thumb out where it stood.
+        val hasSelection = selectedIndex in options.indices
+        val lastSelected = remember { intArrayOf(selectedIndex.coerceAtLeast(0)) }
+        if (hasSelection) lastSelected[0] = selectedIndex
+        val thumbAlpha by animateFloatAsState(if (hasSelection) 1f else 0f, tween(KhazenaMotion.MEDIUM), label = "segment-thumb-alpha")
         val thumbOffset by animateDpAsState(
-            targetValue = segmentWidth * selectedIndex,
+            targetValue = segmentWidth * lastSelected[0],
             animationSpec = spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow),
             label = "segment-thumb",
         )
@@ -238,6 +243,7 @@ fun KhazenaSegmentedControl(
                 .offset(x = thumbOffset)
                 .width(segmentWidth)
                 .fillMaxHeight()
+                .graphicsLayer { alpha = thumbAlpha }
                 .shadow(2.dp, KhazenaRadius.pill, clip = false)
                 .clip(KhazenaRadius.pill)
                 .background(colors.actionSelected),

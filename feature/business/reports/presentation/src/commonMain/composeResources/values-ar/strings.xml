@@ -1,22 +1,179 @@
 <!-- DRAFT: needs native review -->
 <resources>
     <string name="reports_title">التقارير</string>
-    <string name="reports_subtitle">هذا الأسبوع، من السبت إلى الجمعة.</string>
-    <string name="reports_visits">زيارات الأعضاء</string>
-    <string name="reports_new_members">أعضاء جدد</string>
-    <string name="reports_savings">ما وفّره الأعضاء</string>
-    <string name="reports_returning">عادوا مجددًا</string>
-    <string name="reports_per_day">الزيارات يوميًا.</string>
-    <string name="reports_empty_badge">لا بيانات</string>
-    <string name="reports_empty_title">لا زيارات هذا الأسبوع بعد.</string>
-    <string name="reports_empty_body">تمتلئ تقاريرك عندما يزورك الأعضاء وتمسح رموزهم.</string>
-    <string-array name="reports_days">
-        <item>سب</item>
-        <item>أح</item>
-        <item>اث</item>
-        <item>ثل</item>
-        <item>أر</item>
-        <item>خم</item>
-        <item>جم</item>
+    <string name="reports_kicker">%1$s · %2$s</string>
+    <string name="reports_no_data_yet">لا بيانات بعد</string>
+    <string name="reports_export">تصدير</string>
+    <string name="reports_custom">مخصص</string>
+    <string name="reports_period_today">اليوم</string>
+    <string name="reports_period_week">أسبوع</string>
+    <string name="reports_period_month">شهر</string>
+    <string name="reports_period_year">سنة</string>
+
+    <string name="reports_this_today">اليوم</string>
+    <string name="reports_this_week">هذا الأسبوع</string>
+    <string name="reports_this_month">هذا الشهر</string>
+    <string name="reports_this_year">هذه السنة</string>
+    <string name="reports_this_custom">في هذه الفترة</string>
+
+    <string name="reports_vs_yesterday">مقارنة بالأمس</string>
+    <string name="reports_vs_last_week">مقارنة بالأسبوع الماضي</string>
+    <string name="reports_vs_named">مقارنة بـ%1$s</string>
+    <string name="reports_vs_days">مقارنة بالـ%1$d يومًا السابقة</string>
+    <string name="reports_in_yesterday">أمس</string>
+    <string name="reports_in_last_week">الأسبوع الماضي</string>
+    <string name="reports_in_named">في %1$s</string>
+    <string name="reports_in_days">في الـ%1$d يومًا السابقة</string>
+
+    <string name="reports_member_visits">زيارات الأعضاء · %1$s</string>
+    <string name="reports_visits_split">%1$s عضوًا جديدًا · %2$s عائدًا</string>
+    <string name="reports_bills">د.ع في فواتير الأعضاء</string>
+    <string name="reports_discounts">د.ع خصومات مقدّمة</string>
+    <string name="reports_average_rating">متوسط التقييم</string>
+    <string name="reports_saved_you">أعضاء حفظوا متجرك</string>
+    <plurals name="reports_reviews_count">
+        <item quantity="one">تقييم واحد</item>
+        <item quantity="other">%1$d تقييمًا</item>
+    </plurals>
+    <string name="reports_saves_new">+%1$d %2$s</string>
+
+    <string name="reports_visits_by_hour">الزيارات حسب الساعة.</string>
+    <string name="reports_visits_by_day">الزيارات حسب اليوم.</string>
+    <string name="reports_visits_by_week">الزيارات حسب الأسبوع.</string>
+    <string name="reports_visits_by_month">الزيارات حسب الشهر.</string>
+    <string name="reports_legend_visits">الزيارات</string>
+    <string name="reports_busiest_hour">أكثر ساعة ازدحامًا</string>
+    <string name="reports_busiest_day">أكثر يوم ازدحامًا</string>
+    <string name="reports_busiest_week">أكثر أسبوع ازدحامًا</string>
+    <string name="reports_busiest_month">أكثر شهر ازدحامًا</string>
+    <string name="reports_so_far_hour">هذه الساعة حتى الآن</string>
+    <string name="reports_so_far_day">اليوم حتى الآن</string>
+    <string name="reports_so_far_week">هذا الأسبوع حتى الآن</string>
+    <string name="reports_so_far_month">هذا الشهر حتى الآن</string>
+    <string name="reports_chart_description">%1$s زيارة إجمالًا. الأكثر ازدحامًا: %2$s، %3$s زيارة.</string>
+    <string name="reports_week_of">من %1$s</string>
+    <string-array name="reports_weekdays">
+        <item>الإثنين</item>
+        <item>الثلاثاء</item>
+        <item>الأربعاء</item>
+        <item>الخميس</item>
+        <item>الجمعة</item>
+        <item>السبت</item>
+        <item>الأحد</item>
     </string-array>
+    <string name="reports_hour_am">%1$d ص</string>
+    <string name="reports_hour_pm">%1$d م</string>
+
+    <string name="reports_top_services">أفضل الخدمات.</string>
+    <string name="reports_sold">%1$d مُباعة</string>
+
+    <string name="reports_reviews_glance">التقييمات باختصار.</string>
+    <string name="reports_see_all">الكل %1$d</string>
+    <string name="reports_reviews_new">%1$s · %2$d جديد %3$s</string>
+    <string name="reports_rating_up">ارتفع من %1$s %2$s</string>
+    <string name="reports_rating_down">انخفض من %1$s %2$s</string>
+    <string name="reports_rating_same">كما كان %1$s</string>
+    <string name="reports_rating_breakdown">توزيع التقييمات</string>
+    <string name="reports_five_stars">٥ نجوم</string>
+    <string name="reports_four_stars">٤ نجوم</string>
+    <string name="reports_three_or_less">٣ أو أقل</string>
+    <string name="reports_three_stars_or_less">٣ نجوم أو أقل</string>
+    <string name="reports_stars_description">التقييم %1$s من ٥</string>
+    <plurals name="reports_price_reports">
+        <item quantity="one">بلاغ سعر واحد للمراجعة</item>
+        <item quantity="other">%1$d بلاغات أسعار للمراجعة</item>
+    </plurals>
+    <string name="reports_price_report_body">عضو يقول إن الفاتورة لم تطابق التطبيق.</string>
+    <string name="reports_review">مراجعة</string>
+
+    <string name="reports_new_vs_returning">الجدد مقابل العائدين.</string>
+    <string name="reports_returning_members">أعضاء عائدون</string>
+    <string name="reports_first_time_members">أعضاء جدد</string>
+    <string name="reports_came_back">%1$d% عادوا خلال ٣٠ يومًا</string>
+    <string name="reports_came_back_up">ارتفع من %1$d% %2$s</string>
+    <string name="reports_came_back_down">انخفض من %1$d% %2$s</string>
+
+    <string name="reports_empty_title">تبدأ تقاريرك مع أول مسح.</string>
+    <string name="reports_empty_body">بعد زيارات الأعضاء سترى هنا الزيارات وأفضل الخدمات والتقييمات، وتتحدّث بعد كل مسح.</string>
+    <string name="reports_scan_member">مسح عضو</string>
+    <string name="reports_what_youll_see">ما ستراه.</string>
+    <string name="reports_preview_revenue">الإيرادات والخصومات</string>
+    <string name="reports_preview_visits">الزيارات حسب اليوم</string>
+    <string name="reports_preview_services">أفضل الخدمات</string>
+    <string name="reports_preview_reviews">التقييمات باختصار</string>
+    <string name="reports_preview_returning">الجدد مقابل العائدين</string>
+    <string name="reports_after_first_visit">بعد أول زيارة</string>
+
+    <string name="reports_custom_kicker">فترة مخصصة</string>
+    <string name="reports_custom_title">اختر التواريخ.</string>
+    <string name="reports_last_7_days">آخر ٧ أيام</string>
+    <string name="reports_last_30_days">آخر ٣٠ يومًا</string>
+    <string name="reports_last_3_months">آخر ٣ أشهر</string>
+    <string name="reports_from">من</string>
+    <string name="reports_to">إلى</string>
+    <string name="reports_previous_month">الشهر السابق</string>
+    <string name="reports_next_month">الشهر التالي</string>
+    <string-array name="reports_week_header">
+        <item>س</item>
+        <item>ح</item>
+        <item>ن</item>
+        <item>ث</item>
+        <item>ر</item>
+        <item>خ</item>
+        <item>ج</item>
+    </string-array>
+    <plurals name="reports_show_report">
+        <item quantity="one">عرض التقرير · يوم واحد</item>
+        <item quantity="other">عرض التقرير · %1$d يومًا</item>
+    </plurals>
+    <string name="reports_close">إغلاق</string>
+    <string name="reports_back">رجوع</string>
+
+    <string name="reports_reviews_title">التقييمات</string>
+    <string name="reports_filter_all">الكل</string>
+    <string name="reports_no_reviews_here">لا توجد تقييمات بهذه الدرجة بعد.</string>
+    <string name="reports_verified_visit">زيارة موثّقة · %1$s</string>
+    <string name="reports_today">اليوم</string>
+    <plurals name="reports_days_ago">
+        <item quantity="one">قبل يوم</item>
+        <item quantity="other">قبل %1$d أيام</item>
+    </plurals>
+    <plurals name="reports_weeks_ago">
+        <item quantity="one">قبل أسبوع</item>
+        <item quantity="other">قبل %1$d أسابيع</item>
+    </plurals>
+    <string name="reports_reviews_empty_title">لا تقييمات بعد.</string>
+    <string name="reports_reviews_empty_body">يمكن للأعضاء تقييمك بعد زيارة موثّقة.</string>
+
+    <string name="reports_price_report_title">بلاغ سعر</string>
+    <string name="reports_price_open">مفتوح · أُبلغ %1$s</string>
+    <string name="reports_price_headline">عضو يقول إن الفاتورة لم تطابق التطبيق.</string>
+    <string name="reports_khazena_member">عضو في خزينة</string>
+    <string name="reports_visit_at">زيارة موثّقة · %1$s · %2$s</string>
+    <string name="reports_what_they_said">ما قاله</string>
+    <string name="reports_in_the_app">في التطبيق</string>
+    <string name="reports_at_the_counter">عند الكاشير</string>
+    <string name="reports_iqd_service">د.ع · %1$s</string>
+    <string name="reports_iqd_receipt">د.ع · في الإيصال %1$s</string>
+    <string name="reports_privacy">تحتفظ خزينة باسم العضو بسرّية. ترى الزيارة والإيصال فقط.</string>
+    <string name="reports_update_price">تحديث السعر في التطبيق</string>
+    <string name="reports_explain_price">توضيح السعر</string>
+    <string name="reports_contact_support">تواصل مع دعم خزينة</string>
+    <plurals name="reports_bar_visits">
+        <item quantity="one">%1$s: زيارة واحدة</item>
+        <item quantity="other">%1$s: %2$d زيارة</item>
+    </plurals>
+    <string name="reports_bar_show">عرض زيارات هذا العمود</string>
+    <string name="reports_kpi_details">عرض التفاصيل</string>
+    <string name="reports_kpi_bills_title">فواتير الأعضاء.</string>
+    <string name="reports_kpi_discounts_title">الخصومات المقدّمة.</string>
+    <string name="reports_kpi_rating_title">متوسط التقييم.</string>
+    <string name="reports_kpi_saves_title">أعضاء حفظوا متجرك.</string>
+    <string name="reports_kpi_average_bill">متوسط الفاتورة لكل زيارة</string>
+    <string name="reports_kpi_visits">زيارات الأعضاء</string>
+    <string name="reports_kpi_average_discount">متوسط الخصم لكل زيارة</string>
+    <string name="reports_kpi_discount_share">النسبة من فواتير الأعضاء</string>
+    <string name="reports_kpi_new_saves">حفظ جديد</string>
+    <string name="reports_kpi_see_reviews">عرض كل التقييمات</string>
+    <string name="reports_kpi_iqd">%1$s د.ع</string>
 </resources>
