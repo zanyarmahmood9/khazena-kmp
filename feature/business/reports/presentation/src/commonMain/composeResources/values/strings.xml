@@ -1,0 +1,187 @@
+<resources>
+    <string name="reports_title">Reports</string>
+    <string name="reports_kicker">%1$s · %2$s</string>
+    <string name="reports_no_data_yet">No data yet</string>
+    <string name="reports_export">Export</string>
+    <string name="reports_custom">Custom</string>
+    <string name="reports_period_today">Today</string>
+    <string name="reports_period_week">Week</string>
+    <string name="reports_period_month">Month</string>
+    <string name="reports_period_year">Year</string>
+
+    <string name="reports_this_today">today</string>
+    <string name="reports_this_week">this week</string>
+    <string name="reports_this_month">this month</string>
+    <string name="reports_this_year">this year</string>
+    <string name="reports_this_custom">in this period</string>
+
+    <string name="reports_vs_yesterday">vs yesterday</string>
+    <string name="reports_vs_last_week">vs last week</string>
+    <string name="reports_vs_named">vs %1$s</string>
+    <string name="reports_vs_days">vs previous %1$d days</string>
+    <string name="reports_in_yesterday">yesterday</string>
+    <string name="reports_in_last_week">last week</string>
+    <string name="reports_in_named">in %1$s</string>
+    <string name="reports_in_days">in the previous %1$d days</string>
+
+    <string name="reports_member_visits">Member visits · %1$s</string>
+    <string name="reports_visits_split">%1$s first-time members · %2$s returning</string>
+    <string name="reports_bills">IQD in member bills</string>
+    <string name="reports_discounts">IQD discounts given</string>
+    <string name="reports_average_rating">Average rating</string>
+    <string name="reports_saved_you">Members saved you</string>
+    <plurals name="reports_reviews_count">
+        <item quantity="one">%1$d review</item>
+        <item quantity="other">%1$d reviews</item>
+    </plurals>
+    <string name="reports_saves_new">+%1$d %2$s</string>
+
+    <string name="reports_visits_by_hour">Visits by hour.</string>
+    <string name="reports_visits_by_day">Visits by day.</string>
+    <string name="reports_visits_by_week">Visits by week.</string>
+    <string name="reports_visits_by_month">Visits by month.</string>
+    <string name="reports_legend_visits">Visits</string>
+    <string name="reports_busiest_hour">Busiest hour</string>
+    <string name="reports_busiest_day">Busiest day</string>
+    <string name="reports_busiest_week">Busiest week</string>
+    <string name="reports_busiest_month">Busiest month</string>
+    <string name="reports_so_far_hour">This hour so far</string>
+    <string name="reports_so_far_day">Today so far</string>
+    <string name="reports_so_far_week">This week so far</string>
+    <string name="reports_so_far_month">This month so far</string>
+    <string name="reports_chart_description">%1$s visits in all. Busiest: %2$s, %3$s visits.</string>
+    <string name="reports_week_of">From %1$s</string>
+    <string-array name="reports_weekdays">
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+        <item>Sun</item>
+    </string-array>
+    <string name="reports_hour_am">%1$d AM</string>
+    <string name="reports_hour_pm">%1$d PM</string>
+
+    <string name="reports_top_services">Top services.</string>
+    <string name="reports_sold">%1$d sold</string>
+
+    <string name="reports_reviews_glance">Reviews at a glance.</string>
+    <string name="reports_see_all">See all %1$d</string>
+    <string name="reports_reviews_new">%1$s · %2$d new %3$s</string>
+    <string name="reports_rating_up">Up from %1$s %2$s</string>
+    <string name="reports_rating_down">Down from %1$s %2$s</string>
+    <string name="reports_rating_same">Same as %1$s</string>
+    <string name="reports_rating_breakdown">Rating breakdown</string>
+    <string name="reports_five_stars">5 stars</string>
+    <string name="reports_four_stars">4 stars</string>
+    <string name="reports_three_or_less">3 or less</string>
+    <string name="reports_three_stars_or_less">3 stars or less</string>
+    <string name="reports_stars_description">Rated %1$s out of 5</string>
+    <plurals name="reports_price_reports">
+        <item quantity="one">%1$d price report to check</item>
+        <item quantity="other">%1$d price reports to check</item>
+    </plurals>
+    <string name="reports_price_report_body">A member says the bill didn’t match the app.</string>
+    <string name="reports_review">Review</string>
+
+    <string name="reports_new_vs_returning">New vs returning.</string>
+    <string name="reports_returning_members">Returning members</string>
+    <string name="reports_first_time_members">First-time members</string>
+    <string name="reports_came_back">%1$d% came back within 30 days</string>
+    <string name="reports_came_back_up">Up from %1$d% %2$s</string>
+    <string name="reports_came_back_down">Down from %1$d% %2$s</string>
+
+    <string name="reports_empty_title">Your reports start with your first scan.</string>
+    <string name="reports_empty_body">After members visit, you’ll see visits, top services and reviews here, updated after every scan.</string>
+    <string name="reports_scan_member">Scan member</string>
+    <string name="reports_what_youll_see">What you’ll see.</string>
+    <string name="reports_preview_revenue">Revenue and discounts</string>
+    <string name="reports_preview_visits">Visits by day</string>
+    <string name="reports_preview_services">Top services</string>
+    <string name="reports_preview_reviews">Reviews at a glance</string>
+    <string name="reports_preview_returning">New vs returning</string>
+    <string name="reports_after_first_visit">After first visit</string>
+
+    <string name="reports_custom_kicker">Custom period</string>
+    <string name="reports_custom_title">Pick your dates.</string>
+    <string name="reports_last_7_days">Last 7 days</string>
+    <string name="reports_last_30_days">Last 30 days</string>
+    <string name="reports_last_3_months">Last 3 months</string>
+    <string name="reports_from">From</string>
+    <string name="reports_to">To</string>
+    <string name="reports_previous_month">Previous month</string>
+    <string name="reports_next_month">Next month</string>
+    <string-array name="reports_week_header">
+        <item>Sa</item>
+        <item>Su</item>
+        <item>Mo</item>
+        <item>Tu</item>
+        <item>We</item>
+        <item>Th</item>
+        <item>Fr</item>
+    </string-array>
+    <plurals name="reports_show_report">
+        <item quantity="one">Show report · %1$d day</item>
+        <item quantity="other">Show report · %1$d days</item>
+    </plurals>
+    <string name="reports_close">Close</string>
+    <string name="reports_back">Back</string>
+
+    <string name="reports_reviews_title">Reviews</string>
+    <string name="reports_filter_all">All</string>
+    <string name="reports_no_reviews_here">No reviews with this rating yet.</string>
+    <string name="reports_verified_visit">Verified visit · %1$s</string>
+    <string name="reports_today">today</string>
+    <plurals name="reports_days_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+    <plurals name="reports_weeks_ago">
+        <item quantity="one">%1$d week ago</item>
+        <item quantity="other">%1$d weeks ago</item>
+    </plurals>
+    <string name="reports_reviews_empty_title">No reviews yet.</string>
+    <string name="reports_reviews_empty_body">Members can review you after a verified visit.</string>
+
+    <string name="reports_price_report_title">Price report</string>
+    <string name="reports_price_open">Open · reported %1$s</string>
+    <string name="reports_price_headline">A member says the bill didn’t match the app.</string>
+    <string name="reports_khazena_member">A Khazena member</string>
+    <string name="reports_visit_at">Verified visit · %1$s · %2$s</string>
+    <string name="reports_what_they_said">What they said</string>
+    <string name="reports_in_the_app">In the app</string>
+    <string name="reports_at_the_counter">At the counter</string>
+    <string name="reports_iqd_service">IQD · %1$s</string>
+    <string name="reports_iqd_receipt">IQD · on receipt %1$s</string>
+    <string name="reports_privacy">Khazena keeps the member’s name private. You see the visit and the receipt only.</string>
+    <string name="reports_update_price">Update the app price</string>
+    <string name="reports_explain_price">Explain the price</string>
+    <string name="reports_contact_support">Contact Khazena support</string>
+    <plurals name="reports_bar_visits">
+        <item quantity="one">%1$s: %2$d visit</item>
+        <item quantity="other">%1$s: %2$d visits</item>
+    </plurals>
+    <string name="reports_bar_show">Show this bar’s visits</string>
+    <string name="reports_kpi_details">Show details</string>
+    <string name="reports_kpi_bills_title">Member bills.</string>
+    <string name="reports_kpi_discounts_title">Discounts given.</string>
+    <string name="reports_kpi_rating_title">Average rating.</string>
+    <string name="reports_kpi_saves_title">Members who saved you.</string>
+    <string name="reports_kpi_average_bill">Average bill per visit</string>
+    <string name="reports_kpi_visits">Member visits</string>
+    <string name="reports_kpi_average_discount">Average discount per visit</string>
+    <string name="reports_kpi_discount_share">Share of member bills</string>
+    <string name="reports_kpi_new_saves">New saves</string>
+    <string name="reports_kpi_see_reviews">See all reviews</string>
+    <string name="reports_kpi_iqd">%1$s IQD</string>
+    <string name="reports_kpi_share_was">%1$d% · was %2$d%</string>
+    <string name="reports_service_sold">Times sold</string>
+    <string name="reports_service_price">Price</string>
+    <string name="reports_service_sales">Sales from this service</string>
+    <string name="reports_service_rank">Rank</string>
+    <string name="reports_service_rank_value">#%1$d of %2$d</string>
+    <string name="reports_service_order_rate">Ordered on</string>
+    <string name="reports_service_order_rate_value">%1$d% of visits</string>
+    <string name="reports_service_edit">Edit service</string>
+</resources>

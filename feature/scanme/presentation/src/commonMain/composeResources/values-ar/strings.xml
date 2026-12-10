@@ -1,0 +1,37 @@
+<resources>
+    <string name="scanme_title">امسحني</string>
+    <string name="scanme_brightness">السطوع 100%</string>
+    <string name="scanme_expires_in">ينتهي خلال</string>
+    <string name="scanme_expired">منتهية</string>
+    <plurals name="scanme_days">
+        <item quantity="one">يوم واحد</item>
+        <item quantity="other">%1$d يوماً</item>
+    </plurals>
+    <string name="scanme_plan_expired">%1$s · منتهية</string>
+    <string name="scanme_qr_description">رمز QR الخاص بعضويتك</string>
+    <string name="scanme_code">الرمز</string>
+    <string name="scanme_generating">جارٍ إنشاء رمز جديد…</string>
+    <string name="scanme_tip_live">اعرض هذا الرمز المباشر للكاشير. لقطات الشاشة لا تعمل — الرمز والإطار يتغيران باستمرار.</string>
+    <string name="scanme_tip_scanned">أبقِ هذه الشاشة مفتوحة. ستصل فاتورتك إلى المحفظة فور إنشائها من الكاشير.</string>
+    <string name="scanme_verified">مؤكد</string>
+    <string name="scanme_inactive">غير نشط</string>
+    <string name="scanme_scanned_by">مسحه %1$s</string>
+    <string name="scanme_discount_verified">تم تأكيد الخصم · %1$d%</string>
+    <string name="scanme_scanned_body">يضيف الكاشير فاتورتك الآن. ستظهر فاتورتك هنا.</string>
+    <string name="scanme_qr_locked">الرمز مقفل</string>
+    <string name="scanme_expired_title">انتهت عضويتك</string>
+    <string name="scanme_expired_body">لا يمكن للتجار تطبيق الخصومات حتى تجدد. سجلك محفوظ.</string>
+    <string name="scanme_renew">تجديد العضوية</string>
+    <string name="scanme_renew_offer">%1$s من %2$s · خصم %3$d%</string>
+    <string name="scanme_visit_title">تم تأكيد الزيارة!</string>
+    <string name="scanme_visit_body">أكّد %1$s فاتورتك. يُحتسب تقييمك الآن زيارة مؤكدة.</string>
+    <string name="scanme_visit_paid">د.ع مدفوعة</string>
+    <string name="scanme_visit_saved">د.ع موفّرة</string>
+    <string name="scanme_visit_percent">%1$d%</string>
+    <string name="scanme_visit_discount">الخصم</string>
+    <string name="scanme_visit_tap_to_rate">اضغط للتقييم</string>
+    <string name="scanme_visit_star">قيّم %1$d من 5</string>
+    <string name="scanme_visit_write_review">اكتب تقييماً</string>
+    <string name="scanme_visit_later">لاحقاً</string>
+    <string name="scanme_visit_footnote">يمكنك تقييم هذه الزيارة خلال 7 أيام من المحفظة › الزيارات الأخيرة.</string>
+</resources>

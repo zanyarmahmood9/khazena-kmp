@@ -1,0 +1,118 @@
+<resources>
+    <string name="services_title">Services</string>
+    <string name="services_add">Add service</string>
+    <string name="services_search_hint">Search your services</string>
+    <string name="services_search_clear">Clear search</string>
+    <string name="services_filter_all">All</string>
+    <string name="services_filter_popular">Popular</string>
+    <string name="services_manage_categories">Manage categories</string>
+    <string name="services_categories">Categories</string>
+    <string name="services_members_price">Members %1$s</string>
+    <string name="services_hidden">Hidden</string>
+    <string name="services_shown_to_members">Shown to members</string>
+    <string name="services_no_match">Nothing on your menu matches “%1$s”.</string>
+    <string name="services_empty_tag">Menu · 0 items</string>
+    <string name="services_empty_title">Add your first service.</string>
+    <string name="services_empty_body">Members see your services and prices on your store page before they visit. Start with your most popular one.</string>
+    <string name="services_empty_tip">Group services into categories like Grills or Drinks. Members filter your menu by them.</string>
+    <plurals name="services_count">
+        <item quantity="one">%1$d service</item>
+        <item quantity="other">%1$d services</item>
+    </plurals>
+    <plurals name="categories_count">
+        <item quantity="one">%1$d category</item>
+        <item quantity="other">%1$d categories</item>
+    </plurals>
+
+    <string name="editor_new_title">New service</string>
+    <string name="editor_edit_title">Edit service</string>
+    <string name="editor_photos">Photos</string>
+    <string name="editor_photos_count">%1$d of %2$d</string>
+    <string name="editor_add_photo">Add photo</string>
+    <string name="editor_cover">Cover</string>
+    <string name="editor_stat_ordered">Ordered this month</string>
+    <plurals name="editor_stat_reviews">
+        <item quantity="one">From %1$d review</item>
+        <item quantity="other">From %1$d reviews</item>
+    </plurals>
+    <string name="editor_stat_no_reviews">No reviews yet</string>
+    <string name="editor_stat_new">New</string>
+    <string name="editor_stat_popular">Popular</string>
+    <string name="editor_stat_listed">Listed</string>
+    <string name="editor_stat_on_page">On your store page</string>
+    <string name="editor_stat_off_page">Not on your store page</string>
+    <string name="editor_name">Service name</string>
+    <string name="editor_name_hint">e.g. Chicken Kebab Platter</string>
+    <string name="editor_category">Category</string>
+    <string name="editor_category_hint">Choose a category</string>
+    <string name="editor_description">Description</string>
+    <string name="editor_description_hint">What comes with it?</string>
+    <string name="editor_description_note">Shown on your store page. Keep it to one or two lines.</string>
+    <string name="editor_price">Price</string>
+    <string name="editor_currency">IQD</string>
+    <string name="editor_member_pay">Members pay %1$s</string>
+    <string name="editor_member_offer">With your %1$d% member offer</string>
+    <string name="editor_visible">Visible</string>
+    <string name="editor_hidden">Hidden</string>
+    <string name="editor_popular_title">Mark as popular</string>
+    <string name="editor_popular_body">Shows first, with a Popular tag on your store page.</string>
+    <string name="editor_delete">Delete service</string>
+    <string name="editor_save_new">Save service</string>
+    <string name="editor_save_changes">Save changes</string>
+
+    <string name="delete_kicker">Delete service</string>
+    <string name="delete_title">Delete %1$s?</string>
+    <string name="delete_body">It disappears from your store page right away. Past receipts keep it. You can’t undo this.</string>
+    <string name="delete_confirm">Delete service</string>
+    <string name="delete_hide_instead">Hide it instead</string>
+    <string name="delete_keep">Keep service</string>
+
+    <string name="choose_category_kicker">Category</string>
+    <string name="choose_category_title">Choose a category.</string>
+    <string name="choose_category_new">New category</string>
+    <string name="choose_category_done">Done</string>
+
+    <string name="categories_title">Categories</string>
+    <string name="categories_add">Add</string>
+    <string name="categories_summary">%1$s · %2$s</string>
+    <string name="categories_tip">Drag to change the order members see on your store page. Popular is added for you from the services you mark.</string>
+    <string name="categories_edit">Edit %1$s</string>
+    <string name="categories_move_up">Move up</string>
+    <string name="categories_move_down">Move down</string>
+
+    <string name="category_new_kicker">New category</string>
+    <string name="category_new_title">Add a category.</string>
+    <string name="category_new_body">Members use categories to filter your menu.</string>
+    <string name="category_name">Category name</string>
+    <string name="category_suggestion_breakfast">Breakfast</string>
+    <string name="category_suggestion_sandwiches">Sandwiches</string>
+    <string name="category_suggestion_salads">Salads</string>
+    <string name="category_add">Add category</string>
+    <string name="category_edit_kicker">Edit category</string>
+    <string name="category_edit_title">Edit %1$s.</string>
+    <plurals name="category_edit_body">
+        <item quantity="one">%1$d service in this category.</item>
+        <item quantity="other">%1$d services in this category.</item>
+    </plurals>
+    <string name="category_colour">Colour</string>
+    <string name="category_colour_sun">Yellow</string>
+    <string name="category_colour_ember">Orange</string>
+    <string name="category_colour_violet">Purple</string>
+    <string name="category_colour_ink">Black</string>
+    <string name="category_preview">Preview · %1$s</string>
+    <string name="category_save">Save changes</string>
+    <string name="category_delete">Delete category</string>
+    <plurals name="category_delete_note">
+        <item quantity="one">Its %1$d service moves to “Other”. It stays on your menu.</item>
+        <item quantity="other">Its %1$d services move to “Other”. They stay on your menu.</item>
+    </plurals>
+    <string name="category_delete_note_empty">It has no services yet.</string>
+    <string name="editor_photo_kicker">Service photo</string>
+    <string name="editor_photo_title">Add a photo</string>
+    <string name="editor_photo_body">The first photo is the cover members see on your menu.</string>
+    <string name="editor_photo_take">Take a photo</string>
+    <string name="editor_photo_take_body">Use your camera</string>
+    <string name="editor_photo_gallery">Choose from gallery</string>
+    <string name="editor_photo_gallery_body">Pick a photo you already have</string>
+    <string name="editor_photo_remove">Remove photo</string>
+</resources>

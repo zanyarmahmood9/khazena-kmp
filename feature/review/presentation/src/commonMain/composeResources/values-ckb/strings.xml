@@ -1,0 +1,37 @@
+<resources>
+    <string name="review_title">سەردانەکەت هەڵبسەنگێنە</string>
+    <string name="review_visit_line">%1$s · %2$s دراوە</string>
+    <string name="review_verified_visit">سەردانی پشتڕاستکراو</string>
+    <string name="review_how_was_it">سەردانەکەت چۆن بوو؟</string>
+    <string name="review_tap_to_rate">بۆ هەڵسەنگاندن دەست لێبدە</string>
+    <string name="review_rating_1">خراپ</string>
+    <string name="review_rating_2">مامناوەند</string>
+    <string name="review_rating_3">باش</string>
+    <string name="review_rating_4">زۆر باش</string>
+    <string name="review_rating_5">نایاب</string>
+    <string name="review_rating_label">%1$s · %2$d/5</string>
+    <string name="review_rating_of_five">%1$d لە 5</string>
+    <string name="review_price_title">پشکنینی نرخ</string>
+    <string name="review_price_sub">ئایا شوێنەکە وەک ئەوەی خەزێنە پیشانی دەدات بوو؟</string>
+    <string name="review_price_question">ئایا نرخەکانی مینیو وەک ئەپەکە بوون؟</string>
+    <string name="review_price_matched">بەڵێ، وەک یەک بوون</string>
+    <string name="review_price_different">نەخێر، جیاواز بوون</string>
+    <string name="review_price_private">ڕاپۆرتی نرخەکەت بە تایبەتی دەچێت بۆ تیمی خەزێنە. لەگەڵ بازرگانەکە پشکنینی بۆ دەکەین — لە هەڵسەنگاندنە گشتییەکەتدا دەرناکەوێت.</string>
+    <string name="review_text_title">هەڵسەنگاندن بنووسە</string>
+    <string name="review_optional">ئارەزوومەندانە</string>
+    <string name="review_text_hint">ئەندامانی تر پێویستە چی بزانن؟</string>
+    <string name="review_text_count">%1$d / %2$d</string>
+    <string name="review_submit">ناردنی هەڵسەنگاندن</string>
+    <string name="review_submit_report">ناردنی هەڵسەنگاندن و ڕاپۆرت</string>
+    <string name="review_submitting">دەنێردرێت…</string>
+    <string name="review_posted_as">بە گشتی بڵاو دەکرێتەوە وەک %1$s · سەردانی پشتڕاستکراو</string>
+    <string name="review_thanks_title">سوپاس بۆ هەڵسەنگاندنەکەت!</string>
+    <string name="review_thanks_body">ئێستا لەسەر %1$s بڵاو کراوەتەوە لەگەڵ نیشانەی سەردانی پشتڕاستکراو.</string>
+    <string name="review_just_now">ئێستا</string>
+    <string name="review_prices_matched_badge">نرخەکان وەک ئەپ بوون</string>
+    <string name="review_saved_percent">%%1$d پاشەکەوت کرا</string>
+    <string name="review_thanks_price_info">پشکنینی نرخەکەت یارمەتی دەدات نرخەکانی خەزێنە بۆ هەمووان دروست بمێننەوە.</string>
+    <string name="review_thanks_report_info">سوپاس بۆ ڕاپۆرتی نرخەکە. لەگەڵ بازرگانەکە پشکنینی بۆ دەکەین.</string>
+    <string name="review_see_all">بینینی هەموو هەڵسەنگاندنەکان</string>
+    <string name="review_back_home">گەڕانەوە بۆ سەرەکی</string>
+</resources>

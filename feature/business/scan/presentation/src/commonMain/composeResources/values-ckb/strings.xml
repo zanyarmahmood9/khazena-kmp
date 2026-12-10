@@ -1,0 +1,77 @@
+<!-- DRAFT: needs native review -->
+<resources>
+    <string name="scan_member_title">سکانی ئەندام</string>
+    <string name="scan_torch">لایت</string>
+    <string name="scan_member_camera_hint">ڕێگە بە کامێرا بدە بۆ سکانکردنی کۆدی زیندووی ئەندامان.</string>
+    <string name="scan_hint_point">ڕووی بکە کۆدی زیندووی ئەندام</string>
+    <string name="scan_hint_checking">پشکنینی کۆد…</string>
+    <string name="scan_hint_verified">پشتڕاستکرایەوە</string>
+    <string name="scan_enter_code">لەبری ئەوە کۆد بنووسە</string>
+    <string name="scan_screenshot_note">وێنەی شاشە سکان نابێت. کۆدەکە هەر جارێک ئەندام Scan Me بکاتەوە دەگۆڕێت.</string>
+
+    <string name="code_kicker">کۆدی یەدەگ</string>
+    <string name="code_title">کۆدی ئەندام بنووسە.</string>
+    <string name="code_body">لە ژێر QRەکەیە لە شاشەی Scan Meی ئەندام.</string>
+    <string name="code_field">کۆدی ئەندام</string>
+    <string name="code_verify">پشتڕاستکردنەوەی کۆد</string>
+    <string name="code_checking">پشکنین…</string>
+    <string name="code_back_to_scanner">گەڕانەوە بۆ سکانەر</string>
+
+    <string name="expired_kicker">ئەندامێتی بەسەرچووە</string>
+    <string name="expired_title">ئەم پسوولەیە داشکانی نییە.</string>
+    <string name="expired_body">ئەندامێتی %1$s لە %2$s کۆتایی هات. نرخی تەواو وەربگرە، یان داوای لێ بکە لە ئەپی خەزێنە نوێی بکاتەوە.</string>
+    <string name="expired_plan">%1$s · بەسەرچووە</string>
+    <string name="scan_next">سکانی ئەندامی دواتر</string>
+    <string name="back_home">گەڕانەوە بۆ سەرەکی</string>
+
+    <string name="code_expired_kicker">کۆد بەسەرچووە</string>
+    <string name="code_expired_title">ئەم کۆدە ئیتر زیندوو نییە.</string>
+    <string name="code_expired_body">لەوانەیە وێنەی شاشە یان شاشەیەکی کۆن بێت. داوا لە ئەندام بکە Scan Me دووبارە بکاتەوە، پاشان کۆدە نوێیەکە سکان بکە.</string>
+    <string name="scan_again">دووبارە سکان بکە</string>
+
+    <string name="not_ours_kicker">نەناسرایەوە</string>
+    <string name="not_ours_title">ئەمە کۆدی ئەندام نییە.</string>
+    <string name="not_ours_body">تەنها کۆدی زیندووی شاشەی Scan Me لە ئەپی خەزێنە لێرە کار دەکات. دڵنیابە ئەندام شاشە ڕاستەکە نیشان دەدات.</string>
+    <string name="try_again">دووبارە هەوڵ بدە</string>
+
+    <string name="bill_title">پسوولەی نوێ</string>
+    <string name="bill_verified">✓ پشتڕاستکراوە · %1$s</string>
+    <string name="bill_discount">%1$d% داشکان</string>
+    <string name="bill_total_label">کۆی پسوولە</string>
+    <string name="bill_total_hint">کۆی تەواوی پسوولە پێش داشکان بنووسە.</string>
+    <string name="bill_no_menu_title">هێشتا مێنیو نییە</string>
+    <string name="bill_no_menu_body">خزمەتگوزارییەکانت زیاد بکە بۆ ئەوەی جاری داهاتوو بیانهەڵبژێریت.</string>
+    <string name="bill_member_pays">ئەندام دەدات</string>
+    <string name="bill_you_give">%1$s داشکان دەدەیت · %2$d%</string>
+    <string name="bill_summary">پسوولە %1$s · %2$s داشکان</string>
+    <string name="bill_pick_title">بابەتەکان هەڵبژێرە.</string>
+    <plurals name="bill_picked">
+        <item quantity="one">%1$d هەڵبژێردرا</item>
+        <item quantity="other">%1$d هەڵبژێردرا</item>
+    </plurals>
+    <string name="bill_search">لە مێنیو بگەڕێ</string>
+    <string name="bill_search_clear">سڕینەوەی گەڕان</string>
+    <string name="bill_filter_all">هەموو</string>
+    <string name="bill_filter_popular">بەناوبانگ</string>
+    <string name="bill_add">زیادکردن</string>
+    <string name="bill_less">یەک %1$s کەم بکەرەوە</string>
+    <string name="bill_more">یەک %1$s زیاد بکە</string>
+    <string name="bill_no_match">هیچ بابەتێک لەگەڵ «%1$s» ناگونجێت.</string>
+    <string name="bill_delete">سڕینەوە</string>
+    <string name="bill_create">دروستکردنی پسوولە</string>
+
+    <string name="receipt_title">پسوولە</string>
+    <string name="receipt_share">هاوبەشکردنی پسوولە</string>
+    <string name="receipt_meta">%1$s · ئەمڕۆ · %2$s</string>
+    <string name="receipt_badge">داشکان بە خۆکاری جێبەجێکرا</string>
+    <string name="receipt_subtotal">کۆی لاوەکی</string>
+    <string name="receipt_discount">خەزێنە پریمیۆم · %1$d% داشکان</string>
+    <string name="receipt_sent">نێردرا بۆ ئەندام</string>
+    <string name="receipt_wallet">جزدان ✓</string>
+    <string name="receipt_number">ژمارەی پسوولە</string>
+    <string name="receipt_cashier">کاشێر</string>
+    <string name="receipt_share_text">پسوولەی خەزێنە %1$s · %2$s\nپسوولە %3$s · داشکان %4$s · دراو %5$s</string>
+
+    <string name="time_am">پ.ن</string>
+    <string name="time_pm">د.ن</string>
+</resources>

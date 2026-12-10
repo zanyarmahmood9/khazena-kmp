@@ -1,0 +1,81 @@
+<!-- DRAFT: needs native review -->
+<resources>
+    <string name="scan_member_title">مسح عضو</string>
+    <string name="scan_torch">الكشاف</string>
+    <string name="scan_member_camera_hint">اسمح بالوصول إلى الكاميرا لمسح الرموز المباشرة للأعضاء.</string>
+    <string name="scan_hint_point">وجّه الكاميرا إلى رمز العضو المباشر</string>
+    <string name="scan_hint_checking">جارٍ التحقق من الرمز…</string>
+    <string name="scan_hint_verified">تم التحقق</string>
+    <string name="scan_enter_code">أدخل الرمز بدلاً من ذلك</string>
+    <string name="scan_screenshot_note">لقطات الشاشة لا تُمسح. يتغيّر الرمز في كل مرة يفتح فيها العضو Scan Me.</string>
+
+    <string name="code_kicker">رمز احتياطي</string>
+    <string name="code_title">أدخل رمز العضو.</string>
+    <string name="code_body">تجده تحت رمز QR في شاشة Scan Me لدى العضو.</string>
+    <string name="code_field">رمز العضو</string>
+    <string name="code_verify">تحقّق من الرمز</string>
+    <string name="code_checking">جارٍ التحقق…</string>
+    <string name="code_back_to_scanner">العودة إلى الماسح</string>
+
+    <string name="expired_kicker">انتهت العضوية</string>
+    <string name="expired_title">لا خصم على هذه الفاتورة.</string>
+    <string name="expired_body">انتهت عضوية %1$s في %2$s. احسب السعر الكامل، أو اطلب منه التجديد في تطبيق خزينة.</string>
+    <string name="expired_plan">%1$s · منتهية</string>
+    <string name="scan_next">مسح العضو التالي</string>
+    <string name="back_home">العودة إلى الرئيسية</string>
+
+    <string name="code_expired_kicker">انتهت صلاحية الرمز</string>
+    <string name="code_expired_title">هذا الرمز لم يعد مباشراً.</string>
+    <string name="code_expired_body">قد تكون لقطة شاشة أو شاشة قديمة. اطلب من العضو فتح Scan Me مجدداً، ثم امسح الرمز الجديد.</string>
+    <string name="scan_again">امسح مجدداً</string>
+
+    <string name="not_ours_kicker">غير معروف</string>
+    <string name="not_ours_title">هذا ليس رمز عضو.</string>
+    <string name="not_ours_body">يعمل هنا فقط الرمز المباشر في شاشة Scan Me بتطبيق خزينة. تأكّد أن العضو يعرض الشاشة الصحيحة.</string>
+    <string name="try_again">حاول مجدداً</string>
+
+    <string name="bill_title">فاتورة جديدة</string>
+    <string name="bill_verified">✓ تم التحقق · %1$s</string>
+    <string name="bill_discount">خصم %1$d%</string>
+    <string name="bill_total_label">إجمالي الفاتورة</string>
+    <string name="bill_total_hint">اكتب إجمالي الفاتورة قبل الخصم.</string>
+    <string name="bill_no_menu_title">لا قائمة بعد</string>
+    <string name="bill_no_menu_body">أضف خدماتك لتختار العناصر في المرة القادمة.</string>
+    <string name="bill_member_pays">يدفع العضو</string>
+    <string name="bill_you_give">تمنح خصم %1$s · %2$d%</string>
+    <string name="bill_summary">الفاتورة %1$s · خصم %2$s</string>
+    <string name="bill_pick_title">اختر العناصر.</string>
+    <plurals name="bill_picked">
+        <item quantity="zero">%1$d مختار</item>
+        <item quantity="one">%1$d مختار</item>
+        <item quantity="two">%1$d مختاران</item>
+        <item quantity="few">%1$d مختارة</item>
+        <item quantity="many">%1$d مختاراً</item>
+        <item quantity="other">%1$d مختار</item>
+    </plurals>
+    <string name="bill_search">ابحث في القائمة</string>
+    <string name="bill_search_clear">مسح البحث</string>
+    <string name="bill_filter_all">الكل</string>
+    <string name="bill_filter_popular">الأكثر طلباً</string>
+    <string name="bill_add">إضافة</string>
+    <string name="bill_less">إزالة واحد من %1$s</string>
+    <string name="bill_more">إضافة واحد من %1$s</string>
+    <string name="bill_no_match">لا عناصر تطابق «%1$s».</string>
+    <string name="bill_delete">حذف</string>
+    <string name="bill_create">إنشاء الإيصال</string>
+
+    <string name="receipt_title">الإيصال</string>
+    <string name="receipt_share">مشاركة الإيصال</string>
+    <string name="receipt_meta">%1$s · اليوم · %2$s</string>
+    <string name="receipt_badge">طُبّق الخصم تلقائياً</string>
+    <string name="receipt_subtotal">المجموع الفرعي</string>
+    <string name="receipt_discount">خزينة بريميوم · خصم %1$d%</string>
+    <string name="receipt_sent">أُرسل إلى العضو</string>
+    <string name="receipt_wallet">المحفظة ✓</string>
+    <string name="receipt_number">رقم الإيصال</string>
+    <string name="receipt_cashier">أمين الصندوق</string>
+    <string name="receipt_share_text">إيصال خزينة %1$s · %2$s\nالفاتورة %3$s · الخصم %4$s · المدفوع %5$s</string>
+
+    <string name="time_am">ص</string>
+    <string name="time_pm">م</string>
+</resources>

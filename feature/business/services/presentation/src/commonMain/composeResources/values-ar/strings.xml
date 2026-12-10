@@ -1,0 +1,119 @@
+<!-- DRAFT: needs native review -->
+<resources>
+    <string name="services_title">الخدمات</string>
+    <string name="services_add">إضافة خدمة</string>
+    <string name="services_search_hint">ابحث في خدماتك</string>
+    <string name="services_search_clear">مسح البحث</string>
+    <string name="services_filter_all">الكل</string>
+    <string name="services_filter_popular">الأكثر طلبًا</string>
+    <string name="services_manage_categories">إدارة الفئات</string>
+    <string name="services_categories">الفئات</string>
+    <string name="services_members_price">للأعضاء %1$s</string>
+    <string name="services_hidden">مخفية</string>
+    <string name="services_shown_to_members">ظاهرة للأعضاء</string>
+    <string name="services_no_match">لا شيء في قائمتك يطابق «%1$s».</string>
+    <string name="services_empty_tag">القائمة · ٠ عناصر</string>
+    <string name="services_empty_title">أضف خدمتك الأولى.</string>
+    <string name="services_empty_body">يرى الأعضاء خدماتك وأسعارك في صفحة متجرك قبل زيارتهم. ابدأ بالأكثر طلبًا.</string>
+    <string name="services_empty_tip">رتّب خدماتك في فئات مثل المشاوي أو المشروبات. يصفّي الأعضاء قائمتك بها.</string>
+    <plurals name="services_count">
+        <item quantity="one">خدمة واحدة</item>
+        <item quantity="other">%1$d خدمة</item>
+    </plurals>
+    <plurals name="categories_count">
+        <item quantity="one">فئة واحدة</item>
+        <item quantity="other">%1$d فئات</item>
+    </plurals>
+
+    <string name="editor_new_title">خدمة جديدة</string>
+    <string name="editor_edit_title">تعديل الخدمة</string>
+    <string name="editor_photos">الصور</string>
+    <string name="editor_photos_count">%1$d من %2$d</string>
+    <string name="editor_add_photo">إضافة صورة</string>
+    <string name="editor_cover">الغلاف</string>
+    <string name="editor_stat_ordered">طُلبت هذا الشهر</string>
+    <plurals name="editor_stat_reviews">
+        <item quantity="one">من تقييم واحد</item>
+        <item quantity="other">من %1$d تقييمًا</item>
+    </plurals>
+    <string name="editor_stat_no_reviews">لا تقييمات بعد</string>
+    <string name="editor_stat_new">جديدة</string>
+    <string name="editor_stat_popular">الأكثر طلبًا</string>
+    <string name="editor_stat_listed">معروضة</string>
+    <string name="editor_stat_on_page">في صفحة متجرك</string>
+    <string name="editor_stat_off_page">ليست في صفحة متجرك</string>
+    <string name="editor_name">اسم الخدمة</string>
+    <string name="editor_name_hint">مثلًا: طبق كباب دجاج</string>
+    <string name="editor_category">الفئة</string>
+    <string name="editor_category_hint">اختر فئة</string>
+    <string name="editor_description">الوصف</string>
+    <string name="editor_description_hint">ماذا يأتي معها؟</string>
+    <string name="editor_description_note">يظهر في صفحة متجرك. اجعله سطرًا أو سطرين.</string>
+    <string name="editor_price">السعر</string>
+    <string name="editor_currency">د.ع</string>
+    <string name="editor_member_pay">يدفع الأعضاء %1$s</string>
+    <string name="editor_member_offer">مع خصم العضوية %1$d%</string>
+    <string name="editor_visible">ظاهرة</string>
+    <string name="editor_hidden">مخفية</string>
+    <string name="editor_popular_title">ضعها ضمن الأكثر طلبًا</string>
+    <string name="editor_popular_body">تظهر أولًا، مع وسم «الأكثر طلبًا» في صفحة متجرك.</string>
+    <string name="editor_delete">حذف الخدمة</string>
+    <string name="editor_save_new">حفظ الخدمة</string>
+    <string name="editor_save_changes">حفظ التغييرات</string>
+
+    <string name="delete_kicker">حذف الخدمة</string>
+    <string name="delete_title">حذف %1$s؟</string>
+    <string name="delete_body">تختفي من صفحة متجرك فورًا. تبقى في الإيصالات السابقة. لا يمكنك التراجع عن هذا.</string>
+    <string name="delete_confirm">حذف الخدمة</string>
+    <string name="delete_hide_instead">أخفِها بدلًا من ذلك</string>
+    <string name="delete_keep">إبقاء الخدمة</string>
+
+    <string name="choose_category_kicker">الفئة</string>
+    <string name="choose_category_title">اختر فئة.</string>
+    <string name="choose_category_new">فئة جديدة</string>
+    <string name="choose_category_done">تم</string>
+
+    <string name="categories_title">الفئات</string>
+    <string name="categories_add">إضافة</string>
+    <string name="categories_summary">%1$s · %2$s</string>
+    <string name="categories_tip">اسحب لتغيير الترتيب الذي يراه الأعضاء في صفحة متجرك. تُضاف «الأكثر طلبًا» تلقائيًا من الخدمات التي تختارها.</string>
+    <string name="categories_edit">تعديل %1$s</string>
+    <string name="categories_move_up">نقل للأعلى</string>
+    <string name="categories_move_down">نقل للأسفل</string>
+
+    <string name="category_new_kicker">فئة جديدة</string>
+    <string name="category_new_title">أضف فئة.</string>
+    <string name="category_new_body">يستخدم الأعضاء الفئات لتصفية قائمتك.</string>
+    <string name="category_name">اسم الفئة</string>
+    <string name="category_suggestion_breakfast">فطور</string>
+    <string name="category_suggestion_sandwiches">سندويشات</string>
+    <string name="category_suggestion_salads">سلطات</string>
+    <string name="category_add">إضافة الفئة</string>
+    <string name="category_edit_kicker">تعديل الفئة</string>
+    <string name="category_edit_title">تعديل %1$s.</string>
+    <plurals name="category_edit_body">
+        <item quantity="one">خدمة واحدة في هذه الفئة.</item>
+        <item quantity="other">%1$d خدمة في هذه الفئة.</item>
+    </plurals>
+    <string name="category_colour">اللون</string>
+    <string name="category_colour_sun">أصفر</string>
+    <string name="category_colour_ember">برتقالي</string>
+    <string name="category_colour_violet">بنفسجي</string>
+    <string name="category_colour_ink">أسود</string>
+    <string name="category_preview">معاينة · %1$s</string>
+    <string name="category_save">حفظ التغييرات</string>
+    <string name="category_delete">حذف الفئة</string>
+    <plurals name="category_delete_note">
+        <item quantity="one">تنتقل خدمتها إلى «أخرى» وتبقى في قائمتك.</item>
+        <item quantity="other">تنتقل خدماتها الـ%1$d إلى «أخرى» وتبقى في قائمتك.</item>
+    </plurals>
+    <string name="category_delete_note_empty">لا توجد فيها خدمات بعد.</string>
+    <string name="editor_photo_kicker">صورة الخدمة</string>
+    <string name="editor_photo_title">أضف صورة</string>
+    <string name="editor_photo_body">الصورة الأولى هي الغلاف الذي يراه الأعضاء في قائمتك.</string>
+    <string name="editor_photo_take">التقط صورة</string>
+    <string name="editor_photo_take_body">استخدم الكاميرا</string>
+    <string name="editor_photo_gallery">اختر من المعرض</string>
+    <string name="editor_photo_gallery_body">اختر صورة لديك</string>
+    <string name="editor_photo_remove">إزالة الصورة</string>
+</resources>

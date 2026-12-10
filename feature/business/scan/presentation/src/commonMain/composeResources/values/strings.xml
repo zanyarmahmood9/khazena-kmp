@@ -1,0 +1,76 @@
+<resources>
+    <string name="scan_member_title">Scan member</string>
+    <string name="scan_torch">Torch</string>
+    <string name="scan_member_camera_hint">Allow camera access to scan members’ live codes.</string>
+    <string name="scan_hint_point">Point at the member’s live code</string>
+    <string name="scan_hint_checking">Checking code…</string>
+    <string name="scan_hint_verified">Verified</string>
+    <string name="scan_enter_code">Enter code instead</string>
+    <string name="scan_screenshot_note">Screenshots won’t scan. The code changes every time the member opens Scan Me.</string>
+
+    <string name="code_kicker">Backup code</string>
+    <string name="code_title">Enter the member’s code.</string>
+    <string name="code_body">It’s under the QR on the member’s Scan Me screen.</string>
+    <string name="code_field">Member code</string>
+    <string name="code_verify">Verify code</string>
+    <string name="code_checking">Checking…</string>
+    <string name="code_back_to_scanner">Back to scanner</string>
+
+    <string name="expired_kicker">Membership expired</string>
+    <string name="expired_title">No discount on this bill.</string>
+    <string name="expired_body">%1$s’s membership ended on %2$s. Charge the full price, or ask them to renew in the Khazena app.</string>
+    <string name="expired_plan">%1$s · expired</string>
+    <string name="scan_next">Scan next member</string>
+    <string name="back_home">Back to home</string>
+
+    <string name="code_expired_kicker">Code expired</string>
+    <string name="code_expired_title">This code isn’t live any more.</string>
+    <string name="code_expired_body">It may be a screenshot or an old screen. Ask the member to open Scan Me again, then scan the new code.</string>
+    <string name="scan_again">Scan again</string>
+
+    <string name="not_ours_kicker">Not recognised</string>
+    <string name="not_ours_title">This isn’t a member code.</string>
+    <string name="not_ours_body">Only the live code on the Khazena app’s Scan Me screen works here. Check the member is showing the right screen.</string>
+    <string name="try_again">Try again</string>
+
+    <string name="bill_title">New bill</string>
+    <string name="bill_verified">✓ Verified · %1$s</string>
+    <string name="bill_discount">%1$d% off</string>
+    <string name="bill_total_label">Bill total</string>
+    <string name="bill_total_hint">Type the full bill before the discount.</string>
+    <string name="bill_no_menu_title">No menu yet</string>
+    <string name="bill_no_menu_body">Add your services to pick items next time.</string>
+    <string name="bill_member_pays">Member pays</string>
+    <string name="bill_you_give">You give %1$s off · %2$d%</string>
+    <string name="bill_summary">Bill %1$s · %2$s off</string>
+    <string name="bill_pick_title">Pick items.</string>
+    <plurals name="bill_picked">
+        <item quantity="one">%1$d picked</item>
+        <item quantity="other">%1$d picked</item>
+    </plurals>
+    <string name="bill_search">Search the menu</string>
+    <string name="bill_search_clear">Clear search</string>
+    <string name="bill_filter_all">All</string>
+    <string name="bill_filter_popular">Popular</string>
+    <string name="bill_add">Add</string>
+    <string name="bill_less">Remove one %1$s</string>
+    <string name="bill_more">Add one %1$s</string>
+    <string name="bill_no_match">No items match “%1$s”.</string>
+    <string name="bill_delete">Delete</string>
+    <string name="bill_create">Create receipt</string>
+
+    <string name="receipt_title">Receipt</string>
+    <string name="receipt_share">Share receipt</string>
+    <string name="receipt_meta">%1$s · Today · %2$s</string>
+    <string name="receipt_badge">Discount applied automatically</string>
+    <string name="receipt_subtotal">Subtotal</string>
+    <string name="receipt_discount">Khazena Premium · %1$d% off</string>
+    <string name="receipt_sent">Sent to member</string>
+    <string name="receipt_wallet">Wallet ✓</string>
+    <string name="receipt_number">Receipt no.</string>
+    <string name="receipt_cashier">Cashier</string>
+    <string name="receipt_share_text">Khazena receipt %1$s · %2$s\nBill %3$s · Discount %4$s · Paid %5$s</string>
+
+    <string name="time_am">AM</string>
+    <string name="time_pm">PM</string>
+</resources>

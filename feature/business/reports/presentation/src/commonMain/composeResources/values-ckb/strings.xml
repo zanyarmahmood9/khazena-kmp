@@ -1,0 +1,188 @@
+<!-- DRAFT: needs native review -->
+<resources>
+    <string name="reports_title">ڕاپۆرتەکان</string>
+    <string name="reports_kicker">%1$s · %2$s</string>
+    <string name="reports_no_data_yet">هێشتا زانیاری نییە</string>
+    <string name="reports_export">هەناردە</string>
+    <string name="reports_custom">دیاریکراو</string>
+    <string name="reports_period_today">ئەمڕۆ</string>
+    <string name="reports_period_week">هەفتە</string>
+    <string name="reports_period_month">مانگ</string>
+    <string name="reports_period_year">ساڵ</string>
+
+    <string name="reports_this_today">ئەمڕۆ</string>
+    <string name="reports_this_week">ئەم هەفتەیە</string>
+    <string name="reports_this_month">ئەم مانگە</string>
+    <string name="reports_this_year">ئەمساڵ</string>
+    <string name="reports_this_custom">لەم ماوەیەدا</string>
+
+    <string name="reports_vs_yesterday">بەراورد بە دوێنێ</string>
+    <string name="reports_vs_last_week">بەراورد بە هەفتەی پێشوو</string>
+    <string name="reports_vs_named">بەراورد بە %1$s</string>
+    <string name="reports_vs_days">بەراورد بە %1$d ڕۆژی پێشوو</string>
+    <string name="reports_in_yesterday">دوێنێ</string>
+    <string name="reports_in_last_week">هەفتەی پێشوو</string>
+    <string name="reports_in_named">لە %1$s</string>
+    <string name="reports_in_days">لە %1$d ڕۆژی پێشوودا</string>
+
+    <string name="reports_member_visits">سەردانی ئەندامان · %1$s</string>
+    <string name="reports_visits_split">%1$s ئەندامی نوێ · %2$s گەڕاوە</string>
+    <string name="reports_bills">د.ع لە پسوولەی ئەندامان</string>
+    <string name="reports_discounts">د.ع داشکانی دراو</string>
+    <string name="reports_average_rating">تێکڕای هەڵسەنگاندن</string>
+    <string name="reports_saved_you">ئەندامانی پاشەکەوتیان کردوویت</string>
+    <plurals name="reports_reviews_count">
+        <item quantity="one">%1$d هەڵسەنگاندن</item>
+        <item quantity="other">%1$d هەڵسەنگاندن</item>
+    </plurals>
+    <string name="reports_saves_new">+%1$d %2$s</string>
+
+    <string name="reports_visits_by_hour">سەردان بەپێی کاتژمێر.</string>
+    <string name="reports_visits_by_day">سەردان بەپێی ڕۆژ.</string>
+    <string name="reports_visits_by_week">سەردان بەپێی هەفتە.</string>
+    <string name="reports_visits_by_month">سەردان بەپێی مانگ.</string>
+    <string name="reports_legend_visits">سەردان</string>
+    <string name="reports_busiest_hour">قەرەباڵغترین کاتژمێر</string>
+    <string name="reports_busiest_day">قەرەباڵغترین ڕۆژ</string>
+    <string name="reports_busiest_week">قەرەباڵغترین هەفتە</string>
+    <string name="reports_busiest_month">قەرەباڵغترین مانگ</string>
+    <string name="reports_so_far_hour">ئەم کاتژمێرە تا ئێستا</string>
+    <string name="reports_so_far_day">ئەمڕۆ تا ئێستا</string>
+    <string name="reports_so_far_week">ئەم هەفتەیە تا ئێستا</string>
+    <string name="reports_so_far_month">ئەم مانگە تا ئێستا</string>
+    <string name="reports_chart_description">کۆی گشتی %1$s سەردان. قەرەباڵغترین: %2$s، %3$s سەردان.</string>
+    <string name="reports_week_of">لە %1$s</string>
+    <string-array name="reports_weekdays">
+        <item>دووشەممە</item>
+        <item>سێشەممە</item>
+        <item>چوارشەممە</item>
+        <item>پێنجشەممە</item>
+        <item>هەینی</item>
+        <item>شەممە</item>
+        <item>یەکشەممە</item>
+    </string-array>
+    <string name="reports_hour_am">%1$d پ.ن</string>
+    <string name="reports_hour_pm">%1$d د.ن</string>
+
+    <string name="reports_top_services">باشترین خزمەتگوزارییەکان.</string>
+    <string name="reports_sold">%1$d فرۆشراو</string>
+
+    <string name="reports_reviews_glance">هەڵسەنگاندنەکان بە کورتی.</string>
+    <string name="reports_see_all">هەموو %1$d</string>
+    <string name="reports_reviews_new">%1$s · %2$d نوێ %3$s</string>
+    <string name="reports_rating_up">بەرزبووەوە لە %1$s %2$s</string>
+    <string name="reports_rating_down">دابەزی لە %1$s %2$s</string>
+    <string name="reports_rating_same">وەک %1$s</string>
+    <string name="reports_rating_breakdown">دابەشبوونی هەڵسەنگاندن</string>
+    <string name="reports_five_stars">٥ ئەستێرە</string>
+    <string name="reports_four_stars">٤ ئەستێرە</string>
+    <string name="reports_three_or_less">٣ یان کەمتر</string>
+    <string name="reports_three_stars_or_less">٣ ئەستێرە یان کەمتر</string>
+    <string name="reports_stars_description">%1$s لە ٥ هەڵسەنگێنراوە</string>
+    <plurals name="reports_price_reports">
+        <item quantity="one">%1$d ڕاپۆرتی نرخ بۆ پشکنین</item>
+        <item quantity="other">%1$d ڕاپۆرتی نرخ بۆ پشکنین</item>
+    </plurals>
+    <string name="reports_price_report_body">ئەندامێک دەڵێت پسوولەکە لەگەڵ ئەپەکە یەک نەبوو.</string>
+    <string name="reports_review">پشکنین</string>
+
+    <string name="reports_new_vs_returning">نوێ بەرامبەر گەڕاوە.</string>
+    <string name="reports_returning_members">ئەندامانی گەڕاوە</string>
+    <string name="reports_first_time_members">ئەندامانی نوێ</string>
+    <string name="reports_came_back">%1$d% لە ماوەی ٣٠ ڕۆژدا گەڕانەوە</string>
+    <string name="reports_came_back_up">بەرزبووەوە لە %1$d% %2$s</string>
+    <string name="reports_came_back_down">دابەزی لە %1$d% %2$s</string>
+
+    <string name="reports_empty_title">ڕاپۆرتەکانت بە یەکەم سکان دەست پێ دەکەن.</string>
+    <string name="reports_empty_body">دوای سەردانی ئەندامان، سەردانەکان، باشترین خزمەتگوزارییەکان و هەڵسەنگاندنەکان لێرە دەبینیت، دوای هەر سکانێک نوێ دەبنەوە.</string>
+    <string name="reports_scan_member">سکانی ئەندام</string>
+    <string name="reports_what_youll_see">ئەوەی دەیبینیت.</string>
+    <string name="reports_preview_revenue">داهات و داشکان</string>
+    <string name="reports_preview_visits">سەردان بەپێی ڕۆژ</string>
+    <string name="reports_preview_services">باشترین خزمەتگوزارییەکان</string>
+    <string name="reports_preview_reviews">هەڵسەنگاندنەکان بە کورتی</string>
+    <string name="reports_preview_returning">نوێ بەرامبەر گەڕاوە</string>
+    <string name="reports_after_first_visit">دوای یەکەم سەردان</string>
+
+    <string name="reports_custom_kicker">ماوەی دیاریکراو</string>
+    <string name="reports_custom_title">بەروارەکانت هەڵبژێرە.</string>
+    <string name="reports_last_7_days">دوایین ٧ ڕۆژ</string>
+    <string name="reports_last_30_days">دوایین ٣٠ ڕۆژ</string>
+    <string name="reports_last_3_months">دوایین ٣ مانگ</string>
+    <string name="reports_from">لە</string>
+    <string name="reports_to">بۆ</string>
+    <string name="reports_previous_month">مانگی پێشوو</string>
+    <string name="reports_next_month">مانگی داهاتوو</string>
+    <string-array name="reports_week_header">
+        <item>ش</item>
+        <item>ی</item>
+        <item>د</item>
+        <item>س</item>
+        <item>چ</item>
+        <item>پ</item>
+        <item>ھ</item>
+    </string-array>
+    <plurals name="reports_show_report">
+        <item quantity="one">پیشاندانی ڕاپۆرت · %1$d ڕۆژ</item>
+        <item quantity="other">پیشاندانی ڕاپۆرت · %1$d ڕۆژ</item>
+    </plurals>
+    <string name="reports_close">داخستن</string>
+    <string name="reports_back">گەڕانەوە</string>
+
+    <string name="reports_reviews_title">هەڵسەنگاندنەکان</string>
+    <string name="reports_filter_all">هەموو</string>
+    <string name="reports_no_reviews_here">هێشتا هیچ هەڵسەنگاندنێک بەم نمرەیە نییە.</string>
+    <string name="reports_verified_visit">سەردانی پشتڕاستکراو · %1$s</string>
+    <string name="reports_today">ئەمڕۆ</string>
+    <plurals name="reports_days_ago">
+        <item quantity="one">%1$d ڕۆژ لەمەوبەر</item>
+        <item quantity="other">%1$d ڕۆژ لەمەوبەر</item>
+    </plurals>
+    <plurals name="reports_weeks_ago">
+        <item quantity="one">%1$d هەفتە لەمەوبەر</item>
+        <item quantity="other">%1$d هەفتە لەمەوبەر</item>
+    </plurals>
+    <string name="reports_reviews_empty_title">هێشتا هەڵسەنگاندن نییە.</string>
+    <string name="reports_reviews_empty_body">ئەندامان دوای سەردانێکی پشتڕاستکراو دەتوانن هەڵتبسەنگێنن.</string>
+
+    <string name="reports_price_report_title">ڕاپۆرتی نرخ</string>
+    <string name="reports_price_open">کراوە · %1$s ڕاپۆرت کرا</string>
+    <string name="reports_price_headline">ئەندامێک دەڵێت پسوولەکە لەگەڵ ئەپەکە یەک نەبوو.</string>
+    <string name="reports_khazena_member">ئەندامێکی خەزێنە</string>
+    <string name="reports_visit_at">سەردانی پشتڕاستکراو · %1$s · %2$s</string>
+    <string name="reports_what_they_said">ئەوەی وتی</string>
+    <string name="reports_in_the_app">لە ئەپەکەدا</string>
+    <string name="reports_at_the_counter">لە کاونتەر</string>
+    <string name="reports_iqd_service">د.ع · %1$s</string>
+    <string name="reports_iqd_receipt">د.ع · لە پسوولەی %1$s</string>
+    <string name="reports_privacy">خەزێنە ناوی ئەندامەکە بە نهێنی دەهێڵێتەوە. تەنها سەردانەکە و پسوولەکە دەبینیت.</string>
+    <string name="reports_update_price">نوێکردنەوەی نرخی ئەپ</string>
+    <string name="reports_explain_price">ڕوونکردنەوەی نرخ</string>
+    <string name="reports_contact_support">پەیوەندی بە پشتگیری خەزێنە</string>
+    <plurals name="reports_bar_visits">
+        <item quantity="one">%1$s: %2$d سەردان</item>
+        <item quantity="other">%1$s: %2$d سەردان</item>
+    </plurals>
+    <string name="reports_bar_show">پیشاندانی سەردانەکانی ئەم ستوونە</string>
+    <string name="reports_kpi_details">پیشاندانی وردەکاری</string>
+    <string name="reports_kpi_bills_title">پسوولەی ئەندامان.</string>
+    <string name="reports_kpi_discounts_title">داشکانی دراو.</string>
+    <string name="reports_kpi_rating_title">تێکڕای هەڵسەنگاندن.</string>
+    <string name="reports_kpi_saves_title">ئەندامانی پاشەکەوتیان کردوویت.</string>
+    <string name="reports_kpi_average_bill">تێکڕای پسوولە بۆ هەر سەردانێک</string>
+    <string name="reports_kpi_visits">سەردانی ئەندامان</string>
+    <string name="reports_kpi_average_discount">تێکڕای داشکان بۆ هەر سەردانێک</string>
+    <string name="reports_kpi_discount_share">بەش لە پسوولەی ئەندامان</string>
+    <string name="reports_kpi_new_saves">پاشەکەوتی نوێ</string>
+    <string name="reports_kpi_see_reviews">بینینی هەموو هەڵسەنگاندنەکان</string>
+    <string name="reports_kpi_iqd">%1$s د.ع</string>
+    <string name="reports_kpi_share_was">%1$d% · پێشتر %2$d%</string>
+    <string name="reports_service_sold">جاری فرۆشتن</string>
+    <string name="reports_service_price">نرخ</string>
+    <string name="reports_service_sales">فرۆشی ئەم خزمەتگوزارییە</string>
+    <string name="reports_service_rank">پلە</string>
+    <string name="reports_service_rank_value">#%1$d لە %2$d</string>
+    <string name="reports_service_order_rate">داواکراوە لە</string>
+    <string name="reports_service_order_rate_value">%1$d% ی سەردانەکان</string>
+    <string name="reports_service_edit">دەستکاریکردنی خزمەتگوزاری</string>
+</resources>

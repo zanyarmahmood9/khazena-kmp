@@ -1,0 +1,37 @@
+<resources>
+    <string name="review_title">Rate your visit</string>
+    <string name="review_visit_line">%1$s · Paid %2$s</string>
+    <string name="review_verified_visit">Verified visit</string>
+    <string name="review_how_was_it">How was your visit?</string>
+    <string name="review_tap_to_rate">Tap to rate</string>
+    <string name="review_rating_1">Poor</string>
+    <string name="review_rating_2">Fair</string>
+    <string name="review_rating_3">Okay</string>
+    <string name="review_rating_4">Great</string>
+    <string name="review_rating_5">Excellent</string>
+    <string name="review_rating_label">%1$s · %2$d/5</string>
+    <string name="review_rating_of_five">%1$d out of 5</string>
+    <string name="review_price_title">Price check</string>
+    <string name="review_price_sub">Did the place match what Khazena shows?</string>
+    <string name="review_price_question">Did menu prices match the app?</string>
+    <string name="review_price_matched">Yes, matched</string>
+    <string name="review_price_different">No, different</string>
+    <string name="review_price_private">Your price report goes privately to the Khazena team. We’ll check it with the merchant — it won’t appear in your public review.</string>
+    <string name="review_text_title">Write a review</string>
+    <string name="review_optional">Optional</string>
+    <string name="review_text_hint">What should other members know?</string>
+    <string name="review_text_count">%1$d / %2$d</string>
+    <string name="review_submit">Submit Feedback</string>
+    <string name="review_submit_report">Submit review &amp; report</string>
+    <string name="review_submitting">Sending…</string>
+    <string name="review_posted_as">Posted publicly as %1$s · Verified visit</string>
+    <string name="review_thanks_title">Thanks for your review!</string>
+    <string name="review_thanks_body">It’s now live on %1$s with a Verified visit badge.</string>
+    <string name="review_just_now">Just now</string>
+    <string name="review_prices_matched_badge">Prices matched app</string>
+    <string name="review_saved_percent">Saved %1$d%</string>
+    <string name="review_thanks_price_info">Your price check helps keep Khazena prices accurate for everyone.</string>
+    <string name="review_thanks_report_info">Thanks for the price report. We’ll check it with the merchant.</string>
+    <string name="review_see_all">See all reviews</string>
+    <string name="review_back_home">Back to home</string>
+</resources>
