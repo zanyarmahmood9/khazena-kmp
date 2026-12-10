@@ -1,5 +1,6 @@
 package com.khazena.khazena.feature.business.profile.domain
 
+import com.khazena.khazena.core.domain.PhotoCrop
 import com.khazena.khazena.core.domain.DataError
 import com.khazena.khazena.core.domain.EmptyResult
 import com.khazena.khazena.core.domain.LocalizedText
@@ -68,6 +69,9 @@ data class StoreProfile(
     val documents: List<BusinessDocument>,
     val agreement: MerchantAgreement,
     val ownerFirstName: String,
+    // The uncropped photo the cover was cut from and where, so it can be adjusted again; null while the cover is uncropped.
+    val coverOriginalKey: String? = null,
+    val coverCrop: PhotoCrop? = null,
 )
 
 const val ABOUT_MAX = 160
@@ -89,7 +93,7 @@ interface StoreRepository {
     val changes: Flow<Unit>
     suspend fun getProfile(): Result<StoreProfile?, DataError>
     suspend fun saveDetails(details: StoreDetails): EmptyResult<DataError>
-    suspend fun savePhotos(coverKey: String?, logoKey: String?): EmptyResult<DataError>
+    suspend fun savePhotos(coverKey: String?, coverOriginalKey: String?, coverCrop: PhotoCrop?, logoKey: String?): EmptyResult<DataError>
     suspend fun saveHours(hours: List<DayHours>): EmptyResult<DataError>
     suspend fun submitOffer(offer: StoreOffer): EmptyResult<DataError>
     suspend fun closeBusiness(): EmptyResult<DataError>

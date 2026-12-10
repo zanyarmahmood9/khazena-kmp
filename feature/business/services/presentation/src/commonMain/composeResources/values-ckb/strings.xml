@@ -108,4 +108,12 @@
         <item quantity="other">%1$d خزمەتگوزارییەکەی دەچنە «هیتر». لە لیستەکەتدا دەمێننەوە.</item>
     </plurals>
     <string name="category_delete_note_empty">هێشتا هیچ خزمەتگوزارییەکی نییە.</string>
+    <string name="editor_photo_kicker">وێنەی خزمەتگوزاری</string>
+    <string name="editor_photo_title">وێنەیەک زیاد بکە</string>
+    <string name="editor_photo_body">یەکەم وێنە ئەو بەرگەیە کە ئەندامان لە لیستەکەتدا دەیبینن.</string>
+    <string name="editor_photo_take">وێنە بگرە</string>
+    <string name="editor_photo_take_body">کامێراکەت بەکاربهێنە</string>
+    <string name="editor_photo_gallery">لە گەلەری هەڵبژێرە</string>
+    <string name="editor_photo_gallery_body">وێنەیەک هەڵبژێرە کە هەتە</string>
+    <string name="editor_photo_remove">لابردنی وێنە</string>
 </resources>

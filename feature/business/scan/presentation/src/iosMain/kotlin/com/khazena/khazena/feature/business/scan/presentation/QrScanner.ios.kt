@@ -19,6 +19,10 @@ import platform.AVFoundation.AVCaptureMetadataOutput
 import platform.AVFoundation.AVCaptureMetadataOutputObjectsDelegateProtocol
 import platform.AVFoundation.AVCaptureOutput
 import platform.AVFoundation.AVCaptureSession
+import platform.AVFoundation.AVCaptureTorchModeOff
+import platform.AVFoundation.AVCaptureTorchModeOn
+import platform.AVFoundation.hasTorch
+import platform.AVFoundation.torchMode
 import platform.AVFoundation.AVCaptureVideoPreviewLayer
 import platform.AVFoundation.AVLayerVideoGravityResizeAspectFill
 import platform.AVFoundation.AVMediaTypeVideo
@@ -36,7 +40,7 @@ import platform.darwin.dispatch_get_global_queue
 import platform.darwin.dispatch_get_main_queue
 
 @Composable
-actual fun QrScanner(onScanned: (String) -> Unit, fallback: @Composable () -> Unit, modifier: Modifier) {
+actual fun QrScanner(onScanned: (String) -> Unit, fallback: @Composable () -> Unit, modifier: Modifier, torchOn: Boolean) {
     var status by remember { mutableStateOf(AVCaptureDevice.authorizationStatusForMediaType(AVMediaTypeVideo)) }
     LaunchedEffect(Unit) {
         if (status == AVAuthorizationStatusNotDetermined) {
@@ -56,12 +60,16 @@ actual fun QrScanner(onScanned: (String) -> Unit, fallback: @Composable () -> Un
     UIKitView(
         factory = { CameraPreviewView(device, delegate) },
         modifier = modifier,
+        update = { it.setTorch(torchOn) },
         onRelease = { it.session.stopRunning() },
     )
 }
 
+@Composable
+actual fun rememberHasTorch(): Boolean = remember { AVCaptureDevice.defaultDeviceWithMediaType(AVMediaTypeVideo)?.hasTorch == true }
+
 @OptIn(ExperimentalForeignApi::class)
-private class CameraPreviewView(device: AVCaptureDevice, delegate: QrMetadataDelegate) : UIView(frame = CGRectMake(0.0, 0.0, 0.0, 0.0)) {
+private class CameraPreviewView(private val device: AVCaptureDevice, delegate: QrMetadataDelegate) : UIView(frame = CGRectMake(0.0, 0.0, 0.0, 0.0)) {
     val session = AVCaptureSession()
     private val previewLayer = AVCaptureVideoPreviewLayer(session = session).apply { videoGravity = AVLayerVideoGravityResizeAspectFill }
 
@@ -76,6 +84,12 @@ private class CameraPreviewView(device: AVCaptureDevice, delegate: QrMetadataDel
         layer.addSublayer(previewLayer)
         // startRunning blocks until the camera is up, so keep it off the main thread.
         dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT.toLong(), 0u)) { session.startRunning() }
+    }
+
+    fun setTorch(on: Boolean) {
+        if (!device.hasTorch || !device.lockForConfiguration(null)) return
+        device.torchMode = if (on) AVCaptureTorchModeOn else AVCaptureTorchModeOff
+        device.unlockForConfiguration()
     }
 
     override fun layoutSubviews() {

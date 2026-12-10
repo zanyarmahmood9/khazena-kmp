@@ -102,8 +102,12 @@
     <string name="photos_logo_body">يظهر على البطاقات والخريطة والإيصالات.</string>
     <string name="photos_current">الحالية</string>
     <string name="photos_one">صورة واحدة</string>
+    <string name="photos_none">بلا صورة</string>
     <string name="photos_replace_cover">استبدال الغلاف</string>
     <string name="photos_adjust">ضبط</string>
+    <string name="photos_adjust_title">ضبط الغلاف.</string>
+    <string name="photos_adjust_body">اسحب لتحريكها وقرّب بإصبعين. انقر مرتين للبدء من جديد.</string>
+    <string name="photos_adjust_done">استخدم هذا الاقتصاص</string>
     <string name="photos_remove">إزالة</string>
     <string name="photos_replace_logo">استبدال الشعار</string>
     <string name="photos_preview">ما يراه الأعضاء</string>

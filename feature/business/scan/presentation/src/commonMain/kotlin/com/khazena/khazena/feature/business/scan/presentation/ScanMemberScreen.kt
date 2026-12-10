@@ -48,6 +48,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import com.khazena.khazena.core.designsystem.pressScale
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -168,6 +172,9 @@ fun ScanMemberScreen(state: ScanMemberState, toastState: MessageToastState, onAc
                     color = colors.textOnDark,
                     modifier = Modifier.align(Alignment.Center).semantics { heading() },
                 )
+                if (rememberHasTorch()) {
+                    TorchButton(state.torchOn, { onAction(ScanMemberAction.OnTorchClick) }, Modifier.align(Alignment.CenterEnd))
+                }
             }
             CameraView(state, onAction, Modifier.fillMaxWidth().weight(1f))
             Column(
@@ -217,11 +224,34 @@ private fun CameraView(state: ScanMemberState, onAction: (ScanMemberAction) -> U
             onScanned = { onAction(ScanMemberAction.OnCodeScanned(it)) },
             fallback = { CameraFallback() },
             modifier = Modifier.matchParentSize(),
+            torchOn = state.torchOn,
         )
         Viewfinder(state.phase, state.isError)
         HintPill(state.phase, Modifier.align(Alignment.Center).offset(y = 193.dp))
     }
 }
+
+// Figma B02f–h "Torch": a dark violet disc; lit, it turns sun with an ink icon.
+@Composable
+private fun TorchButton(on: Boolean, onToggle: () -> Unit, modifier: Modifier) {
+    val colors = KhazenaTheme.colors
+    val fill by animateColorAsState(if (on) colors.blockSun else TorchFill, tween(KhazenaMotion.MEDIUM), label = "torch-fill")
+    val tint by animateColorAsState(if (on) colors.blockInk else colors.textOnDark, tween(KhazenaMotion.MEDIUM), label = "torch-tint")
+    val interaction = remember { MutableInteractionSource() }
+    Box(
+        modifier
+            .pressScale(interaction)
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(fill)
+            .toggleable(on, interaction, null, role = Role.Switch, onValueChange = { onToggle() }),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(painterResource(Res.drawable.ic_torch), stringResource(Res.string.scan_torch), Modifier.size(20.dp), tint = tint)
+    }
+}
+
+private val TorchFill = Color(0xFF2A2436)
 
 @Composable
 private fun CameraFallback() = Text(

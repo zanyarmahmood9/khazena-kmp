@@ -11,7 +11,7 @@
 		<string>en</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>Khazena uses the camera to scan members’ live codes at your store.</string>
+	<string>Khazena uses the camera to scan members’ live codes at your store and to take photos for your store page.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Khazena uses your location to show member deals and places near you.</string>
 	<key>UILaunchScreen</key>

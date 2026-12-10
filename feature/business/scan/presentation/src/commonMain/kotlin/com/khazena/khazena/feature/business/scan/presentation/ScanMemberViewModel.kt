@@ -43,6 +43,7 @@ class ScanMemberViewModel(savedStateHandle: SavedStateHandle, private val reposi
                 lastCode = action.code
                 check(action.code)
             }
+            ScanMemberAction.OnTorchClick -> _state.update { it.copy(torchOn = !it.torchOn) }
             ScanMemberAction.OnEnterCodeClick -> _state.update { it.copy(sheet = ScanSheet.EnterCode) }
             is ScanMemberAction.OnTypedCodeChange ->
                 _state.update { it.copy(typedCode = normalizeMemberCode(action.code).take(MEMBER_CODE_LENGTH)) }

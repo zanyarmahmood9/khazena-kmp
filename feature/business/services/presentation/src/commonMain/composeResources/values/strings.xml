@@ -107,4 +107,12 @@
         <item quantity="other">Its %1$d services move to “Other”. They stay on your menu.</item>
     </plurals>
     <string name="category_delete_note_empty">It has no services yet.</string>
+    <string name="editor_photo_kicker">Service photo</string>
+    <string name="editor_photo_title">Add a photo</string>
+    <string name="editor_photo_body">The first photo is the cover members see on your menu.</string>
+    <string name="editor_photo_take">Take a photo</string>
+    <string name="editor_photo_take_body">Use your camera</string>
+    <string name="editor_photo_gallery">Choose from gallery</string>
+    <string name="editor_photo_gallery_body">Pick a photo you already have</string>
+    <string name="editor_photo_remove">Remove photo</string>
 </resources>

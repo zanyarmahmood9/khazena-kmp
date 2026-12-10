@@ -40,7 +40,7 @@ private fun String.queryEncoded(): String {
 }
 
 @Suppress("DEPRECATION") // keyWindow: the app has a single window scene.
-private fun topController(): UIViewController? {
+internal fun topController(): UIViewController? {
     var controller = UIApplication.sharedApplication.keyWindow?.rootViewController
     while (controller?.presentedViewController != null) controller = controller.presentedViewController
     return controller

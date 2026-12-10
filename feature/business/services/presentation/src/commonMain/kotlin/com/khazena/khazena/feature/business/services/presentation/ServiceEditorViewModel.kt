@@ -22,8 +22,11 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.khazena.khazena.core.presentation.system.PhotoSource
+import com.khazena.khazena.core.presentation.system.deletePhotoFiles
+import com.khazena.khazena.feature.business.services.domain.MAX_SERVICE_PHOTOS
 
-enum class EditorSheet { Category, NewCategory, Delete }
+enum class EditorSheet { Category, NewCategory, Delete, AddPhoto }
 
 data class ServiceEditorState(
     val isNew: Boolean = true,
@@ -36,6 +39,7 @@ data class ServiceEditorState(
     val price: String = "",
     val visible: Boolean = true,
     val popular: Boolean = false,
+    val photoKeys: List<String> = emptyList(),
     val sheet: EditorSheet? = null,
     val isSaving: Boolean = false,
 ) {
@@ -53,6 +57,9 @@ sealed interface ServiceEditorAction {
     data class OnVisibleChange(val visible: Boolean) : ServiceEditorAction
     data class OnPopularChange(val popular: Boolean) : ServiceEditorAction
     data object OnAddPhotoClick : ServiceEditorAction
+    data class OnPickPhoto(val source: PhotoSource) : ServiceEditorAction
+    data class OnPhotoPicked(val key: String) : ServiceEditorAction
+    data class OnRemovePhoto(val key: String) : ServiceEditorAction
     data object OnCategoryClick : ServiceEditorAction
     data class OnCategoryPick(val categoryId: String) : ServiceEditorAction
     data object OnNewCategoryClick : ServiceEditorAction
@@ -84,6 +91,10 @@ class ServiceEditorViewModel(
     private val eventChannel = Channel<ServiceEditorEvent>()
     val events = eventChannel.receiveAsFlow()
 
+    private val picked = mutableSetOf<String>()
+    // Photo keys the repository holds once this editor closes; null while unchanged since it opened.
+    private var kept: List<String>? = null
+
     init {
         repository.menu.onEach { menu ->
             _state.update { current ->
@@ -97,6 +108,7 @@ class ServiceEditorViewModel(
                     price = service?.priceIqd?.toString().orEmpty(),
                     visible = service?.isVisible ?: true,
                     popular = service?.isPopular ?: false,
+                    photoKeys = service?.photoKeys.orEmpty(),
                 )
             }
         }.launchIn(viewModelScope)
@@ -121,7 +133,14 @@ class ServiceEditorViewModel(
                 save()
             }
             ServiceEditorAction.OnSaveClick -> save()
-            ServiceEditorAction.OnBack, ServiceEditorAction.OnAddPhotoClick -> Unit
+            ServiceEditorAction.OnAddPhotoClick -> _state.update { it.copy(sheet = EditorSheet.AddPhoto) }
+            is ServiceEditorAction.OnPickPhoto -> _state.update { it.copy(sheet = null) }
+            is ServiceEditorAction.OnPhotoPicked -> {
+                picked += action.key
+                _state.update { if (it.photoKeys.size < MAX_SERVICE_PHOTOS) it.copy(photoKeys = it.photoKeys + action.key) else it }
+            }
+            is ServiceEditorAction.OnRemovePhoto -> _state.update { it.copy(photoKeys = it.photoKeys - action.key) }
+            ServiceEditorAction.OnBack -> Unit
         }
     }
 
@@ -148,7 +167,7 @@ class ServiceEditorViewModel(
             priceIqd = s.priceIqd.takeIf { it > 0 } ?: return,
             isVisible = s.visible,
             isPopular = s.popular,
-            photoKeys = original?.photoKeys.orEmpty(),
+            photoKeys = s.photoKeys,
             orderedThisMonth = original?.orderedThisMonth ?: 0,
             rating = original?.rating,
             reviewCount = original?.reviewCount ?: 0,
@@ -156,7 +175,10 @@ class ServiceEditorViewModel(
         _state.update { it.copy(isSaving = true) }
         viewModelScope.launch {
             repository.saveService(service)
-                .onSuccess { eventChannel.send(ServiceEditorEvent.Close) }
+                .onSuccess {
+                    kept = service.photoKeys
+                    eventChannel.send(ServiceEditorEvent.Close)
+                }
                 .onFailure {
                     _state.update { st -> st.copy(isSaving = false) }
                     eventChannel.send(ServiceEditorEvent.ShowMessage(it.toUiText()))
@@ -169,12 +191,21 @@ class ServiceEditorViewModel(
         _state.update { it.copy(sheet = null, isSaving = true) }
         viewModelScope.launch {
             repository.deleteService(id)
-                .onSuccess { eventChannel.send(ServiceEditorEvent.Close) }
+                .onSuccess {
+                    kept = emptyList()
+                    eventChannel.send(ServiceEditorEvent.Close)
+                }
                 .onFailure {
                     _state.update { st -> st.copy(isSaving = false) }
                     eventChannel.send(ServiceEditorEvent.ShowMessage(it.toUiText()))
                 }
         }
+    }
+
+    // Removed and unsaved photos are dropped only here, so backing out without saving keeps the service's own files.
+    override fun onCleared() {
+        val original = _state.value.original?.photoKeys.orEmpty()
+        deletePhotoFiles(original + picked - (kept ?: original).toSet())
     }
 
     private companion object {

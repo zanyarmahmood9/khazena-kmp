@@ -50,7 +50,7 @@ import com.khazena.khazena.core.designsystem.component.KhazenaSheetHeader
 import com.khazena.khazena.core.designsystem.pressScale
 import com.khazena.khazena.core.designsystem.revealOnAppear
 import com.khazena.khazena.core.presentation.ObserveAsEvents
-import com.khazena.khazena.core.presentation.demoPhoto
+import com.khazena.khazena.core.presentation.KeyedPhoto
 import com.khazena.khazena.core.presentation.state.MessageToastState
 import com.khazena.khazena.core.presentation.state.rememberMessageToastState
 import com.khazena.khazena.feature.business.profile.domain.ABOUT_MAX
@@ -152,10 +152,10 @@ fun StoreDetailsScreen(state: StoreDetailsState, toastState: MessageToastState, 
 @Composable
 private fun CoverHeader(profile: StoreProfile, modifier: Modifier = Modifier, onPhotos: () -> Unit) {
     val colors = KhazenaTheme.colors
-    val cover = profile.coverPhotoKey?.let(::demoPhoto)
+    val cover = profile.coverPhotoKey
     Box(modifier.fillMaxWidth().height(170.dp)) {
         Box(Modifier.fillMaxSize().clip(KhazenaRadius.card).background(colors.blockViolet).clickable(role = Role.Button, onClick = onPhotos)) {
-            if (cover != null) Image(painterResource(cover), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            if (cover != null) KeyedPhoto(cover, Modifier.fillMaxSize())
         }
         val interaction = remember { MutableInteractionSource() }
         Row(

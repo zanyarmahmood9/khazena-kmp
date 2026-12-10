@@ -108,4 +108,12 @@
         <item quantity="other">تنتقل خدماتها الـ%1$d إلى «أخرى» وتبقى في قائمتك.</item>
     </plurals>
     <string name="category_delete_note_empty">لا توجد فيها خدمات بعد.</string>
+    <string name="editor_photo_kicker">صورة الخدمة</string>
+    <string name="editor_photo_title">أضف صورة</string>
+    <string name="editor_photo_body">الصورة الأولى هي الغلاف الذي يراه الأعضاء في قائمتك.</string>
+    <string name="editor_photo_take">التقط صورة</string>
+    <string name="editor_photo_take_body">استخدم الكاميرا</string>
+    <string name="editor_photo_gallery">اختر من المعرض</string>
+    <string name="editor_photo_gallery_body">اختر صورة لديك</string>
+    <string name="editor_photo_remove">إزالة الصورة</string>
 </resources>

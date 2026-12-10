@@ -1,5 +1,6 @@
 package com.khazena.khazena.feature.business.profile.data
 
+import com.khazena.khazena.core.domain.PhotoCrop
 import com.khazena.khazena.core.data.demo.demoResult
 import com.khazena.khazena.core.domain.DataError
 import com.khazena.khazena.core.domain.EmptyResult
@@ -36,7 +37,8 @@ class FakeStoreRepository(
 
     override suspend fun saveDetails(details: StoreDetails) = update { it.copy(details = details, initials = initialsOf(details.name)) }
 
-    override suspend fun savePhotos(coverKey: String?, logoKey: String?) = update { it.copy(coverPhotoKey = coverKey, logoPhotoKey = logoKey) }
+    override suspend fun savePhotos(coverKey: String?, coverOriginalKey: String?, coverCrop: PhotoCrop?, logoKey: String?) =
+        update { it.copy(coverPhotoKey = coverKey, coverOriginalKey = coverOriginalKey, coverCrop = coverCrop, logoPhotoKey = logoKey) }
 
     override suspend fun saveHours(hours: List<DayHours>) = update { it.copy(hours = hours) }
 

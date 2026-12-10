@@ -102,8 +102,12 @@
     <string name="photos_logo_body">لەسەر کارتەکان، نەخشە و پسوولەکان پیشان دەدرێت.</string>
     <string name="photos_current">ئێستا</string>
     <string name="photos_one">١ وێنە</string>
+    <string name="photos_none">بێ وێنە</string>
     <string name="photos_replace_cover">گۆڕینی بەرگ</string>
     <string name="photos_adjust">ڕێکخستن</string>
+    <string name="photos_adjust_title">ڕێکخستنی بەرگ.</string>
+    <string name="photos_adjust_body">ڕایبکێشە بۆ جوڵاندن، بە دوو پەنجە گەورەی بکە. دوو جار لێبدە بۆ دەستپێکردنەوە.</string>
+    <string name="photos_adjust_done">ئەم بڕینە بەکاربهێنە</string>
     <string name="photos_remove">لابردن</string>
     <string name="photos_replace_logo">گۆڕینی لۆگۆ</string>
     <string name="photos_preview">ئەوەی ئەندامان دەیبینن</string>

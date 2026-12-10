@@ -57,10 +57,18 @@ class StoreDetailsViewModel(private val repository: StoreRepository) : ViewModel
 
     init {
         viewModelScope.launch {
-            when (val result = repository.getProfile()) {
-                is Result.Success -> result.data?.let { p -> _state.update { it.copy(profile = p, details = p.details) } }
-                is Result.Error -> eventChannel.send(StoreDetailsEvent.ShowMessage(result.error.toUiText()))
+            load()
+            // New photos are saved on the Photos screen, so pick them up when coming back.
+            repository.changes.collect { load() }
+        }
+    }
+
+    private suspend fun load() {
+        when (val result = repository.getProfile()) {
+            is Result.Success -> result.data?.let { p ->
+                _state.update { it.copy(profile = p, details = if (it.details == it.profile?.details) p.details else it.details) }
             }
+            is Result.Error -> eventChannel.send(StoreDetailsEvent.ShowMessage(result.error.toUiText()))
         }
     }
 

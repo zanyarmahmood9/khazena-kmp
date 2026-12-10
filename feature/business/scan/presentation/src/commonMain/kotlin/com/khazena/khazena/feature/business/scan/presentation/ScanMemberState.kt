@@ -17,6 +17,7 @@ data class ScanMemberState(
     val phase: ScanPhase = ScanPhase.Scanning,
     val sheet: ScanSheet? = null,
     val typedCode: String = "",
+    val torchOn: Boolean = false,
 ) {
     val canVerify: Boolean get() = typedCode.length == MEMBER_CODE_LENGTH && phase == ScanPhase.Scanning
     val isError: Boolean get() = sheet != null && sheet != ScanSheet.EnterCode

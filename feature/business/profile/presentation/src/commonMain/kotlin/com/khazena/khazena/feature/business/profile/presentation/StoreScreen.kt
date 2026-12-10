@@ -63,7 +63,7 @@ import com.khazena.khazena.core.designsystem.popIn
 import com.khazena.khazena.core.designsystem.component.KhazenaLogo
 import com.khazena.khazena.core.presentation.state.LoadState
 import com.khazena.khazena.core.presentation.ObserveAsEvents
-import com.khazena.khazena.core.presentation.demoPhoto
+import com.khazena.khazena.core.presentation.KeyedPhoto
 import com.khazena.khazena.core.presentation.formatGrouped
 import com.khazena.khazena.core.presentation.language.LanguageSheet
 import com.khazena.khazena.core.presentation.language.nativeName
@@ -298,10 +298,10 @@ private fun IdentityCard(profile: StoreProfile, modifier: Modifier = Modifier, o
 /** The store's logo photo, or its initials on ink (B05b·4 "Members see your store's initials instead"). */
 @Composable
 internal fun StoreLogo(profile: StoreProfile, modifier: Modifier, shape: androidx.compose.ui.graphics.Shape, fontSize: androidx.compose.ui.unit.TextUnit) {
-    val photo = profile.logoPhotoKey?.let(::demoPhoto)
+    val photo = profile.logoPhotoKey
     Box(modifier.clip(shape).background(KhazenaTheme.colors.blockInk).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
         if (photo != null) {
-            Image(painterResource(photo), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            KeyedPhoto(photo, Modifier.fillMaxSize())
         } else {
             Text(profile.initials, style = KhazenaTheme.typography.headingH3.copy(fontSize = fontSize, lineHeight = fontSize), color = KhazenaTheme.colors.blockSun)
         }

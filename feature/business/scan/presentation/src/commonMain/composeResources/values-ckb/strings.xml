@@ -1,6 +1,7 @@
 <!-- DRAFT: needs native review -->
 <resources>
     <string name="scan_member_title">سکانی ئەندام</string>
+    <string name="scan_torch">لایت</string>
     <string name="scan_member_camera_hint">ڕێگە بە کامێرا بدە بۆ سکانکردنی کۆدی زیندووی ئەندامان.</string>
     <string name="scan_hint_point">ڕووی بکە کۆدی زیندووی ئەندام</string>
     <string name="scan_hint_checking">پشکنینی کۆد…</string>

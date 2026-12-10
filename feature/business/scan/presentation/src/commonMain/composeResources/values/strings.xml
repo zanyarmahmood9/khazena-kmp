@@ -1,5 +1,6 @@
 <resources>
     <string name="scan_member_title">Scan member</string>
+    <string name="scan_torch">Torch</string>
     <string name="scan_member_camera_hint">Allow camera access to scan members’ live codes.</string>
     <string name="scan_hint_point">Point at the member’s live code</string>
     <string name="scan_hint_checking">Checking code…</string>

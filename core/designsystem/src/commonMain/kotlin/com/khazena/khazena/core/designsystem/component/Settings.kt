@@ -157,3 +157,29 @@ fun KhazenaOnlineBadge(label: String) {
         Text(label.uppercase(), style = KhazenaTheme.typography.monoKicker, color = colors.textPrimary, maxLines = 1)
     }
 }
+
+/** A tinted-icon choice row inside a sheet's settings card, e.g. "Take a photo". */
+@Composable
+fun KhazenaSheetOption(
+    icon: DrawableResource,
+    tile: Color,
+    tint: Color,
+    title: String,
+    body: String,
+    titleColor: Color = KhazenaTheme.colors.textPrimary,
+    onClick: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().height(68.dp).clip(KhazenaRadius.sm).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(tile), contentAlignment = Alignment.Center) {
+            Icon(painterResource(icon), null, Modifier.size(20.dp), tint = tint)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = KhazenaTheme.typography.labelPrice.copy(fontWeight = FontWeight.SemiBold, lineHeight = 18.sp), color = titleColor)
+            Text(body, style = KhazenaTheme.typography.bodyS.copy(fontSize = 12.sp, lineHeight = 17.sp), color = KhazenaTheme.colors.textSecondary)
+        }
+    }
+}

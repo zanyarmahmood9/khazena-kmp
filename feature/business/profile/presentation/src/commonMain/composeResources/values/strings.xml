@@ -101,8 +101,12 @@
     <string name="photos_logo_body">Shown on cards, the map and receipts.</string>
     <string name="photos_current">Current</string>
     <string name="photos_one">1 photo</string>
+    <string name="photos_none">No photo</string>
     <string name="photos_replace_cover">Replace cover</string>
     <string name="photos_adjust">Adjust</string>
+    <string name="photos_adjust_title">Adjust cover.</string>
+    <string name="photos_adjust_body">Drag to move it, pinch to zoom. Double tap to start over.</string>
+    <string name="photos_adjust_done">Use this crop</string>
     <string name="photos_remove">Remove</string>
     <string name="photos_replace_logo">Replace logo</string>
     <string name="photos_preview">What members see</string>

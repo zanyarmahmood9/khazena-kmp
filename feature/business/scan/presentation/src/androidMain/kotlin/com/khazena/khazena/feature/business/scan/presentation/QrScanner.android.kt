@@ -26,7 +26,7 @@ import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 
 @Composable
-actual fun QrScanner(onScanned: (String) -> Unit, fallback: @Composable () -> Unit, modifier: Modifier) {
+actual fun QrScanner(onScanned: (String) -> Unit, fallback: @Composable () -> Unit, modifier: Modifier, torchOn: Boolean) {
     val context = LocalContext.current
     var granted by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
@@ -57,5 +57,15 @@ actual fun QrScanner(onScanned: (String) -> Unit, fallback: @Composable () -> Un
             scanner.close()
         }
     }
+    // Waits for the camera to open, so a tap made while it is still starting is not lost.
+    LaunchedEffect(controller, torchOn) {
+        controller.initializationFuture.addListener({ controller.enableTorch(torchOn) }, ContextCompat.getMainExecutor(context))
+    }
     AndroidView(factory = { PreviewView(it).apply { this.controller = controller } }, modifier = modifier)
+}
+
+@Composable
+actual fun rememberHasTorch(): Boolean {
+    val context = LocalContext.current
+    return remember(context) { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH) }
 }

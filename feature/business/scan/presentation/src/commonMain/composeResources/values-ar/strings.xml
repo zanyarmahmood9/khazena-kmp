@@ -1,6 +1,7 @@
 <!-- DRAFT: needs native review -->
 <resources>
     <string name="scan_member_title">مسح عضو</string>
+    <string name="scan_torch">الكشاف</string>
     <string name="scan_member_camera_hint">اسمح بالوصول إلى الكاميرا لمسح الرموز المباشرة للأعضاء.</string>
     <string name="scan_hint_point">وجّه الكاميرا إلى رمز العضو المباشر</string>
     <string name="scan_hint_checking">جارٍ التحقق من الرمز…</string>

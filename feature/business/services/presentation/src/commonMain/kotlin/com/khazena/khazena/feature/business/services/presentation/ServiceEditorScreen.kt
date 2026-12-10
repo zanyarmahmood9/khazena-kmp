@@ -12,7 +12,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -57,7 +56,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
@@ -95,7 +93,15 @@ import com.khazena.khazena.core.designsystem.revealOnAppear
 import com.khazena.khazena.core.designsystem.textClickable
 import com.khazena.khazena.core.presentation.ObserveAsEvents
 import com.khazena.khazena.core.presentation.UiText
-import com.khazena.khazena.core.presentation.demoPhoto
+import com.khazena.khazena.core.presentation.KeyedPhoto
+import com.khazena.khazena.core.presentation.system.PhotoSource
+import com.khazena.khazena.core.presentation.system.rememberPhotoPicker
+import com.khazena.khazena.core.designsystem.component.KhazenaSettingsCard
+import com.khazena.khazena.core.designsystem.component.KhazenaSettingsDivider
+import com.khazena.khazena.core.designsystem.component.KhazenaSheetOption
+import androidx.compose.animation.animateContentSize
+import androidx.compose.runtime.key
+import khazena.core.presentation.generated.resources.close
 import com.khazena.khazena.core.presentation.formatGrouped
 import com.khazena.khazena.core.presentation.formatIqd
 import com.khazena.khazena.core.presentation.localized
@@ -107,9 +113,7 @@ import com.khazena.khazena.feature.business.services.domain.Service
 import com.khazena.khazena.feature.business.services.domain.ServiceMenu
 import khazena.core.presentation.generated.resources.Res as CoreRes
 import khazena.core.presentation.generated.resources.back
-import khazena.core.presentation.generated.resources.coming_soon
 import khazena.feature.business.services.presentation.generated.resources.*
-import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -129,12 +133,13 @@ fun ServiceEditorRoot(
             is ServiceEditorEvent.ShowMessage -> toast.show(event.message)
         }
     }
+    val pickPhoto = rememberPhotoPicker { viewModel.onAction(ServiceEditorAction.OnPhotoPicked(it)) }
     ServiceEditorScreen(state, toast) { action ->
         when (action) {
             ServiceEditorAction.OnBack -> onClose()
             ServiceEditorAction.OnManageCategoriesClick -> onManageCategories()
-            // shortcut: photo upload needs an image picker and storage; comes with the backend.
-            ServiceEditorAction.OnAddPhotoClick -> toast.show(UiText.Resource(CoreRes.string.coming_soon))
+            // shortcut: photos stay on this device until uploads exist; swap the key for an uploaded URL with Supabase storage.
+            is ServiceEditorAction.OnPickPhoto -> pickPhoto(action.source)
             else -> Unit
         }
         viewModel.onAction(action)
@@ -186,6 +191,7 @@ fun ServiceEditorScreen(state: ServiceEditorState, toastState: MessageToastState
             onDismiss = { onAction(ServiceEditorAction.OnSheetDismiss) },
         )
         EditorSheet.Delete -> state.original?.let { DeleteServiceSheet(it, onAction) }
+        EditorSheet.AddPhoto -> AddPhotoSheet(onAction)
         null -> Unit
     }
 }
@@ -196,7 +202,12 @@ private fun EditorForm(state: ServiceEditorState, menu: ServiceMenu, onAction: (
     val type = KhazenaTheme.typography
     val original = state.original
     val label = type.labelSMedium.copy(fontWeight = FontWeight.SemiBold)
-    Photos(original?.photoKeys.orEmpty(), Modifier.revealOnAppear(0)) { onAction(ServiceEditorAction.OnAddPhotoClick) }
+    Photos(
+        state.photoKeys,
+        Modifier.revealOnAppear(0),
+        onRemove = { onAction(ServiceEditorAction.OnRemovePhoto(it)) },
+        onAdd = { onAction(ServiceEditorAction.OnAddPhotoClick) },
+    )
     if (original != null) ServiceStats(original, Modifier.revealOnAppear(1))
     KhazenaTextField(
         label = stringResource(Res.string.editor_name),
@@ -305,10 +316,9 @@ private fun EditorForm(state: ServiceEditorState, menu: ServiceMenu, onAction: (
 }
 
 @Composable
-private fun Photos(keys: List<String>, modifier: Modifier = Modifier, onAdd: () -> Unit) {
+private fun Photos(photos: List<String>, modifier: Modifier = Modifier, onRemove: (String) -> Unit, onAdd: () -> Unit) {
     val colors = KhazenaTheme.colors
     val type = KhazenaTheme.typography
-    val photos = keys.mapNotNull(::demoPhoto)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(Res.string.editor_photos), style = type.labelSMedium.copy(fontWeight = FontWeight.SemiBold), color = colors.textPrimary, modifier = Modifier.weight(1f))
@@ -318,8 +328,10 @@ private fun Photos(keys: List<String>, modifier: Modifier = Modifier, onAdd: () 
                 color = colors.textSecondary,
             )
         }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            photos.forEachIndexed { index, photo -> PhotoTile(photo, cover = index == 0 && photos.size > 1) }
+        Row(Modifier.horizontalScroll(rememberScrollState()).animateContentSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            photos.forEachIndexed { index, photo ->
+                key(photo) { PhotoTile(photo, cover = index == 0 && photos.size > 1) { onRemove(photo) } }
+            }
             if (photos.size < MAX_SERVICE_PHOTOS) AddPhotoTile(enabled = true, onAdd)
             // B03b fills the row to three, the spare slot dimmed.
             repeat((2 - photos.size).coerceAtLeast(0)) { AddPhotoTile(enabled = false, onAdd) }
@@ -328,8 +340,21 @@ private fun Photos(keys: List<String>, modifier: Modifier = Modifier, onAdd: () 
 }
 
 @Composable
-private fun PhotoTile(photo: DrawableResource, cover: Boolean) = Box(Modifier.size(104.dp).clip(RoundedCornerShape(18.dp))) {
-    Image(painterResource(photo), null, Modifier.size(104.dp), contentScale = ContentScale.Crop)
+private fun PhotoTile(photo: String, cover: Boolean, onRemove: () -> Unit) = Box(Modifier.revealOnAppear(0).size(104.dp).clip(RoundedCornerShape(18.dp))) {
+    KeyedPhoto(photo, Modifier.size(104.dp))
+    // Not in Figma B03b, which has no way to take a photo back out.
+    Box(
+        Modifier
+            .align(Alignment.TopEnd)
+            .padding(6.dp)
+            .size(28.dp)
+            .clip(CircleShape)
+            .background(KhazenaTheme.colors.blockInk.copy(alpha = 0.72f))
+            .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.editor_photo_remove), onClick = onRemove),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(painterResource(KhazenaIcons.X), stringResource(Res.string.editor_photo_remove), Modifier.size(14.dp), tint = KhazenaTheme.colors.surfaceCard)
+    }
     if (cover) {
         Pill(stringResource(Res.string.editor_cover), KhazenaTheme.colors.blockInk, KhazenaTheme.colors.surfaceCard, Modifier.padding(8.dp))
     }
@@ -446,6 +471,32 @@ private fun ChooseCategorySheet(menu: ServiceMenu, selectedId: String?, onAction
                 color = colors.textPrimary,
                 modifier = Modifier.align(Alignment.CenterHorizontally).textClickable { sheet.hide { onAction(ServiceEditorAction.OnManageCategoriesClick) } },
             )
+        }
+    }
+}
+
+@Composable
+private fun AddPhotoSheet(onAction: (ServiceEditorAction) -> Unit) {
+    val colors = KhazenaTheme.colors
+    KhazenaBottomSheet(onDismiss = { onAction(ServiceEditorAction.OnSheetDismiss) }) {
+        val sheet = this
+        Column(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            KhazenaSheetHeader(
+                kicker = stringResource(Res.string.editor_photo_kicker),
+                title = stringResource(Res.string.editor_photo_title),
+                closeLabel = stringResource(CoreRes.string.close),
+                onClose = { sheet.hide { onAction(ServiceEditorAction.OnSheetDismiss) } },
+                body = stringResource(Res.string.editor_photo_body),
+            )
+            KhazenaSettingsCard {
+                KhazenaSheetOption(KhazenaIcons.Camera, colors.blockSun, colors.textPrimary, stringResource(Res.string.editor_photo_take), stringResource(Res.string.editor_photo_take_body)) {
+                    sheet.hide { onAction(ServiceEditorAction.OnPickPhoto(PhotoSource.Camera)) }
+                }
+                KhazenaSettingsDivider()
+                KhazenaSheetOption(KhazenaIcons.ImageBold, colors.blockViolet, colors.textOnViolet, stringResource(Res.string.editor_photo_gallery), stringResource(Res.string.editor_photo_gallery_body)) {
+                    sheet.hide { onAction(ServiceEditorAction.OnPickPhoto(PhotoSource.Gallery)) }
+                }
+            }
         }
     }
 }

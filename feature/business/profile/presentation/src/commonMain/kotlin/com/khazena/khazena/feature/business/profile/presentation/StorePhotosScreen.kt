@@ -59,7 +59,16 @@ import com.khazena.khazena.core.designsystem.revealOnAppear
 import com.khazena.khazena.core.domain.Result
 import com.khazena.khazena.core.presentation.ObserveAsEvents
 import com.khazena.khazena.core.presentation.UiText
-import com.khazena.khazena.core.presentation.demoPhoto
+import com.khazena.khazena.core.presentation.KeyedPhoto
+import com.khazena.khazena.core.designsystem.component.KhazenaSheetOption
+import com.khazena.khazena.core.presentation.system.PhotoSource
+import com.khazena.khazena.core.domain.PhotoCrop
+import com.khazena.khazena.core.presentation.system.deletePhotoFiles
+import com.khazena.khazena.core.presentation.system.rememberPhotoCropper
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import khazena.core.presentation.generated.resources.error_unknown
+import com.khazena.khazena.core.presentation.system.rememberPhotoPicker
 import com.khazena.khazena.core.presentation.state.MessageToastState
 import com.khazena.khazena.core.presentation.state.rememberMessageToastState
 import com.khazena.khazena.core.presentation.toUiText
@@ -78,17 +87,23 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import khazena.core.presentation.generated.resources.Res as CoreRes
 import khazena.core.presentation.generated.resources.close
-import khazena.core.presentation.generated.resources.coming_soon
 
 enum class PhotoSlot { Cover, Logo }
 
 data class StorePhotosState(
     val profile: StoreProfile? = null,
     val coverKey: String? = null,
+    val coverOriginalKey: String? = null,
+    val coverCrop: PhotoCrop? = null,
     val logoKey: String? = null,
     val sheet: PhotoSlot? = null,
+    // The slot a camera or gallery trip will fill once it comes back.
+    val picking: PhotoSlot? = null,
+    val adjusting: Boolean = false,
     val saving: Boolean = false,
 ) {
+    // Adjusting always starts from the uncropped photo, so it can zoom back out.
+    val adjustSource get() = coverOriginalKey ?: coverKey
     val canSave get() = profile != null && (coverKey != profile.coverPhotoKey || logoKey != profile.logoPhotoKey) && !saving
 }
 
@@ -96,7 +111,11 @@ sealed interface StorePhotosAction {
     data object OnBack : StorePhotosAction
     data class OnChangeClick(val slot: PhotoSlot) : StorePhotosAction
     data class OnRemove(val slot: PhotoSlot) : StorePhotosAction
-    data object OnNewPhotoClick : StorePhotosAction
+    data object OnAdjustClick : StorePhotosAction
+    data class OnAdjustDone(val crop: PhotoCrop) : StorePhotosAction
+    data class OnCoverAdjusted(val key: String, val originalKey: String, val crop: PhotoCrop) : StorePhotosAction
+    data class OnPickPhoto(val slot: PhotoSlot, val source: PhotoSource) : StorePhotosAction
+    data class OnPhotoPicked(val key: String) : StorePhotosAction
     data object OnSheetDismiss : StorePhotosAction
     data object OnSaveClick : StorePhotosAction
 }
@@ -107,10 +126,16 @@ class StorePhotosViewModel(private val repository: StoreRepository) : ViewModel(
     private val messages = Channel<UiText>()
     val events = messages.receiveAsFlow()
 
+    private var opened = emptyList<String>()
+    private val picked = mutableSetOf<String>()
+
     init {
         viewModelScope.launch {
             when (val result = repository.getProfile()) {
-                is Result.Success -> result.data?.let { p -> _state.update { it.copy(profile = p, coverKey = p.coverPhotoKey, logoKey = p.logoPhotoKey) } }
+                is Result.Success -> result.data?.let { p ->
+                    opened = p.photoKeys()
+                    _state.update { it.copy(profile = p, coverKey = p.coverPhotoKey, coverOriginalKey = p.coverOriginalKey, coverCrop = p.coverCrop, logoKey = p.logoPhotoKey) }
+                }
                 is Result.Error -> messages.send(result.error.toUiText())
             }
         }
@@ -120,9 +145,24 @@ class StorePhotosViewModel(private val repository: StoreRepository) : ViewModel(
         when (action) {
             is StorePhotosAction.OnChangeClick -> _state.update { it.copy(sheet = action.slot) }
             is StorePhotosAction.OnRemove -> _state.update {
-                if (action.slot == PhotoSlot.Cover) it.copy(coverKey = null, sheet = null) else it.copy(logoKey = null, sheet = null)
+                if (action.slot == PhotoSlot.Cover) it.copy(coverKey = null, coverOriginalKey = null, coverCrop = null, sheet = null) else it.copy(logoKey = null, sheet = null)
             }
-            StorePhotosAction.OnSheetDismiss -> _state.update { it.copy(sheet = null) }
+            StorePhotosAction.OnSheetDismiss -> _state.update { it.copy(sheet = null, adjusting = false) }
+            StorePhotosAction.OnAdjustClick -> _state.update { it.copy(adjusting = true) }
+            is StorePhotosAction.OnAdjustDone -> _state.update { it.copy(adjusting = false) }
+            is StorePhotosAction.OnCoverAdjusted -> {
+                picked += action.key
+                _state.update { it.copy(coverKey = action.key, coverOriginalKey = action.originalKey, coverCrop = action.crop) }
+            }
+            is StorePhotosAction.OnPickPhoto -> _state.update { it.copy(sheet = null, picking = action.slot) }
+            is StorePhotosAction.OnPhotoPicked -> _state.update {
+                picked += action.key
+                when (it.picking) {
+                    PhotoSlot.Cover -> it.copy(coverKey = action.key, coverOriginalKey = null, coverCrop = null, picking = null)
+                    PhotoSlot.Logo -> it.copy(logoKey = action.key, picking = null)
+                    null -> it
+                }
+            }
             StorePhotosAction.OnSaveClick -> save()
             else -> Unit
         }
@@ -133,9 +173,11 @@ class StorePhotosViewModel(private val repository: StoreRepository) : ViewModel(
         if (!s.canSave) return
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
-            when (val result = repository.savePhotos(s.coverKey, s.logoKey)) {
+            when (val result = repository.savePhotos(s.coverKey, s.coverOriginalKey, s.coverCrop, s.logoKey)) {
                 is Result.Success -> {
-                    _state.update { it.copy(profile = it.profile?.copy(coverPhotoKey = s.coverKey, logoPhotoKey = s.logoKey)) }
+                    _state.update {
+                        it.copy(profile = it.profile?.copy(coverPhotoKey = s.coverKey, coverOriginalKey = s.coverOriginalKey, coverCrop = s.coverCrop, logoPhotoKey = s.logoKey))
+                    }
                     messages.send(UiText.Resource(Res.string.photos_saved))
                 }
                 is Result.Error -> messages.send(result.error.toUiText())
@@ -143,18 +185,35 @@ class StorePhotosViewModel(private val repository: StoreRepository) : ViewModel(
             _state.update { it.copy(saving = false) }
         }
     }
+
+    // The profile in state is what was last saved, so anything else this screen saw is unused.
+    override fun onCleared() {
+        val profile = _state.value.profile
+        deletePhotoFiles(opened + picked - profile?.photoKeys().orEmpty().toSet())
+    }
 }
+
+private fun StoreProfile.photoKeys() = listOfNotNull(coverPhotoKey, coverOriginalKey, logoPhotoKey)
 
 @Composable
 fun StorePhotosRoot(onBack: () -> Unit, viewModel: StorePhotosViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val toast = rememberMessageToastState()
     ObserveAsEvents(viewModel.events) { toast.show(it) }
+    val pickPhoto = rememberPhotoPicker { viewModel.onAction(StorePhotosAction.OnPhotoPicked(it)) }
+    val cropPhoto = rememberPhotoCropper()
+    val scope = rememberCoroutineScope()
     StorePhotosScreen(state, toast) { action ->
         when (action) {
             StorePhotosAction.OnBack -> onBack()
-            // shortcut: no camera or gallery picker yet; photos stay the demo ones until uploads exist.
-            StorePhotosAction.OnNewPhotoClick -> toast.show(UiText.Resource(CoreRes.string.coming_soon))
+            // shortcut: photos stay on this device until uploads exist; swap the key for an uploaded URL with Supabase storage.
+            is StorePhotosAction.OnPickPhoto -> pickPhoto(action.source)
+            is StorePhotosAction.OnAdjustDone -> state.adjustSource?.let { source ->
+                scope.launch {
+                    cropPhoto(source, action.crop)?.let { viewModel.onAction(StorePhotosAction.OnCoverAdjusted(it, source, action.crop)) }
+                        ?: toast.show(UiText.Resource(CoreRes.string.error_unknown))
+                }
+            }
             else -> Unit
         }
         viewModel.onAction(action)
@@ -173,9 +232,10 @@ fun StorePhotosScreen(state: StorePhotosState, toastState: MessageToastState, on
     ) {
         val profile = state.profile ?: return@StoreSubScreen
         val shown = profile.copy(coverPhotoKey = state.coverKey, logoPhotoKey = state.logoKey)
-        PhotoHeading(stringResource(Res.string.photos_cover_title), stringResource(Res.string.photos_cover_body), Modifier.revealOnAppear(0))
-        Column(Modifier.revealOnAppear(1).fillMaxWidth().clip(KhazenaRadius.card).background(colors.surfaceCard).padding(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.fillMaxWidth().height(165.dp).clip(RoundedCornerShape(14.dp))) {
+        PhotoHeading(stringResource(Res.string.photos_cover_title), stringResource(Res.string.photos_cover_body), state.coverKey != null, Modifier.revealOnAppear(0))
+        Column(Modifier.revealOnAppear(1).fillMaxWidth().clip(KhazenaRadius.card).background(colors.surfaceCard)) {
+            // Same width and shape as the cover in "What members see" below, so the two read as the same photo.
+            Box(Modifier.fillMaxWidth().height(COVER_HEIGHT)) {
                 CoverImage(state.coverKey)
                 if (state.coverKey != null) {
                     Text(
@@ -186,10 +246,10 @@ fun StorePhotosScreen(state: StorePhotosState, toastState: MessageToastState, on
                     )
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 PhotoAction(KhazenaIcons.ArrowsClockwise, stringResource(Res.string.photos_replace_cover)) { onAction(StorePhotosAction.OnChangeClick(PhotoSlot.Cover)) }
                 PhotoAction(KhazenaIcons.ArrowsOutCardinalBold, stringResource(Res.string.photos_adjust), enabled = state.coverKey != null) {
-                    onAction(StorePhotosAction.OnNewPhotoClick)
+                    onAction(StorePhotosAction.OnAdjustClick)
                 }
                 Box(Modifier.width(1.dp).height(20.dp).background(colors.borderDefault))
                 PhotoAction(KhazenaIcons.Trash, stringResource(Res.string.photos_remove), danger = true, enabled = state.coverKey != null) {
@@ -197,7 +257,7 @@ fun StorePhotosScreen(state: StorePhotosState, toastState: MessageToastState, on
                 }
             }
         }
-        PhotoHeading(stringResource(Res.string.photos_logo_title), stringResource(Res.string.photos_logo_body), Modifier.padding(top = 6.dp).revealOnAppear(2))
+        PhotoHeading(stringResource(Res.string.photos_logo_title), stringResource(Res.string.photos_logo_body), state.logoKey != null, Modifier.padding(top = 6.dp).revealOnAppear(2))
         Row(
             Modifier.revealOnAppear(3).fillMaxWidth().clip(KhazenaRadius.card).background(colors.surfaceCard).padding(14.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -221,27 +281,29 @@ fun StorePhotosScreen(state: StorePhotosState, toastState: MessageToastState, on
         )
         MemberPreview(shown, Modifier.revealOnAppear(5))
     }
+    if (state.adjusting) state.adjustSource?.let { source ->
+        AdjustCoverSheet(source, state.coverCrop, onDone = { onAction(StorePhotosAction.OnAdjustDone(it)) }, onDismiss = { onAction(StorePhotosAction.OnSheetDismiss) })
+    }
     state.sheet?.let { slot -> PhotoSheet(slot, hasPhoto = if (slot == PhotoSlot.Cover) state.coverKey != null else state.logoKey != null, onAction) }
 }
 
 @Composable
 private fun CoverImage(key: String?) {
     AnimatedContent(key, transitionSpec = { fadeIn(tween(KhazenaMotion.MEDIUM)) togetherWith fadeOut(tween(KhazenaMotion.SHORT)) }, label = "cover") { photoKey ->
-        val photo = photoKey?.let(::demoPhoto)
         Box(Modifier.fillMaxSize().background(KhazenaTheme.colors.blockViolet)) {
-            if (photo != null) Image(painterResource(photo), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            if (photoKey != null) KeyedPhoto(photoKey, Modifier.fillMaxSize())
         }
     }
 }
 
 @Composable
-private fun PhotoHeading(title: String, body: String, modifier: Modifier = Modifier) {
+private fun PhotoHeading(title: String, body: String, hasPhoto: Boolean, modifier: Modifier = Modifier) {
     val colors = KhazenaTheme.colors
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = KhazenaTheme.typography.headingH4.copy(fontSize = 20.sp, lineHeight = 22.sp), color = colors.textPrimary, modifier = Modifier.semantics { heading() })
             Text(
-                stringResource(Res.string.photos_one).uppercase(),
+                stringResource(if (hasPhoto) Res.string.photos_one else Res.string.photos_none).uppercase(),
                 style = KhazenaTheme.typography.monoTagS,
                 color = colors.blockSun,
                 modifier = Modifier.clip(KhazenaRadius.pill).background(colors.blockInk).padding(horizontal = 8.dp, vertical = 4.dp),
@@ -277,24 +339,26 @@ private fun PhotoAction(icon: DrawableResource, label: String, danger: Boolean =
 @Composable
 private fun MemberPreview(profile: StoreProfile, modifier: Modifier = Modifier) {
     val colors = KhazenaTheme.colors
-    Box(modifier.fillMaxWidth().height(190.dp).clip(KhazenaRadius.card).background(colors.surfaceCard)) {
-        Box(Modifier.fillMaxWidth().height(112.dp)) { CoverImage(profile.coverPhotoKey) }
-        StoreLogo(
-            profile,
-            Modifier.offset(x = 16.dp, y = 80.dp).size(64.dp).border(3.dp, colors.surfaceCard, RoundedCornerShape(18.dp)),
-            RoundedCornerShape(18.dp),
-            22.sp,
-        )
-        Column(Modifier.padding(start = 94.dp, top = 120.dp, end = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(profile.details.name, style = KhazenaTheme.typography.labelXLBold.copy(fontSize = 17.sp, lineHeight = 20.sp), color = colors.textPrimary, maxLines = 1)
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(KhazenaIcons.StarFill), null, Modifier.size(13.dp), tint = colors.iconStar)
-                Text(
-                    stringResource(Res.string.photos_preview_meta, profile.rating.toString(), profile.details.category.label(), profile.offer.amountLabel()),
-                    style = KhazenaTheme.typography.bodyS.copy(fontSize = 12.sp, lineHeight = 16.sp),
-                    color = colors.textSecondary,
-                    maxLines = 1,
-                )
+    Column(modifier.fillMaxWidth().clip(KhazenaRadius.card).background(colors.surfaceCard)) {
+        Box(Modifier.fillMaxWidth().height(COVER_HEIGHT)) { CoverImage(profile.coverPhotoKey) }
+        Box(Modifier.fillMaxWidth().height(78.dp)) {
+            StoreLogo(
+                profile,
+                Modifier.offset(x = 16.dp, y = (-32).dp).size(64.dp).border(3.dp, colors.surfaceCard, RoundedCornerShape(18.dp)),
+                RoundedCornerShape(18.dp),
+                22.sp,
+            )
+            Column(Modifier.padding(start = 94.dp, top = 8.dp, end = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(profile.details.name, style = KhazenaTheme.typography.labelXLBold.copy(fontSize = 17.sp, lineHeight = 20.sp), color = colors.textPrimary, maxLines = 1)
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(KhazenaIcons.StarFill), null, Modifier.size(13.dp), tint = colors.iconStar)
+                    Text(
+                        stringResource(Res.string.photos_preview_meta, profile.rating.toString(), profile.details.category.label(), profile.offer.amountLabel()),
+                        style = KhazenaTheme.typography.bodyS.copy(fontSize = 12.sp, lineHeight = 16.sp),
+                        color = colors.textSecondary,
+                        maxLines = 1,
+                    )
+                }
             }
         }
     }
@@ -314,16 +378,16 @@ private fun PhotoSheet(slot: PhotoSlot, hasPhoto: Boolean, onAction: (StorePhoto
                 body = stringResource(if (cover) Res.string.photos_sheet_cover_body else Res.string.photos_sheet_logo_body),
             )
             KhazenaSettingsCard {
-                SheetOption(KhazenaIcons.Camera, colors.blockSun, colors.textPrimary, stringResource(Res.string.photos_take), stringResource(Res.string.photos_take_body)) {
-                    this@KhazenaBottomSheet.hide { onAction(StorePhotosAction.OnNewPhotoClick) }
+                KhazenaSheetOption(KhazenaIcons.Camera, colors.blockSun, colors.textPrimary, stringResource(Res.string.photos_take), stringResource(Res.string.photos_take_body)) {
+                    this@KhazenaBottomSheet.hide { onAction(StorePhotosAction.OnPickPhoto(slot, PhotoSource.Camera)) }
                 }
                 KhazenaSettingsDivider()
-                SheetOption(KhazenaIcons.ImageBold, colors.blockViolet, colors.textOnViolet, stringResource(Res.string.photos_gallery), stringResource(Res.string.photos_gallery_body)) {
-                    this@KhazenaBottomSheet.hide { onAction(StorePhotosAction.OnNewPhotoClick) }
+                KhazenaSheetOption(KhazenaIcons.ImageBold, colors.blockViolet, colors.textOnViolet, stringResource(Res.string.photos_gallery), stringResource(Res.string.photos_gallery_body)) {
+                    this@KhazenaBottomSheet.hide { onAction(StorePhotosAction.OnPickPhoto(slot, PhotoSource.Gallery)) }
                 }
                 if (hasPhoto) {
                     KhazenaSettingsDivider()
-                    SheetOption(
+                    KhazenaSheetOption(
                         KhazenaIcons.Trash,
                         KhazenaSettingsDefaults.DangerTile,
                         colors.statusDanger,
@@ -335,31 +399,6 @@ private fun PhotoSheet(slot: PhotoSlot, hasPhoto: Boolean, onAction: (StorePhoto
             }
             InfoNote(stringResource(if (cover) Res.string.photos_cover_tip else Res.string.photos_logo_tip))
             KhazenaButton(stringResource(Res.string.cancel), { this@KhazenaBottomSheet.hide { onAction(StorePhotosAction.OnSheetDismiss) } }, Modifier.fillMaxWidth(), variant = ButtonVariant.Paper)
-        }
-    }
-}
-
-@Composable
-internal fun SheetOption(
-    icon: DrawableResource,
-    tile: Color,
-    tint: Color,
-    title: String,
-    body: String,
-    titleColor: Color = KhazenaTheme.colors.textPrimary,
-    onClick: () -> Unit,
-) {
-    Row(
-        Modifier.fillMaxWidth().height(68.dp).clip(KhazenaRadius.sm).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(tile), contentAlignment = Alignment.Center) {
-            Icon(painterResource(icon), null, Modifier.size(20.dp), tint = tint)
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = KhazenaTheme.typography.labelPrice.copy(fontWeight = FontWeight.SemiBold, lineHeight = 18.sp), color = titleColor)
-            Text(body, style = KhazenaTheme.typography.bodyS.copy(fontSize = 12.sp, lineHeight = 17.sp), color = KhazenaTheme.colors.textSecondary)
         }
     }
 }
