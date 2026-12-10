@@ -73,7 +73,8 @@ internal fun TabShell(
     val entry by tabNavController.currentBackStackEntryAsState()
     val selected = tabs.indexOfFirst { tab -> entry?.destination?.hasRoute(tab.route::class) == true }.coerceAtLeast(0)
     LaunchedEffect(selected) { savedStateHandle[SELECTED_TAB] = selected }
-    LaunchedEffect(Unit) { savedStateHandle.remove<Int>(REQUESTED_TAB)?.let { if (it != selected) selectTab(it) } }
+    // selectTab is single-top, and `selected` reads 0 before the tab nav restores, so don't compare against it.
+    LaunchedEffect(Unit) { savedStateHandle.remove<Int>(REQUESTED_TAB)?.let(selectTab) }
 
     Box(Modifier.fillMaxSize().background(KhazenaTheme.colors.surfaceBackground)) {
         NavHost(

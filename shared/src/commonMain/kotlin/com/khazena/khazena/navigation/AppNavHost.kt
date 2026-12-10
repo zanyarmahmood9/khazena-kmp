@@ -252,7 +252,7 @@ internal fun AppNavHost(
         storeScreensGraph(
             onBack = navController::navigateUpOnce,
             onOpenPhotos = { navController.navigateOnce(StorePhotosRoute) },
-            onClosed = { navController.navigateOnce(BusinessClosedRoute) { popUpTo<CloseBusinessRoute> { inclusive = true } } },
+            onClosed = { navController.navigate(BusinessClosedRoute) { popUpTo<CloseBusinessRoute> { inclusive = true } } },
             onGoToPersonal = {
                 onSideEntered(AppSide.Customer)
                 navController.navigateOnce(CustomerRoute) { popUpTo<BusinessRoute> { inclusive = true } }
@@ -276,8 +276,8 @@ internal fun AppNavHost(
             onBack = navController::navigateUpOnce,
             onOpenInvoice = { navController.navigateOnce(InvoiceRoute(it)) },
             onOpenJoin = { navController.navigateOnce(JoinPlanRoute) },
-            onInvoiceSubmitted = { navController.navigateOnce(CallToPayRoute) { popUpTo<MembershipPlansRoute> { inclusive = true } } },
-            onActivated = { navController.navigateOnce(MembershipActivatedRoute) { popUpTo<CustomerRoute> { inclusive = false } } },
+            onInvoiceSubmitted = { navController.navigate(CallToPayRoute) { popUpTo<MembershipPlansRoute> { inclusive = true } } },
+            onActivated = { navController.navigate(MembershipActivatedRoute) { popUpTo<CustomerRoute> { inclusive = false } } },
             onBackToWallet = { navController.popBackStack<CustomerRoute>(inclusive = false) },
             onShowQr = { navController.navigateOnce(ScanMeRoute) { popUpTo<CustomerRoute> { inclusive = false } } },
             onStartExploring = { navController.popBackStack<CustomerRoute>(inclusive = false) },
@@ -307,9 +307,9 @@ internal fun AppNavHost(
         )
         scanMemberGraph(
             onBack = navController::navigateUpOnce,
-            onOpenBill = { navController.navigateOnce(BillRoute(it)) },
+            onOpenBill = { navController.navigate(BillRoute(it)) },
             // The receipt replaces the scan and the bill, so closing it lands back on the business tabs.
-            onOpenReceipt = { navController.navigateOnce(ReceiptRoute(it)) { popUpTo<ScanMemberRoute> { inclusive = true } } },
+            onOpenReceipt = { navController.navigate(ReceiptRoute(it)) { popUpTo<ScanMemberRoute> { inclusive = true } } },
             onAddService = { navController.navigateOnce(ServiceEditorRoute()) },
             onScanNext = { navController.navigateOnce(ScanMemberRoute()) { popUpTo<BusinessRoute> { inclusive = false } } },
             onBackHome = {
@@ -320,7 +320,7 @@ internal fun AppNavHost(
         profileScreensGraph(
             onBack = navController::navigateUpOnce,
             onAccountDeleted = { firstName ->
-                navController.navigateOnce(AccountDeletedRoute(firstName)) { popUpTo<DeleteAccountRoute> { inclusive = true } }
+                navController.navigate(AccountDeletedRoute(firstName)) { popUpTo<DeleteAccountRoute> { inclusive = true } }
             },
             onLoggedOut = { navController.popBackStack<CustomerRoute>(inclusive = false) },
             onDone = { navController.popBackStack<CustomerRoute>(inclusive = false) },

@@ -60,12 +60,15 @@ fun KhazenaNotificationsButton(unread: Int, label: String, onClick: () -> Unit, 
     LaunchedEffect(unread) {
         val previous = lastSeenUnread
         lastSeenUnread = unread
-        if (unread <= previous) return@LaunchedEffect
-        if (previous == 0) {
-            badgeIn.snapTo(0f)
-            delay(BellDelay)
+        // Checked on badgeIn too: a new count can cancel the fade-in midway, and previous is already > 0 by then.
+        if (unread > 0 && badgeIn.value < 1f) {
+            if (previous == 0) {
+                badgeIn.snapTo(0f)
+                delay(BellDelay)
+            }
             badgeIn.animateTo(1f, tween(KhazenaMotion.MEDIUM, easing = KhazenaMotion.EmphasizedDecelerate))
         }
+        if (unread <= previous) return@LaunchedEffect
         // A ring cut short by another arrival carries on from where it is instead of snapping back to rest.
         if (ring.value >= 1f) ring.snapTo(0f)
         ring.animateTo(1f, tween(1300, easing = LinearEasing))

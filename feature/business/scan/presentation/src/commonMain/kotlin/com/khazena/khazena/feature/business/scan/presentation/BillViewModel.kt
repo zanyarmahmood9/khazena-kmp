@@ -129,7 +129,8 @@ class BillViewModel(
 
     private fun create() {
         val bill = state.value
-        if (!bill.canCreate) return
+        // state.value lags ui by one combine emission, so guard on ui to stop a double tap.
+        if (!bill.canCreate || ui.value.creating) return
         val lines = if (bill.usesMenu) {
             bill.services.mapNotNull { service -> bill.picks[service.id]?.let { BillLine(service.name, it, service.priceIqd) } }
         } else {

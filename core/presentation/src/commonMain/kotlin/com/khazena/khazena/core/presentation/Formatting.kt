@@ -20,8 +20,10 @@ fun LocalizedText.localized(): String = when (LocalAppLocale.current) {
     else -> en
 }
 
-fun formatGrouped(value: Long): String =
-    value.toString().reversed().chunked(3).joinToString(",").reversed()
+fun formatGrouped(value: Long): String {
+    val digits = value.toString().removePrefix("-")
+    return (if (value < 0) "-" else "") + digits.reversed().chunked(3).joinToString(",").reversed()
+}
 
 @Composable
 fun formatIqd(amount: Long): String = stringResource(Res.string.price_iqd, formatGrouped(amount))

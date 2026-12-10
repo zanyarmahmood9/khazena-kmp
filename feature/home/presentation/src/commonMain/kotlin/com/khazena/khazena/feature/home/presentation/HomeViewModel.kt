@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.khazena.khazena.core.domain.city.CityChoice
 import com.khazena.khazena.core.domain.city.CityRepository
+import com.khazena.khazena.core.domain.map
 import com.khazena.khazena.core.domain.notifications.UnreadNotifications
 import com.khazena.khazena.core.presentation.state.ContentLoader
 import com.khazena.khazena.core.presentation.state.LoadState
@@ -54,7 +55,12 @@ class HomeViewModel(
             HomeAction.OnRefresh -> feed.refresh()
             HomeAction.OnCityClick -> {
                 cities.value = LoadState.Loading
-                viewModelScope.launch { cities.value = cityRepository.getCities().toLoadState { it.isEmpty() } }
+                viewModelScope.launch {
+                    // Nothing picked yet means the header is showing the default (first) city, so mark that one.
+                    cities.value = cityRepository.getCities()
+                        .map { list -> if (list.any { it.isSelected }) list else list.mapIndexed { i, city -> city.copy(isSelected = i == 0) } }
+                        .toLoadState { it.isEmpty() }
+                }
             }
             is HomeAction.OnCityPick -> pickCity { cityRepository.selectCity(action.id) }
             HomeAction.OnUseLocationClick -> pickCity { cityRepository.selectCurrentLocationCity() }

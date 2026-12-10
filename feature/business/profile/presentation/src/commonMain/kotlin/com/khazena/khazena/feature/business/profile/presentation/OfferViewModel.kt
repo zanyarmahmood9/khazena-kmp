@@ -180,7 +180,7 @@ class OfferViewModel(private val repository: StoreRepository, services: Services
 
     private fun submit() {
         val s = state.value
-        if (!s.canSubmit) return
+        if (!s.canSubmit || ui.value.saving) return
         ui.update { it.copy(saving = true) }
         viewModelScope.launch {
             when (val result = repository.submitOffer(s.offer)) {

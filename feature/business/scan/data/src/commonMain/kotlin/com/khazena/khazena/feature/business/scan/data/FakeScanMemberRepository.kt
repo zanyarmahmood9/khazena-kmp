@@ -5,6 +5,7 @@ import com.khazena.khazena.core.data.demo.demoResult
 import com.khazena.khazena.core.domain.DataError
 import com.khazena.khazena.core.domain.LocalizedText
 import com.khazena.khazena.core.domain.Result
+import com.khazena.khazena.core.domain.map
 import com.khazena.khazena.core.domain.demo.DemoDataSettings
 import com.khazena.khazena.feature.business.scan.domain.BillLine
 import com.khazena.khazena.feature.business.scan.domain.CodeCheck
@@ -31,9 +32,10 @@ class FakeScanMemberRepository(private val demo: DemoDataSettings) : ScanMemberR
         val normalized = normalizeMemberCode(code)
         val wellFormed = normalized.length == MEMBER_CODE_LENGTH && normalized.all { it in CodeAlphabet }
         if (!wellFormed) return demo.demoResult(CodeCheck.NotRecognised) { CodeCheck.NotRecognised }
-        return demo.demoResult(empty = CodeCheck.MembershipExpired(remember(member(SixMonth)), LocalDate(2026, 10, 12))) {
+        // null stands for the Empty demo mode, so the expired member is only built when that mode is on.
+        return demo.demoResult<CodeCheck?>(empty = null) {
             if (normalized.startsWith(LiveCodePrefix)) CodeCheck.Verified(remember(member(OneYear))) else CodeCheck.CodeExpired
-        }
+        }.map { it ?: CodeCheck.MembershipExpired(remember(member(SixMonth)), LocalDate(2026, 10, 12)) }
     }
 
     override fun member(id: String): ScannedMember? = members[id]

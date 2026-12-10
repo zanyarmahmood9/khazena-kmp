@@ -30,13 +30,13 @@ import kotlinx.datetime.todayIn
 
 class ReportsViewModel(
     private val repository: ReportsRepository,
-    today: LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault()),
+    private val today: () -> LocalDate = { Clock.System.todayIn(TimeZone.currentSystemDefault()) },
 ) : ViewModel() {
 
     private val eventChannel = Channel<ReportsEvent>()
     val events = eventChannel.receiveAsFlow()
 
-    private val _state = MutableStateFlow(ReportsState(today))
+    private val _state = MutableStateFlow(ReportsState(today()))
     private var started = false
     private var job: Job? = null
 
@@ -78,12 +78,13 @@ class ReportsViewModel(
     private fun load(mode: Load) {
         job?.cancel()
         val shown = _state.value.content.content
+        // The tab outlives midnight, so every load re-reads the date.
         _state.update {
             when (mode) {
                 Load.Full -> it.copy(content = ContentState(LoadState.Loading), isSwitching = false)
                 Load.Refresh -> it.copy(content = it.content.copy(isRefreshing = true))
                 Load.Switch -> it.copy(isSwitching = true)
-            }
+            }.copy(today = today())
         }
         job = viewModelScope.launch {
             when (val result = repository.getReport(_state.value.query)) {
