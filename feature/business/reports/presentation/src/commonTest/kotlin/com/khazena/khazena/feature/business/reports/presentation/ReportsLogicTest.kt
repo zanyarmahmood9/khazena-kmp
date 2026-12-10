@@ -53,4 +53,16 @@ class ReportsLogicTest {
         assertEquals(200L, previousOf(100, -50))
         assertEquals(0L, previousOf(0, -100))
     }
+
+    @Test
+    fun discountsAreJudgedByTheirShareOfBills() {
+        fun report(bills: Long, billsChange: Int, discounts: Long, discountsChange: Int) =
+            previewReport.copy(billsIqd = bills, billsChangePercent = billsChange, discountsIqd = discounts, discountsChangePercent = discountsChange)
+        // Both up 25%: same share, so plain even though discounts rose.
+        assertEquals(0, discountShareTone(report(1_250, 25, 375, 25)))
+        // Bills up 25%, discounts flat: a smaller share went to discounts.
+        assertEquals(1, discountShareTone(report(1_000, 25, 300, 0)))
+        // Bills flat, discounts up 20%: a bigger share went to discounts.
+        assertEquals(-1, discountShareTone(report(1_000, 0, 250, 20)))
+    }
 }

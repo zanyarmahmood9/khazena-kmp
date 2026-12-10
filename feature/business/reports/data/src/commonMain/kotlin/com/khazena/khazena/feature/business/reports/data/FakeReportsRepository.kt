@@ -10,6 +10,7 @@ import com.khazena.khazena.core.domain.demo.DemoDataSettings
 import com.khazena.khazena.core.domain.merchant.MerchantRepository
 import com.khazena.khazena.core.domain.merchant.MerchantStage
 import com.khazena.khazena.feature.business.reports.domain.ChartUnit
+import com.khazena.khazena.feature.business.reports.domain.DateRange
 import com.khazena.khazena.feature.business.reports.domain.PriceReport
 import com.khazena.khazena.feature.business.reports.domain.ReportPage
 import com.khazena.khazena.feature.business.reports.domain.ReportQuery
@@ -68,7 +69,11 @@ class FakeReportsRepository(
             if (offset == before.days - 1) (day * soFar).roundToInt() else day
         }
         val change = percentChange(total, previous)
-        val bills = total * AVERAGE_BILL_IQD
+        val bills = total * averageBill(range)
+        val billsBefore = previous * averageBill(before)
+        // The member offer's cost as a share of bills drifts a little from period to period, as real ones do.
+        val discounts = bills * discountShare(range) / 100
+        val discountsBefore = billsBefore * discountShare(before) / 100
         val share = range.days / 30.0
         val ratings = breakdown()
         return StoreReport(
@@ -77,9 +82,9 @@ class FakeReportsRepository(
             visitsChangePercent = change,
             firstTimeMembers = (total * 0.23).roundToInt(),
             billsIqd = bills,
-            billsChangePercent = change * 2 / 3,
-            discountsIqd = bills * DISCOUNT_PERCENT / 100,
-            discountsChangePercent = change * 2 / 3,
+            billsChangePercent = percentChange(bills.toDouble(), billsBefore.toDouble()),
+            discountsIqd = discounts,
+            discountsChangePercent = percentChange(discounts.toDouble(), discountsBefore.toDouble()),
             savedBy = SAVED_BY,
             newSaves = (14 * share).roundToInt().coerceIn(1, SAVED_BY),
             topServices = topServices.map { (service, perVisit) -> service.copy(sold = (total * perVisit).roundToInt()) }.filter { it.sold > 0 },
@@ -135,6 +140,13 @@ class FakeReportsRepository(
     // The share of a day's visits in by now, following the lunch and dinner rushes rather than the clock.
     private fun dayFraction(): Double = (OPENS until CLOSES).sumOf { hourShare(it) * hourDone(it) } / totalShare
 
+    // 21,400–26,200 IQD a visit depending on the range, so bills move apart from visits (bigger orders, quieter weeks).
+    private fun averageBill(range: DateRange): Long =
+        AVERAGE_BILL_IQD + 400L * (((range.start.toEpochDays() * 11 + range.days * 5) % 13).let { if (it < 0) it + 13 else it } - 6)
+
+    // 27–33% depending on the range, the same every time for the same range.
+    private fun discountShare(range: DateRange): Long = 27L + ((range.start.toEpochDays() * 13 + range.days * 7) % 7).let { if (it < 0) it + 7 else it }
+
     private val totalShare = (OPENS until CLOSES).sumOf(::hourShare)
 
     private fun hourShare(hour: Int): Double = when (hour) {
@@ -169,13 +181,13 @@ class FakeReportsRepository(
         const val OPENS = 11
         const val CLOSES = 23
         const val AVERAGE_BILL_IQD = 23_800L
-        const val DISCOUNT_PERCENT = 30
         const val SAVED_BY = 86
         const val RATING = 4.8
         const val NEW_REVIEWS_THIS_MONTH = 12
         val GROWTH_FROM = LocalDate(2026, 1, 1).toEpochDays()
 
         fun percentChange(now: Int, before: Int) = if (before == 0) 0 else ((now - before) * 100.0 / before).roundToInt()
+        fun percentChange(now: Double, before: Double) = if (before == 0.0) 0 else ((now - before) * 100 / before).roundToInt()
         fun starsBucket(rating: Int) = when (rating) {
             5 -> 0
             4 -> 1

@@ -175,4 +175,5 @@
     <string name="reports_kpi_new_saves">New saves</string>
     <string name="reports_kpi_see_reviews">See all reviews</string>
     <string name="reports_kpi_iqd">%1$s IQD</string>
+    <string name="reports_kpi_share_was">%1$d% · was %2$d%</string>
 </resources>

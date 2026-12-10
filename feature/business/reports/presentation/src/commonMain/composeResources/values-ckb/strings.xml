@@ -176,4 +176,5 @@
     <string name="reports_kpi_new_saves">پاشەکەوتی نوێ</string>
     <string name="reports_kpi_see_reviews">بینینی هەموو هەڵسەنگاندنەکان</string>
     <string name="reports_kpi_iqd">%1$s د.ع</string>
+    <string name="reports_kpi_share_was">%1$d% · پێشتر %2$d%</string>
 </resources>

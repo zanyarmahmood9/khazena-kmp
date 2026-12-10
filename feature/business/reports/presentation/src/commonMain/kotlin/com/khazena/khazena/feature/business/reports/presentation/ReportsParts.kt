@@ -171,15 +171,15 @@ internal fun MonoPill(
 
 /**
  * A change with its direction: green with an arrow up when it rose, red with an arrow down when it fell, plain when flat.
- * On the hero's sun pill (Figma) only the arrow takes the colour. For a [cost] (discounts given) the colours swap: more
- * paid out is red, less is green. Flips and fades when the period changes.
+ * On the hero's sun pill (Figma) only the arrow takes the colour. [tone] sets the colour apart from the arrow when
+ * "better" isn't simply "up" (discounts follow their share of bills). Flips and fades when the period changes.
  */
 @Composable
-internal fun ChangePill(change: Number, text: String, spoken: String, modifier: Modifier = Modifier, onSun: Boolean = false, cost: Boolean = false) {
+internal fun ChangePill(change: Number, text: String, spoken: String, modifier: Modifier = Modifier, onSun: Boolean = false, tone: Int? = null) {
     val colors = KhazenaTheme.colors
     val sign = change.toDouble().let { if (it > 0) 1 else if (it < 0) -1 else 0 }
-    val tone = if (cost) -sign else sign
-    val ink = when (tone) {
+    val mood = tone ?: sign
+    val ink = when (mood) {
         1 -> colors.statusSuccess
         -1 -> colors.statusDanger
         else -> colors.textPrimary
@@ -187,8 +187,8 @@ internal fun ChangePill(change: Number, text: String, spoken: String, modifier: 
     val fill by animateColorAsState(
         when {
             onSun -> colors.blockSun
-            tone > 0 -> colors.statusSuccessTint
-            tone < 0 -> colors.statusDangerTint
+            mood > 0 -> colors.statusSuccessTint
+            mood < 0 -> colors.statusDangerTint
             else -> colors.surfaceTile
         },
         tween(KhazenaMotion.MEDIUM),
@@ -312,7 +312,7 @@ private fun lerpShape(from: List<Float>, to: List<Float>, t: Float) = to.mapInde
 
 /** B04a "KPI": a big number, what it counts, and a small mono tag. */
 @Composable
-internal fun RowScope.KpiTile(value: String, label: String, tag: String, modifier: Modifier = Modifier, change: Int? = null, changeText: String? = null, costChange: Boolean = false, onClick: () -> Unit) {
+internal fun RowScope.KpiTile(value: String, label: String, tag: String, modifier: Modifier = Modifier, change: Int? = null, changeText: String? = null, changeTone: Int? = null, onClick: () -> Unit) {
     val colors = KhazenaTheme.colors
     val interaction = remember { MutableInteractionSource() }
     Column(
@@ -328,7 +328,7 @@ internal fun RowScope.KpiTile(value: String, label: String, tag: String, modifie
         LoadingSlot { Text(value, style = ReportType.number.copy(fontSize = 30.sp), color = colors.textPrimary, maxLines = 1) }
         Text(label, style = ReportType.body, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         LoadingSlot(shape = KhazenaRadius.pill) {
-            if (change == null) MonoPill(tag) else ChangePill(change, changeText ?: "${kotlin.math.abs(change)}%", tag, cost = costChange)
+            if (change == null) MonoPill(tag) else ChangePill(change, changeText ?: "${kotlin.math.abs(change)}%", tag, tone = changeTone)
         }
     }
 }

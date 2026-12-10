@@ -244,7 +244,7 @@ private fun Overview(report: StoreReport, today: LocalDate, onAction: (ReportsAc
                 KpiTile(formatCompact(rememberCountUp(report.billsIqd)), stringResource(Res.string.reports_bills), formatSignedPercent(report.billsChangePercent), change = report.billsChangePercent) {
                     onAction(ReportsAction.OnKpiClick(ReportKpi.Bills))
                 }
-                KpiTile(formatCompact(rememberCountUp(report.discountsIqd)), stringResource(Res.string.reports_discounts), formatSignedPercent(report.discountsChangePercent), change = report.discountsChangePercent, costChange = true) {
+                KpiTile(formatCompact(rememberCountUp(report.discountsIqd)), stringResource(Res.string.reports_discounts), formatSignedPercent(report.discountsChangePercent), change = report.discountsChangePercent, changeTone = discountShareTone(report)) {
                     onAction(ReportsAction.OnKpiClick(ReportKpi.Discounts))
                 }
             }

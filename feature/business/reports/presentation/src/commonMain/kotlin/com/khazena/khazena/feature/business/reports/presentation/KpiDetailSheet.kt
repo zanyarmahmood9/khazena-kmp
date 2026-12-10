@@ -66,11 +66,14 @@ internal fun KpiDetailSheet(kpi: ReportKpi, report: StoreReport, onSeeReviews: (
                 }
                 ReportKpi.Discounts -> {
                     val before = previousOf(report.discountsIqd, report.discountsChangePercent)
-                    val share = if (report.billsIqd == 0L) 0 else (report.discountsIqd * 100.0 / report.billsIqd).roundToInt()
-                    Compare(formatGrouped(rememberCountUp(report.discountsIqd)), formatGrouped(before), stringResource(Res.string.reports_discounts), report.discountsChangePercent, "${kotlin.math.abs(report.discountsChangePercent)}% $vs", "${formatSignedPercent(report.discountsChangePercent)} $vs", query, cost = true)
+                    Compare(formatGrouped(rememberCountUp(report.discountsIqd)), formatGrouped(before), stringResource(Res.string.reports_discounts), report.discountsChangePercent, "${kotlin.math.abs(report.discountsChangePercent)}% $vs", "${formatSignedPercent(report.discountsChangePercent)} $vs", query, tone = discountShareTone(report))
                     Facts(
                         Res.string.reports_kpi_average_discount to stringResource(Res.string.reports_kpi_iqd, formatGrouped(report.discountsIqd / visits)),
-                        Res.string.reports_kpi_discount_share to "$share%",
+                        Res.string.reports_kpi_discount_share to stringResource(
+                            Res.string.reports_kpi_share_was,
+                            discountShare(report).now.roundToInt(),
+                            discountShare(report).before.roundToInt(),
+                        ),
                     )
                 }
                 ReportKpi.Rating -> {
@@ -113,9 +116,33 @@ private val ReportKpi.title: StringResource
 internal fun previousOf(now: Long, changePercent: Int): Long =
     if (changePercent <= -100) 0 else (now * 100.0 / (100 + changePercent)).roundToLong()
 
+internal class Share(val now: Double, val before: Double)
+
+/** The share of member bills that went to discounts, now and in the period compared with. */
+internal fun discountShare(report: StoreReport): Share {
+    fun percent(part: Long, whole: Long) = if (whole == 0L) 0.0 else part * 100.0 / whole
+    return Share(
+        percent(report.discountsIqd, report.billsIqd),
+        percent(previousOf(report.discountsIqd, report.discountsChangePercent), previousOf(report.billsIqd, report.billsChangePercent)),
+    )
+}
+
+/**
+ * Discounts are a cost, so they are judged by their share of bills rather than their size: green when a smaller share
+ * went to discounts than before, red when a bigger one did, plain when within half a point.
+ */
+internal fun discountShareTone(report: StoreReport): Int {
+    val share = discountShare(report)
+    return when {
+        share.now < share.before - 0.5 -> 1
+        share.now > share.before + 0.5 -> -1
+        else -> 0
+    }
+}
+
 // This period in ink beside the one before on a tile, as on the price report, with the change underneath.
 @Composable
-private fun Compare(now: String, before: String, label: String, change: Int, changeText: String, spoken: String, query: ReportQuery, cost: Boolean = false) {
+private fun Compare(now: String, before: String, label: String, change: Int, changeText: String, spoken: String, query: ReportQuery, tone: Int? = null) {
     val colors = KhazenaTheme.colors
     ReportCard(Modifier.revealOnAppear(0), padding = 12.dp) {
         Column {
@@ -127,7 +154,7 @@ private fun Compare(now: String, before: String, label: String, change: Int, cha
             }
             Row(Modifier.padding(start = 6.dp, end = 6.dp, top = 14.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(label, style = ReportType.body, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                ChangePill(change, changeText, spoken, cost = cost)
+                ChangePill(change, changeText, spoken, tone = tone)
             }
         }
     }
